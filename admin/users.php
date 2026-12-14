@@ -1703,5 +1703,18 @@ function viewUserKeys(userId){
     </div>
   </div>
 </div>
+<script>
+// 仅展示层：根据真实溢出切换横滑提示与 sticky 操作列
+(function(){
+  function upd(){
+    var el=document.querySelector('.users-scroll');
+    if(!el) return;
+    var over=el.scrollWidth>el.clientWidth+1;
+    el.classList.toggle('has-overflow',over);
+  }
+  window.addEventListener('resize',upd);
+  document.addEventListener('DOMContentLoaded',function(){upd();setTimeout(upd,300);});
+})();
+</script>
 </body>
 </html>

@@ -1734,14 +1734,46 @@ body{background:var(--bg);color:var(--text);font-family:var(--font)}
 .users-table td:nth-child(9),.users-table td:nth-child(9)>div{white-space:nowrap}
 .users-table .badge{vertical-align:middle}
 
-/* 操作列固定在最右侧，横向滚动时始终可见 */
-.users-table th:last-child,.users-table td:last-child{position:sticky;right:0;z-index:3;
-  background:var(--surface);box-shadow:-1px 0 0 var(--border)}
-.users-table thead th:last-child{background:var(--surface-2);z-index:4}
-.users-table tbody tr:hover td:last-child{background:var(--surface-2)}
+/* 横滑提示文案保留，仅在真实溢出时显示（见 users-scroll.has-overflow） */
 
-/* 桌面端同样给出横滑提示（仅用户表） */
+
+/* ============================================================
+   第五轮：用户表自适应容器 / 行高一致 / 仅溢出时提示
+   ============================================================ */
+.users-table{table-layout:fixed;width:100%;font-size:12px}
+.users-table th,.users-table td{padding:0 6px!important;overflow:hidden;text-overflow:ellipsis}
+.users-table th:first-child,.users-table td:first-child{padding-left:14px!important}
+.users-table tbody td{height:56px;padding-top:0!important;padding-bottom:0!important;
+  vertical-align:middle;line-height:1.3}
+.users-table tbody tr:last-child td{padding-bottom:0!important}
+.users-table th:nth-child(1){width:3%}
+.users-table th:nth-child(2){width:3.5%}
+.users-table th:nth-child(3){width:8%}
+.users-table th:nth-child(4){width:12%}
+.users-table th:nth-child(5){width:7.5%}
+.users-table th:nth-child(6){width:6%}
+.users-table th:nth-child(7){width:4.5%}
+.users-table th:nth-child(8){width:4.5%}
+.users-table th:nth-child(9){width:12%}
+.users-table th:nth-child(10){width:13%}
+.users-table th:nth-child(11){width:13%}
+.users-table th:nth-child(12){width:13.5%}
+.users-table td:nth-child(10),.users-table td:nth-child(11){font-size:11px}
+.users-table td:nth-child(9){white-space:nowrap}
+.users-table td:nth-child(9)>div{white-space:nowrap;font-size:11px!important}
+.users-table td:last-child{overflow:visible;text-align:right;white-space:nowrap}
+.users-table .btn-group{display:inline-flex;flex-wrap:nowrap;gap:3px;justify-content:flex-end}
+.users-table .btn-group .btn{width:26px;min-width:26px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.users-table .badge{vertical-align:middle;white-space:nowrap}
+
+/* 仅真实溢出时显示横滑提示；桌面/1600/1920 无溢出时自动隐藏 */
 .users-scroll{position:relative}
-.users-scroll::before{content:"← 左右滑动查看全部列 →";position:sticky;left:0;display:block;
+.users-scroll::before{content:"← 左右滑动查看全部列 →";display:none;position:sticky;left:0;
   padding:7px 16px;font:700 11px var(--mono);letter-spacing:.04em;color:var(--muted);
   background:var(--surface);border-bottom:1px solid var(--border)}
+.users-scroll.has-overflow::before{display:block}
+
+/* ≤720px：取消任何固定列，整表横向滚动 */
+@media(max-width:720px){
+  .users-table{min-width:1060px}
+}
