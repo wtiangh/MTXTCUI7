@@ -151,7 +151,7 @@ $csrfToken = csrf_token();
 <link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
-<link rel="stylesheet" href="style/css/admin-page.css?v=20261214d">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261215a">
 </head>
 <body>
 <?php echo icon_sprite(); ?>
@@ -159,7 +159,6 @@ $csrfToken = csrf_token();
 
   <div class="page-head">
     <div>
-      <span class="eyebrow">Admin</span>
       <h2>API 密钥管理</h2>
     </div>
     <span class="sp"></span>
@@ -233,7 +232,7 @@ $csrfToken = csrf_token();
 
 <script src="style/js/jquery.min.js"></script>
 <script src="style/js/sweetalert2.min.js"></script>
-<script src="style/js/ui3-dialog.js"></script>
+<script src="style/js/ui3-dialog.js?v=20261215a"></script>
 <script src="style/js/cmodal.js"></script>
 <script>
 // CSRF Token 统一注入请求头
@@ -277,9 +276,9 @@ function loadList(page){
                 + '<td data-l="最后使用" class="mono muted">'+(r.last_used_at||'<span class="muted">未使用</span>')+'</td>'
                 + '<td data-l="操作">'
                 + '  <div class="ops">'
-                + '    <button type="button" class="btn sm" onclick="regen('+r.id+')" title="重新生成">'+eeIcon('refresh')+' 重置</button>'
-                + '    <button type="button" class="btn sm" onclick="toggle('+r.id+','+(r.status===1?0:1)+')" title="'+(r.status===1?'禁用':'启用')+'">'+(r.status===1?eeIcon('pause')+' 禁用':eeIcon('play')+' 启用')+'</button>'
-                + '    <button type="button" class="btn sm danger" onclick="del('+r.id+')" title="删除">'+eeIcon('delete')+' 删除</button>'
+                + '    <button type="button" class="btn sm icon-btn" onclick="regen('+r.id+')" title="重新生成">'+eeIcon('refresh')+'</button>'
+                + '    <button type="button" class="btn sm icon-btn" onclick="toggle('+r.id+','+(r.status===1?0:1)+')" title="'+(r.status===1?'禁用':'启用')+'">'+(r.status===1?eeIcon('pause'):eeIcon('play'))+'</button>'
+                + '    <button type="button" class="btn sm danger icon-btn" onclick="del('+r.id+')" title="删除">'+eeIcon('delete')+'</button>'
                 + '  </div>'
                 + '</td>'
                 + '</tr>';

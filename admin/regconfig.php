@@ -154,7 +154,7 @@ $smtpConfigured     = is_smtp_configured();
 <link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
-<link rel="stylesheet" href="style/css/admin-page.css?v=20261214d">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261215a">
 </head>
 <body>
 <?php echo icon_sprite(); ?>
@@ -162,15 +162,13 @@ $smtpConfigured     = is_smtp_configured();
 
   <div class="page-head">
     <div>
-      <span class="eyebrow">Admin · Register</span>
       <h2>注册设置</h2>
     </div>
   </div>
 
   <div class="reggrid">
-    <div>
-      <!-- 注册与上传设置 -->
-      <div class="card" style="margin-bottom:16px">
+    <!-- 注册与上传设置 -->
+    <div class="card reg-card">
         <h3><?php echo icon('account-plus-outline'); ?> 用户注册与上传设置</h3>
         <form id="regConfigForm">
           <!-- 开启注册 -->
@@ -203,8 +201,8 @@ $smtpConfigured     = is_smtp_configured();
         </form>
       </div>
 
-      <!-- SMTP 邮箱设置 -->
-      <div class="card">
+    <!-- SMTP 邮箱设置 -->
+    <div class="card smtp-card">
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
           <h3 style="flex:1;margin:0"><?php echo icon('email-edit-outline'); ?> SMTP 邮箱服务配置</h3>
           <?php if($smtpConfigured): ?>
@@ -258,7 +256,7 @@ $smtpConfigured     = is_smtp_configured();
                 <label class="fl">测试收件邮箱</label>
                 <input type="email" id="testEmailTo" placeholder="输入收件邮箱地址">
               </div>
-              <button type="button" class="btn" id="btnTestEmail" onclick="sendTestEmail()" style="margin-bottom:14px"><?php echo icon('send'); ?> 发送测试</button>
+              <button type="button" class="btn" id="btnTestEmail" onclick="sendTestEmail()"><?php echo icon('send'); ?> 发送测试</button>
             </div>
             <p class="small muted">测试时使用当前表单中填写的 SMTP 配置（无需先保存），方便验证配置是否正确。</p>
           </div>
@@ -270,12 +268,14 @@ $smtpConfigured     = is_smtp_configured();
           <input type="hidden" name="action" value="save">
         </form>
       </div>
-    </div>
 
-    <div class="card">
+    <div class="card mail-card">
       <h3><?php echo icon('lightbulb-outline'); ?> 常见邮箱配置</h3>
       <div class="listcard">
         <table class="tbl">
+          <colgroup>
+            <col style="width:38%"><col style="width:44%"><col style="width:18%">
+          </colgroup>
           <thead>
             <tr>
               <th>服务商</th>
@@ -314,7 +314,7 @@ $smtpConfigured     = is_smtp_configured();
 </main>
 
 <script src="style/js/sweetalert2.min.js"></script>
-<script src="style/js/ui3-dialog.js"></script>
+<script src="style/js/ui3-dialog.js?v=20261215a"></script>
 <script src="style/js/cmodal.js"></script>
 <script>
 function toast(type, msg, timer){

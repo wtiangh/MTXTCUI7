@@ -154,7 +154,6 @@ $jsonLd = json_encode($articleJsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SL
     </aside>
 
     <div>
-      <span class="eyebrow">图床指南</span>
       <h1 style="font-size:34px;margin:10px 0 8px;letter-spacing:-.02em">图床怎么选？一篇看懂选购、上传与 API 接入</h1>
       <p class="muted">如果你刚开始写博客、做论坛或维护文档，图床是可以先把事情跑起来的基础设施。这篇指南不推荐某一家服务，而是讲清楚选择标准、上传流程和常见误区，最后再说明本站 <?php echo (int)$apiCount;?> 个接口的用法。</p>
       <p class="small muted">更新于 <time datetime="<?php echo $updatedAt;?>"><?php echo $updatedAt;?></time> · 阅读约 8 分钟 · 适用于网页上传与 API 上传</p>
@@ -233,7 +232,6 @@ $jsonLd = json_encode($articleJsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SL
     <div class="foot">
       <div>
         <a class="logo" href="./"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3 3L16 12l3 3"/></svg></span><span><?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');?><em>聚合图床</em></span></a>
-        <p class="muted small" style="max-width:300px"><?php echo htmlspecialchars($metaDescription, ENT_QUOTES, 'UTF-8');?></p>
       </div>
       <div><h5>产品</h5><a href="./">首页</a><a href="./#features">产品功能</a><a href="./#pricing">套餐配额</a><a href="./#faq">常见问题</a></div>
       <div><h5>开发者</h5><a href="api_doc.php">API 文档</a><a href="guide.php">使用指南</a></div>

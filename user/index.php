@@ -254,8 +254,7 @@ $ic = function ($n, $s = 0) use ($P) {
         <span class="avatar"><?php echo htmlspecialchars($firstChar, ENT_QUOTES, 'UTF-8');?></span>
         <div style="min-width:0">
           <b><?php echo htmlspecialchars($siteName);?></b>
-          <div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">个人中心</div>
-        </div>
+          </div>
       </div>
 
       <nav class="menu side-nav">
@@ -277,7 +276,6 @@ $ic = function ($n, $s = 0) use ($P) {
         <div class="val" id="storageTag">--</div>
         <div class="bar"><i id="storageFill" style="width:0%"></i></div>
         <p class="small muted" style="margin-top:6px"><span id="storageUsed">已用 0 B</span> / <span id="storageTotal">上限 0 B</span></p>
-        <div class="chiprow"><span>CDN</span><span>水印</span><span>防盗链</span><span>WebP</span></div>
       </div>
 
       <?php if(!empty($siteEmail)): ?>
@@ -295,7 +293,6 @@ $ic = function ($n, $s = 0) use ($P) {
       <!-- TOPBAR -->
       <header class="topbar">
         <div>
-          <span class="eyebrow">User Center</span>
           <h2 class="pt">个人中心</h2>
         </div>
         <span class="sp"></span>
@@ -366,29 +363,25 @@ $ic = function ($n, $s = 0) use ($P) {
         <div class="kpi">
           <div class="lab">我的上传 <?php echo $ic('image');?></div>
           <b id="statMyImages">0</b>
-          <div class="sub">累计图片数</div>
         </div>
         <div class="kpi">
           <div class="lab">已用空间 <?php echo $ic('db');?></div>
           <b id="statMySize">0</b>
-          <div class="sub">按套餐配额统计</div>
         </div>
         <?php if($isSuperAdmin): ?>
         <div class="kpi">
           <div class="lab">总用户 <?php echo $ic('users');?></div>
           <b id="statTotalUsers">0</b>
-          <div class="sub">注册用户</div>
         </div>
         <div class="kpi">
           <div class="lab">今日上传 <?php echo $ic('upload');?></div>
           <b id="statTodayUploads">0</b>
-          <div class="sub">全站今日新增</div>
         </div>
         <?php else: ?>
         <div class="kpi">
           <div class="lab">账号状态 <?php echo $ic('check');?></div>
           <b style="font-size:19px"><span class="dot"></span> 在线</b>
-          <div class="sub">账号启用中<span id="statTotalImages" style="display:none">0</span></div>
+          <div style="display:none"><span id="statTotalImages">0</span></div>
         </div>
         <?php endif; ?>
       </div>
@@ -582,7 +575,6 @@ $ic = function ($n, $s = 0) use ($P) {
       <section class="page-section" id="gallery-section" style="display:none">
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
           <div style="flex:1;min-width:200px">
-            <span class="eyebrow">Image Gallery</span>
             <h3 style="font-size:21px;margin:4px 0 0">我的图片</h3>
           </div>
           <button class="btn" id="refreshGallery" type="button"><?php echo $ic('refresh', 15);?> 刷新</button>

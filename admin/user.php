@@ -170,7 +170,7 @@ if(isset($_POST['action'])) {
 <link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
-<link rel="stylesheet" href="style/css/admin-page.css?v=20261214d">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261215a">
 </head>
 <body>
 <?php echo icon_sprite(); ?>
@@ -178,7 +178,6 @@ if(isset($_POST['action'])) {
 
   <div class="page-head">
     <div>
-      <span class="eyebrow">Admin · Account</span>
       <h2>修改信息</h2>
     </div>
   </div>
@@ -234,7 +233,7 @@ if(isset($_POST['action'])) {
 </main>
 
 <script src="style/js/sweetalert2.min.js"></script>
-<script src="style/js/ui3-dialog.js"></script>
+<script src="style/js/ui3-dialog.js?v=20261215a"></script>
 <script src="style/js/cmodal.js"></script>
 <script>
 function toast(type, msg, timer){

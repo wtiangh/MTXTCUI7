@@ -24,17 +24,8 @@ $siteName       = isset($conf['name']) ? $conf['name'] : '图床';
 $regEnabled     = is_registration_enabled();
 $emailVerifyReq = is_email_verify_required();
 $csrfToken      = csrf_token();
-$apiCount       = count(get_api_config());
-$defaultPkg     = get_default_package($DB);
-$defaultStorageText = '以套餐为准';
-if($defaultPkg) {
-    $limitBytes = (int)$defaultPkg['storage_limit'];
-    if($limitBytes < 0) $defaultStorageText = '不限';
-    elseif($limitBytes >= 1073741824) $defaultStorageText = round($limitBytes / 1073741824, 1) . ' GB';
-    elseif($limitBytes >= 1048576) $defaultStorageText = round($limitBytes / 1048576) . ' MB';
-    elseif($limitBytes >= 1024) $defaultStorageText = round($limitBytes / 1024) . ' KB';
-    else $defaultStorageText = $limitBytes . ' B';
-}
+// 站内通知：复用后台「弹窗通知」内容（conf.jieshao），为空时整块不渲染
+$siteNotice     = isset($conf['jieshao']) ? trim((string)$conf['jieshao']) : '';
 ?>
 <!DOCTYPE html>
 <html lang="zh-CN" data-theme="light">
@@ -84,14 +75,11 @@ if($defaultPkg) {
       <a class="btn primary" href="login.php">返回登录</a>
     </div>
     <?php else: ?>
-    <h2 style="margin:0 0 6px;font-size:24px">创建账号</h2>
-    <p class="muted small" style="margin:0 0 14px">注册即开通默认套餐 <?php echo htmlspecialchars($defaultStorageText, ENT_QUOTES, 'UTF-8');?> 存储。</p>
+    <h2 style="margin:0 0 18px;font-size:24px">创建账号</h2>
 
-    <div class="chiprow" style="margin:0 0 20px">
-      <span><?php echo (int)$apiCount;?> 个接口</span>
-      <span>默认配额 <?php echo htmlspecialchars($defaultStorageText, ENT_QUOTES, 'UTF-8');?></span>
-      <span>API 接入</span>
-    </div>
+    <?php if($siteNotice !== ''): ?>
+    <div class="warnbox" style="margin:0 0 18px"><?php echo htmlspecialchars($siteNotice, ENT_QUOTES, 'UTF-8');?></div>
+    <?php endif; ?>
 
     <form id="registerForm" method="post" autocomplete="off">
       <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8');?>">
@@ -103,7 +91,6 @@ if($defaultPkg) {
         <label class="fl" for="password">密码</label>
         <input type="password" id="password" name="password" placeholder="6-64 位，需包含字母和数字" required autocomplete="new-password">
         <div class="bar"><i id="pwdStrengthBar" style="width:0%"></i></div>
-        <div class="hint">密码强度会随输入更新，须含字母和数字。</div>
       </div>
       <div class="field">
         <label class="fl" for="confirmPassword">确认密码</label>
@@ -113,7 +100,6 @@ if($defaultPkg) {
       <div class="field">
         <label class="fl" for="email">邮箱</label>
         <input type="email" id="email" name="email" placeholder="请输入邮箱地址" required>
-        <div class="hint">用于接收注册验证码，请填写有效邮箱。</div>
       </div>
       <div class="field">
         <label class="fl" for="verifyCode">邮箱验证码</label>

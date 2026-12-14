@@ -107,7 +107,7 @@ $faqItems = [
     ],
     [
         'q' => '如何获取 API 密钥？',
-        'a' => '登录用户中心 → API 密钥管理 → 创建密钥。明文首次展示，之后列表只显示前缀，但可以点击复制获取完整密钥；每个用户最多创建 20 个，可随时禁用、删除或重新生成。',
+        'a' => '登录用户中心 → API 密钥管理 → 创建密钥。明文首次展示，之后列表只显示前缀，但可以点击复制获取完整密钥；每个用户最多创建 ' . (int)API_KEY_MAX_PER_USER . ' 个，可随时禁用、删除或重新生成。',
     ],
     [
         'q' => '套餐和配额怎么算？',
@@ -242,7 +242,9 @@ $flowFrames = array_slice($ifaceNames, 0, 12);
 <link rel="stylesheet" href="assets/css/ui3.css">
 </head>
 <body>
-<div class="announce"><?php echo htmlspecialchars($siteWarning !== '' ? $siteWarning : ($siteName . ' · ' . (int)$apiCount . ' 个内置图床接口，支持自建 S3 存储'), ENT_QUOTES, 'UTF-8');?></div>
+<?php if($siteWarning !== ''): ?>
+<div class="announce"><?php echo htmlspecialchars($siteWarning, ENT_QUOTES, 'UTF-8');?></div>
+<?php endif; ?>
 <header class="site">
   <div class="wrap nav" id="siteNav">
     <a class="logo" href="index.php"><span class="mark"><?php echo $ic('image');?></span><span><?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');?><em>聚合图床</em></span></a>
@@ -297,7 +299,7 @@ $flowFrames = array_slice($ifaceNames, 0, 12);
               <div class="metrics3">
                 <div><b><?php echo (int)$enabledApiCount;?>/<?php echo (int)$apiCount;?></b><span>可用接口</span></div>
                 <div><b><?php echo htmlspecialchars($defaultStorageText, ENT_QUOTES, 'UTF-8');?></b><span>默认套餐配额</span></div>
-                <div><b>20 个</b><span>API 密钥上限</span></div>
+                <div><b><?php echo (int)API_KEY_MAX_PER_USER;?> 个</b><span>API 密钥上限</span></div>
               </div>
               <div class="fake-drop">
                 <span class="vf tl"></span><span class="vf tr"></span><span class="vf bl"></span><span class="vf br"></span>
@@ -332,18 +334,17 @@ $flowFrames = array_slice($ifaceNames, 0, 12);
 
   <section class="block" id="features">
     <div class="wrap">
-      <div class="sec-head"><div><span class="eyebrow">Features</span><h2>产品功能</h2><p class="muted" style="margin:0">多图床聚合、套餐配额与接口分组，一套系统完成图片托管运营。</p></div></div>
+      <div class="sec-head"><div><h2>产品功能</h2></div></div>
       <div class="bento">
-        <div class="card"><span class="mod">module/01</span><div class="bic"><?php echo $ic('cloud', 22);?></div><h3>多图床聚合</h3><p><?php echo (int)$apiCount;?> 个内置图床接口统一接入，每个接口可独立开关、别名与单文件大小限制，并可指定默认图床。</p></div>
-        <div class="card"><span class="mod">module/02</span><div class="bic"><?php echo $ic('upload', 22);?></div><h3>网页与用户中心上传</h3><p>登录后在用户中心拖拽、粘贴或点击上传，串行队列逐张处理，结果直链一键复制。</p></div>
-        <div class="card"><span class="mod">module/03</span><div class="bic"><?php echo $ic('image', 22);?></div><h3>图片与套餐管理</h3><p>图片网格管理、搜索与分页；套餐按等级与存储额度控制可用接口，过期自动回退默认套餐。</p></div>
-        <div class="card"><span class="mod">module/04</span><div class="bic"><?php echo $ic('code', 22);?></div><h3>开放 API 上传</h3><p>Bearer 密钥鉴权，GET 查询可用接口、POST 上传图片，兼容 Typora / PicGo 等工具。</p>
+        <div class="card"><div class="bic"><?php echo $ic('cloud', 22);?></div><h3>多图床聚合</h3><p><?php echo (int)$apiCount;?> 个内置图床接口统一接入，每个接口可独立开关、别名与单文件大小限制，并可指定默认图床。</p></div>
+        <div class="card"><div class="bic"><?php echo $ic('upload', 22);?></div><h3>网页与用户中心上传</h3><p>登录后在用户中心拖拽、粘贴或点击上传，串行队列逐张处理，结果直链一键复制。</p></div>
+        <div class="card"><div class="bic"><?php echo $ic('image', 22);?></div><h3>图片与套餐管理</h3><p>图片网格管理、搜索与分页；套餐按等级与存储额度控制可用接口，过期自动回退默认套餐。</p></div>
+        <div class="card"><div class="bic"><?php echo $ic('code', 22);?></div><h3>开放 API 上传</h3><p>Bearer 密钥鉴权，GET 查询可用接口、POST 上传图片，兼容 Typora / PicGo 等工具。</p>
           <div class="codebox" style="margin-top:13px"><code class="blk" style="font-size:12.5px">curl -H "Authorization: Bearer sk-••••" \
   -F file=@a.jpg <?php echo htmlspecialchars($apiEndpoint, ENT_QUOTES, 'UTF-8');?></code></div>
         </div>
-        <div class="card"><span class="mod">module/05</span><div class="bic"><?php echo $ic('db', 22);?></div><h3>自定义 S3 存储</h3><p>不限套数的 S3 兼容存储：AWS、R2、OSS、COS、七牛、OBS、B2、MinIO，支持 CDN 自定义域名。</p></div>
-        <div class="card"><span class="mod">module/06</span><div class="bic"><?php echo $ic('shield', 22);?></div><h3>账号与接口权限</h3><p>接口分组绑定套餐决定可用范围；访客分组、强制隐藏本地上传、邮箱验证与登录限流。</p>
-          <div class="chiprow"><span>接口分组</span><span>访客控制</span><span>邮箱验证</span><span>凭据加密</span></div>
+        <div class="card"><div class="bic"><?php echo $ic('db', 22);?></div><h3>自定义 S3 存储</h3><p>不限套数的 S3 兼容存储：AWS、R2、OSS、COS、七牛、OBS、B2、MinIO，支持 CDN 自定义域名。</p></div>
+        <div class="card"><div class="bic"><?php echo $ic('shield', 22);?></div><h3>账号与接口权限</h3><p>接口分组绑定套餐决定可用范围；访客分组、强制隐藏本地上传、邮箱验证与登录限流。</p>
         </div>
       </div>
     </div>
@@ -351,7 +352,7 @@ $flowFrames = array_slice($ifaceNames, 0, 12);
 
   <section class="block" style="padding-top:6px">
     <div class="wrap">
-      <div class="sec-head"><div><span class="eyebrow">Getting Started</span><h2>三步接入</h2></div></div>
+      <div class="sec-head"><div><h2>三步接入</h2></div></div>
       <div class="steps3">
         <div class="stepcard"><span class="no">STEP 01</span><h3>注册账号</h3><p>免费注册即开通默认套餐（<?php echo htmlspecialchars($defaultStorageText, ENT_QUOTES, 'UTF-8');?> 存储），支持邮箱验证码注册。</p></div>
         <div class="stepcard"><span class="no">STEP 02</span><h3>创建 API 密钥</h3><p>在用户中心生成 <span class="mono">sk-••••</span> 密钥，明文仅展示一次，库中只存 SHA-256 哈希。</p></div>
@@ -363,9 +364,9 @@ $flowFrames = array_slice($ifaceNames, 0, 12);
   <section class="block" id="api" style="background:var(--surface);border-block:1px solid var(--line)">
     <div class="wrap"><div class="grid2" style="align-items:start">
       <div>
-        <span class="eyebrow">Developer API</span><h2 style="font-size:29px;margin:8px 0">开发接入</h2>
+        <h2 style="font-size:29px;margin:8px 0">开发接入</h2>
         <p class="muted">对外接口 <span class="mono">api/api_upload.php</span>：Bearer 密钥鉴权，GET 返回你的可用接口清单，POST 上传图片；错误使用 HTTP 语义状态码（400 / 401 / 403 / 413）。</p>
-        <div class="checks" style="color:var(--muted)"><span><?php echo $ic('check');?>每用户最多 20 个密钥</span><span><?php echo $ic('check');?>密钥可启停 / 重生成</span><span><?php echo $ic('check');?>CORS 全开</span></div>
+        <div class="checks" style="color:var(--muted)"><span><?php echo $ic('check');?>每用户最多 <?php echo (int)API_KEY_MAX_PER_USER;?> 个密钥</span><span><?php echo $ic('check');?>密钥可启停 / 重生成</span><span><?php echo $ic('check');?>CORS 全开</span></div>
         <a class="btn" style="margin-top:20px" href="<?php echo $apiDocUrl;?>">查看完整 API 文档</a>
       </div>
       <div>
@@ -418,8 +419,8 @@ print(r.json()["data"]["url"])</code>
 
   <section class="block" id="pricing">
     <div class="wrap">
-      <div class="sec-head"><div><span class="eyebrow">Packages</span><h2>套餐配额</h2><p class="muted" style="margin:0">按存储额度与接口分组划分等级，高等级继承低等级接口权限；套餐由后台统一维护，实时同步。</p></div></div>
-      <div class="grid4">
+      <div class="sec-head"><div><h2>套餐配额</h2></div></div>
+      <div class="grid4<?php echo count($packages) === 1 ? ' single' : ''; ?>">
         <?php foreach ($packages as $pkg):
             $pkgLevel = (int)($pkg['level'] ?? 0);
             $limitBytes = (int)($pkg['storage_limit'] ?? 0);
@@ -434,7 +435,6 @@ print(r.json()["data"]["url"])</code>
         <div class="card plan<?php echo $isHot ? ' hot' : '';?>">
           <?php if ($isHot): ?><span class="hotflag">最受欢迎</span><?php endif; ?>
           <h3><?php echo htmlspecialchars($pkg['name'] ?? '套餐', ENT_QUOTES, 'UTF-8');?> <?php if ($isDefault): ?><span class="tag blue">默认套餐</span><?php endif;?> <span class="tag">LV <?php echo $pkgLevel;?></span></h3>
-          <p class="muted small" style="margin:0 0 8px"><?php echo $isDefault ? '注册即开通，适合轻量使用' : ($pkgLevel > 0 ? '更高额度与更多接口权限' : '基础图床接口');?></p>
           <div class="quota"><?php echo $quotaNum;?><small> <?php echo $quotaUnit;?></small></div>
           <ul>
             <li><?php echo $ic('check');?><span>存储额度 <?php echo $storageMB < 0 ? '不限' : htmlspecialchars($fmtBytes($limitBytes), ENT_QUOTES, 'UTF-8');?></span></li>
@@ -448,7 +448,7 @@ print(r.json()["data"]["url"])</code>
         <?php endforeach; ?>
       </div>
       <div class="card" style="margin-top:16px;border-color:var(--brand);display:flex;gap:16px;align-items:center;flex-wrap:wrap">
-        <div style="flex:1;min-width:220px"><h3><?php echo $ic('ticket', 18);?> 通过兑换码开通 Pro</h3><p class="muted small" style="margin:0">已有兑换码？登录后在套餐中心输入 <span class="mono">XXXX-XXXX-XXXX-XXXX</span> 即可开通或顺延套餐。</p></div>
+        <div style="flex:1;min-width:220px"><h3><?php echo $ic('ticket', 18);?> 通过兑换码开通 Pro</h3></div>
         <a class="btn primary" href="<?php echo $pricingUrl;?>">去兑换</a>
       </div>
     </div>
@@ -456,18 +456,18 @@ print(r.json()["data"]["url"])</code>
 
   <section class="block" id="guide" style="padding-top:6px">
     <div class="wrap">
-      <div class="sec-head"><div><span class="eyebrow">Guide</span><h2>使用指南</h2></div><a class="btn" href="<?php echo $guideUrl;?>">阅读完整指南</a></div>
+      <div class="sec-head"><div><h2>使用指南</h2></div><a class="btn" href="<?php echo $guideUrl;?>">阅读完整指南</a></div>
       <div class="grid3">
-        <a class="card" href="<?php echo $guideUrl;?>"><span class="eyebrow">01</span><h3 style="margin-top:8px">什么是图床</h3><p class="muted small" style="margin:0">图片托管与外链引用的基本概念，以及聚合图床解决的问题。</p></a>
-        <a class="card" href="<?php echo $guideUrl;?>"><span class="eyebrow">02</span><h3 style="margin-top:8px">选择图床的 5 个指标</h3><p class="muted small" style="margin:0">可用性、速度、配额、接口权限与数据可控性。</p></a>
-        <a class="card" href="<?php echo $guideUrl;?>"><span class="eyebrow">03</span><h3 style="margin-top:8px">上传与引用三步</h3><p class="muted small" style="margin:0">选接口、上传、复制直链 / Markdown 引用到文章。</p></a>
+        <a class="card" href="<?php echo $guideUrl;?>"><h3>什么是图床</h3></a>
+        <a class="card" href="<?php echo $guideUrl;?>"><h3>选择图床的 6 个指标</h3></a>
+        <a class="card" href="<?php echo $guideUrl;?>"><h3>上传与引用三步</h3></a>
       </div>
     </div>
   </section>
 
   <section class="block" id="faq" style="padding-top:6px">
     <div class="wrap"><div class="grid2" style="align-items:start">
-      <div><span class="eyebrow">FAQ</span><h2>常见问题</h2><p class="muted">没找到答案？联系支持：</p>
+      <div><h2>常见问题</h2><p class="muted">没找到答案？联系支持：</p>
         <?php if ($contactEmail !== ''): ?>
         <button class="btn" type="button" data-copy="<?php echo htmlspecialchars($contactEmail, ENT_QUOTES, 'UTF-8');?>" data-copy-msg="联系邮箱已复制"><?php echo $ic('mail', 16);?><?php echo htmlspecialchars($contactEmail, ENT_QUOTES, 'UTF-8');?></button>
         <?php else: ?>

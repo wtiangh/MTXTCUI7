@@ -202,7 +202,7 @@ $gradColors = array('grad-violet', 'grad-sky', 'grad-amber', 'grad-rose', 'grad-
 <link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
-<link rel="stylesheet" href="style/css/admin-page.css?v=20261214d">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261215a">
 </head>
 <body>
 <?php echo icon_sprite(); ?>
@@ -211,7 +211,6 @@ $gradColors = array('grad-violet', 'grad-sky', 'grad-amber', 'grad-rose', 'grad-
   <!-- ===== 页面头部 ===== -->
   <div class="page-head">
     <div>
-      <span class="eyebrow">Admin</span>
       <h2>S3 存储设置</h2>
     </div>
     <span class="sp"></span>
@@ -223,29 +222,24 @@ $gradColors = array('grad-violet', 'grad-sky', 'grad-amber', 'grad-rose', 'grad-
     <div class="kpi">
       <div class="lab">存储节点 <?php echo icon('cloud-outline'); ?></div>
       <b id="statS3Total">0</b>
-      <div class="sub">已接入的 S3 兼容存储</div>
     </div>
     <div class="kpi">
       <div class="lab">已启用 <?php echo icon('check-circle-outline'); ?></div>
       <b id="statS3Enabled">0</b>
-      <div class="sub">可被上传调度</div>
     </div>
     <div class="kpi">
       <div class="lab">已禁用 <?php echo icon('power-plug-off-outline'); ?></div>
       <b id="statS3Disabled">0</b>
-      <div class="sub">暂不可用</div>
     </div>
     <div class="kpi">
       <div class="lab">自定义域名 <?php echo icon('link-variant'); ?></div>
       <b id="statS3Cdn">0</b>
-      <div class="sub">配置了 CDN 域名的节点</div>
     </div>
   </div>
 
   <!-- ===== 服务商快捷接入 ===== -->
   <div class="card" id="providerCard" style="margin-bottom:16px">
     <h3><?php echo icon('cloud-upload-outline'); ?> 服务商快捷接入</h3>
-    <p class="muted small">点击服务商自动填充 Endpoint 与 Region 并打开新增弹窗。</p>
     <div class="chiprow" id="s3ProviderGrid"></div>
   </div>
 
@@ -322,7 +316,6 @@ $gradColors = array('grad-violet', 'grad-sky', 'grad-amber', 'grad-rose', 'grad-
         <label class="switch"><input type="checkbox" name="s3_enabled" id="f_enabled" value="1"><i></i></label>
       </div>
 
-      <p class="small muted">Secret 加密落库；整组配置存 s3_storage_configs。</p>
 
       <input type="hidden" name="action" value="save">
       <input type="hidden" name="edit_id" id="f_edit_id" value="">
@@ -336,7 +329,7 @@ $gradColors = array('grad-violet', 'grad-sky', 'grad-amber', 'grad-rose', 'grad-
 
 <script src="style/js/jquery.min.js"></script>
 <script src="style/js/sweetalert2.min.js"></script>
-<script src="style/js/ui3-dialog.js"></script>
+<script src="style/js/ui3-dialog.js?v=20261215a"></script>
 <script src="style/js/cmodal.js"></script>
 <script>
 var CSRF_TOKEN = '<?php echo csrf_token();?>';
@@ -427,7 +420,7 @@ function renderCards(list){
             '<div class="card empty" style="grid-column:1/-1">' +
                 eeIcon('cloud-outline') +
                 '<h3 style="margin:10px 0 6px">接入你的第一个 S3 存储</h3>' +
-                '<p class="muted small">支持 AWS S3、阿里云 OSS、腾讯云 COS、Cloudflare R2 等 S3 兼容协议存储，快速将图片托管到云端。</p>' +
+                '<p class="muted small" style="max-width:560px;margin:0 auto">支持 AWS S3、阿里云 OSS、腾讯云 COS、Cloudflare R2 等 S3 兼容协议存储，快速将图片托管到云端。</p>' +
                 '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">' +
                     '<button type="button" class="btn primary" onclick="openS3Modal()">'+eeIcon('plus-circle')+' 立即接入</button>' +
                     '<button type="button" class="btn" onclick="scrollToProvider()">'+eeIcon('lightbulb-outline')+' 选择服务商模板</button>' +
@@ -491,7 +484,6 @@ function renderCards(list){
             '<div>' +
                 eeIcon('plus') +
                 '<h3 style="margin-top:10px">接入新存储</h3>' +
-                '<p class="muted small">支持 S3 兼容协议 / 自定义域名</p>' +
             '</div>' +
         '</div>'
     );

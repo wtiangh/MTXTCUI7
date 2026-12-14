@@ -41,13 +41,11 @@ $isEmbedMode = (isset($_GET['embed']) && (string)$_GET['embed'] === '1');
   <div style="text-align:center;margin-bottom:22px">
     <span class="tag blue">极速 · 稳定 · 安全</span>
     <h3 style="font-size:27px;margin:12px 0 6px">选择适合你的套餐</h3>
-    <p class="muted small" style="margin:0">当前套餐会在下方高亮显示；兑换码可开通或顺延套餐。</p>
     <div class="checks" style="justify-content:center;color:var(--muted)">
       <span>多接口存储</span><span>API 上传</span><span>兑换码开通</span><span>套餐分组权限</span>
     </div>
   </div>
 
-  <span class="eyebrow">Pricing Plans</span>
   <h3 style="margin:6px 0 18px">套餐方案</h3>
   <div class="grid4" id="pricingGrid">
     <div class="card empty" style="grid-column:1/-1">加载中…</div>
@@ -55,7 +53,6 @@ $isEmbedMode = (isset($_GET['embed']) && (string)$_GET['embed'] === '1');
 
   <div class="card" style="margin-top:18px">
     <h3>兑换码开通</h3>
-    <p class="muted small">输入兑换码开通或顺延套餐；同级顺延到期时间，更高等级覆盖，降级默认拦截。</p>
     <div style="display:flex;gap:9px;flex-wrap:wrap">
       <input type="text" id="pricingRedeemInput" placeholder="兑换码 XXXX-XXXX-XXXX-XXXX" autocomplete="off" style="flex:1;min-width:200px;font-family:var(--mono)">
       <button type="button" class="btn primary" id="pricingRedeemBtn">兑换</button>
@@ -155,9 +152,11 @@ if(typeof window.__pricingEmbedInit === 'undefined'){
         }
         var list = d.data.packages;
         if(!list.length){
+          grid.classList.remove('single');
           grid.innerHTML = '<div class="card empty" style="grid-column:1/-1"><div>暂无可用套餐</div></div>';
           return;
         }
+        grid.classList.toggle('single', list.length === 1);
         var html = '';
         list.forEach(function(pkg, idx){
           var isCurrent = pkg.level === _currentPkgLevel;
@@ -309,7 +308,6 @@ if(typeof window.__pricingEmbedInit === 'undefined'){
     <div class="foot">
       <div>
         <a class="logo" href="../index.php"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3 3L16 12l3 3"/></svg></span><span><?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');?><em>聚合图床</em></span></a>
-        <p class="muted small" style="max-width:300px">套餐按等级与存储额度控制可用接口，兑换码可开通或顺延。</p>
       </div>
       <div><h5>产品</h5><a href="../index.php">首页</a><a href="../index.php#pricing">套餐配额</a><a href="../index.php#faq">常见问题</a></div>
       <div><h5>开发者</h5><a href="../api_doc.php">API 文档</a><a href="../guide.php">使用指南</a></div>

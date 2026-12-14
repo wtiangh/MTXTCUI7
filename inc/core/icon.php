@@ -136,6 +136,8 @@ $GLOBALS['EE_ICONS'] = [
   'upload' => '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
   'play' => '<polygon points="6 3 20 12 6 21 6 3"/>',
   'lightbulb-outline' => '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+  'bullhorn-outline' => '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+  'card-account-mail-outline' => '<rect width="20" height="16" x="2" y="4" rx="2"/><circle cx="12" cy="10" r="2"/><path d="M8 16c0-1.6 1.8-2.4 4-2.4s4 .8 4 2.4"/>',
 ];
 }
 

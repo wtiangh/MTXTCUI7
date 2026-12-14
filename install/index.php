@@ -828,7 +828,6 @@ if($showComplete) {
 					<input id="admin_pwd_confirm" type="password" name="admin_pwd_confirm" required autocomplete="new-password">
 				</div>
 			</div>
-			<p class="small muted">密码以 bcrypt 存储；完成后写入 <code>install.lock</code> 并生成安装密钥上报远端。</p>
 			<div style="display:flex;gap:10px;margin-top:24px;flex-wrap:wrap">
 				<a class="btn" href="index.php?do=4">← 上一步</a>
 				<span style="flex:1"></span>
