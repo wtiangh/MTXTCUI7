@@ -48,9 +48,15 @@ if($defaultPkg) {
 <link href="../assets/css/ui3-legacy.css" rel="stylesheet">
 </head>
 <body>
-<button class="theme-toggle" id="themeToggle" title="切换主题">
-  <i class="mdi mdi-weather-night"></i>
-</button>
+<header class="site auth-header">
+  <div class="wrap nav">
+    <a class="logo" href="../index.php"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3 3L16 12l3 3"/></svg></span><span><?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');?><em>聚合图床</em></span></a>
+    <span class="sp"></span>
+    <a class="btn sm" href="../guide.php">使用指南</a>
+    <a class="btn sm" href="../api_doc.php">API 文档</a>
+    <button class="btn sm" id="themeToggle" type="button" title="切换主题" aria-label="切换深浅色"><i class="mdi mdi-weather-night"></i></button>
+  </div>
+</header>
 
 <div class="orb o1"></div>
 <div class="orb o2"></div>
@@ -61,6 +67,10 @@ if($defaultPkg) {
     <div class="brand-area">
       <div class="brand-logo"><?php echo htmlspecialchars(mb_substr($siteName, 0, 1, 'UTF-8'));?></div>
       <div class="brand-name"><?php echo htmlspecialchars($siteName);?></div>
+    </div>
+    <div class="seg auth-tabs">
+      <a class="on" href="login.php">登录</a>
+      <a class="" href="register.php">注册</a>
     </div>
     <h1 class="login-title">欢迎回来</h1>
 

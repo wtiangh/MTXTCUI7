@@ -169,6 +169,12 @@ if(typeof window.__pricingEmbedInit === 'undefined'){
   // 不显示自己的 themeToggle 按钮，主题切换由父页 index.php 统一管理
 
   // ===== 加载当前套餐信息 =====
+  function pkgQuotaHtml(text){
+    var t = String(text || '');
+    var m = t.match(/^([\d.]+|不限)\s*(.*)$/);
+    if(!m) return '<b>' + esc(t) + '</b>';
+    return '<b>' + esc(m[1]) + '</b>' + (m[2] ? '<small>' + esc(m[2]) + '</small>' : '');
+  }
   function loadCurrentPackage(){
     fetch('../api/user_api.php?action=package_info&_t=' + Date.now())
       .then(function(r){return r.json();})
@@ -225,6 +231,7 @@ if(typeof window.__pricingEmbedInit === 'undefined'){
               '<div><span class="pkg-name">' + esc(pkg.name) + '</span>' + badgeHtml + '</div>' +
               '<div class="pkg-icon"><i class="mdi ' + icon + '"></i></div>' +
             '</div>' +
+            '<div class="pkg-quota">' + pkgQuotaHtml(pkg.storage_text) + '</div>' +
             '<div class="pkg-desc">' + (pkg.level > 0 ? '<span class="hi">VIP' + pkg.level + ' 等级</span> · ' : '') + esc(pkg.storage_text) + ' · ' + esc(pkg.days_text) + '</div>' +
             '<ul class="feat-list">' + featuresHtml + '</ul>' +
             btnHtml +
@@ -542,6 +549,12 @@ themeToggle.addEventListener('click', function(){
 });
 
 // ===== 加载当前套餐信息 =====
+function pkgQuotaHtml(text){
+  var t = String(text || '');
+  var m = t.match(/^([\d.]+|不限)\s*(.*)$/);
+  if(!m) return '<b>' + esc(t) + '</b>';
+  return '<b>' + esc(m[1]) + '</b>' + (m[2] ? '<small>' + esc(m[2]) + '</small>' : '');
+}
 function loadCurrentPackage(){
   fetch('../api/user_api.php?action=package_info&_t=' + Date.now())
     .then(function(r){return r.json();})
@@ -599,6 +612,7 @@ function loadPricingPlans(){
             '<div><span class="pkg-name">' + esc(pkg.name) + '</span>' + badgeHtml + '</div>' +
             '<div class="pkg-icon"><i class="mdi ' + icon + '"></i></div>' +
           '</div>' +
+          '<div class="pkg-quota">' + pkgQuotaHtml(pkg.storage_text) + '</div>' +
           '<div class="pkg-desc">' + (pkg.level > 0 ? '<span class="hi">VIP' + pkg.level + ' 等级</span> · ' : '') + esc(pkg.storage_text) + ' · ' + esc(pkg.days_text) + '</div>' +
           '<ul class="feat-list">' + featuresHtml + '</ul>' +
           btnHtml +

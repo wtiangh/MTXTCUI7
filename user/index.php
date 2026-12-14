@@ -1912,7 +1912,7 @@ function akRenderList(list){
       + '<div class="ak-icon"><i class="mdi mdi-key-variant"></i></div>'
       + '<div class="ak-info">'
       + '  <div class="ak-name">'+esc(k.name)+'</div>'
-      + '  <div class="ak-meta">'+esc(k.key_prefix)+'</div>'
+      + '  <div class="ak-meta">'+esc(k.key_prefix)+'…</div>'
       + '  <div class="ak-time"><i class="mdi mdi-clock-outline"></i> 创建 '+esc(k.created_at||'-')+' · 使用 '+(k.last_used_at?esc(k.last_used_at):'未使用')+'</div>'
       + '</div>'
       + stHtml

@@ -126,7 +126,7 @@ elseif(isset($islogin) && $islogin == 1) {
 <div class="login-page">
   <div class="login-card">
     <div class="login-logo">
-      <a href="index.php"><img alt="logo" src="style/images/logo-sidebar.png"></a>
+      <a href="index.php" aria-label="<?php echo htmlspecialchars($conf['name'] ?? '首页', ENT_QUOTES, 'UTF-8');?>"><?php echo icon('image-multiple-outline'); ?></a>
     </div>
     <div class="login-title">欢迎回来</div>
     <div class="login-subtitle">请使用您的管理员账号登录系统</div>

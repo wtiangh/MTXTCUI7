@@ -159,6 +159,10 @@ window.ADMIN_SITE_NAME = '<?php echo htmlspecialchars($conf['name'] ?? 'EECMS', 
           <?php echo icon('chevron-down'); ?>
         </div>
         <div class="dropdown-menu dropdown-menu-end">
+          <a class="dropdown-item" href="/" target="_blank" rel="noopener">
+            <?php echo icon('home-outline'); ?> 访问前台
+          </a>
+          <div class="dropdown-divider"></div>
           <a class="dropdown-item nav-item-link" data-url="user.php" href="javascript:void(0)">
             <?php echo icon('account-outline'); ?> 修改信息
           </a>
