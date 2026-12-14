@@ -1,0 +1,9 @@
+# 系统核心库目录：禁止任何外部 HTTP 访问
+# PHP include/require 不受此限制，仅拦截浏览器直接请求
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
