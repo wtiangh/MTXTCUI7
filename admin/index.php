@@ -35,7 +35,7 @@ window.ADMIN_SITE_NAME = '<?php echo htmlspecialchars($conf['name'] ?? 'EECMS', 
 </script>
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
-<link rel="stylesheet" href="style/css/admin.css?v=20261208b">
+<link rel="stylesheet" href="style/css/admin.css?v=20261214ui3">
 </head>
 <body>
 <!-- SIDEBAR -->

@@ -2565,7 +2565,7 @@ $localVersion = get_local_version();
 <script>(function(){try{var t=localStorage.getItem('admin_theme')||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>在线更新 - <?php echo $lang->admin->title;?></title>
-<link rel="stylesheet" href="style/css/admin.css?v=20261208b">
+<link rel="stylesheet" href="style/css/admin.css?v=20261214ui3">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
 <style>
@@ -2703,7 +2703,7 @@ a.ou-ad-card:hover{border-color:var(--border-strong);box-shadow:var(--shadow-sm)
 .ou-contact-value.is-link:hover{text-decoration:underline}
 .ou-contact-copy{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--muted);cursor:pointer;transition:color .18s var(--ease),background .18s var(--ease),border-color .18s var(--ease)}
 .ou-contact-copy svg{width:14px;height:14px}
-.ou-contact-copy:hover{color:var(--primary);background:var(--primary-soft);border-color:rgba(124,92,255,.35)}
+.ou-contact-copy:hover{color:var(--primary);background:var(--primary-soft);border-color:rgba(240,162,2,.35)}
 .ou-contact-copy.copied{color:var(--emerald);border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.1)}
 .ou-contact-note{width:100%;font-size:12.5px;color:var(--muted);line-height:1.6}
 </style>

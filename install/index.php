@@ -124,173 +124,10 @@ $stepPercent = isset($stepPercents[$currentStep-1]) ? $stepPercents[$currentStep
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>安装向导 - 图床系统</title>
-<link rel="stylesheet" href="../admin/style/css/materialdesignicons.min.css">
 <link rel="stylesheet" href="../admin/style/css/sweetalert2.min.css">
-<style>
-:root{
-	--brand:#6d4aff; --brand2:#9d5cff; --bg-dark:#0f0a1e; --card-bg:rgba(255,255,255,.95);
-	--ok:#10b981; --fail:#ef4444; --warn:#f59e0b; --text:#1e293b; --text-muted:#64748b;
-}
-*{box-sizing:border-box}
-body{
-	margin:0; font-family:-apple-system,'Segoe UI','Microsoft YaHei',sans-serif;
-	background:linear-gradient(135deg,#667eea 0%,#764ba2 50%,#6d4aff 100%);
-	min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px;
-}
-.install-wrapper{width:100%; max-width:780px; margin:0 auto;}
-.install-header{text-align:center; margin-bottom:24px; color:#fff;}
-.install-header .logo-icon{
-	width:72px; height:72px; margin:0 auto 16px; border-radius:20px;
-	background:rgba(255,255,255,.15); backdrop-filter:blur(10px);
-	display:flex; align-items:center; justify-content:center;
-	border:1px solid rgba(255,255,255,.2);
-}
-.install-header .logo-icon i{font-size:36px; color:#fff;}
-.install-header h1{font-size:24px; font-weight:700; margin:0 0 6px; text-shadow:0 2px 8px rgba(0,0,0,.15);}
-.install-header p{font-size:14px; opacity:.85; margin:0;}
-
-/* 步进器 */
-.stepper{
-	display:flex; align-items:center; justify-content:center; gap:0; margin-bottom:24px;
-	padding:20px 30px; background:rgba(255,255,255,.1); backdrop-filter:blur(10px);
-	border-radius:16px; border:1px solid rgba(255,255,255,.15);
-}
-.step-item{display:flex; align-items:center; gap:8px;}
-.step-circle{
-	width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center;
-	font-size:14px; font-weight:700; background:rgba(255,255,255,.2); color:rgba(255,255,255,.6);
-	border:2px solid rgba(255,255,255,.2); transition:all .4s ease;
-}
-.step-item.active .step-circle{
-	background:#fff; color:var(--brand); border-color:#fff;
-	transform:scale(1.1); box-shadow:0 4px 16px rgba(255,255,255,.3);
-}
-.step-item.done .step-circle{background:var(--ok); color:#fff; border-color:var(--ok);}
-.step-label{font-size:12px; color:rgba(255,255,255,.7); white-space:nowrap;}
-.step-item.active .step-label{color:#fff; font-weight:600;}
-.step-item.done .step-label{color:rgba(255,255,255,.9);}
-.step-line{width:36px; height:2px; background:rgba(255,255,255,.2); margin:0 6px;}
-.step-line.done{background:var(--ok);}
-
-/* 卡片 */
-.install-card{
-	background:var(--card-bg); border-radius:20px; overflow:hidden;
-	box-shadow:0 20px 60px rgba(0,0,0,.15); backdrop-filter:blur(20px);
-}
-.card-progress-bar{height:4px; background:#f1f5f9; position:relative; overflow:hidden;}
-.card-progress-bar .bar-fill{
-	height:100%; background:linear-gradient(90deg,var(--brand),var(--brand2));
-	border-radius:0 4px 4px 0; transition:width .6s cubic-bezier(.4,0,.2,1);
-}
-.card-header-custom{
-	padding:20px 28px; border-bottom:1px solid #f1f5f9;
-	display:flex; align-items:center; gap:10px;
-}
-.card-header-custom h3{font-size:18px; font-weight:700; color:var(--text); margin:0;}
-.card-header-custom i{font-size:24px; color:var(--brand);}
-.card-body-custom{padding:28px;}
-
-/* 环境检测表格 */
-.env-section-title{
-	font-size:13px; font-weight:700; color:var(--text-muted); text-transform:uppercase;
-	letter-spacing:.5px; margin:0 0 12px; display:flex; align-items:center; gap:6px;
-}
-.env-table{width:100%; border-collapse:separate; border-spacing:0;}
-.env-table th{
-	font-size:12px; font-weight:600; color:var(--text-muted); text-align:left;
-	padding:10px 12px; border-bottom:2px solid #f1f5f9;
-}
-.env-table td{padding:12px; font-size:14px; border-bottom:1px solid #f8fafc; color:var(--text);}
-.env-table tr:last-child td{border-bottom:none;}
-.env-table .status-cell{font-weight:600; white-space:nowrap;}
-.env-ok{color:var(--ok);}
-.env-fail{color:var(--fail);}
-.env-warn{color:var(--warn);}
-
-/* 表单 */
-.form-group-install{margin-bottom:18px;}
-.form-group-install label{font-size:13px; font-weight:600; color:var(--text); margin-bottom:6px; display:block;}
-.form-group-install .form-control{
-	border:2px solid #e2e8f0; border-radius:10px; padding:10px 14px; font-size:14px;
-	transition:all .2s; background:#fff;
-}
-.form-group-install .form-control:focus{
-	border-color:var(--brand); box-shadow:0 0 0 3px rgba(109,74,255,.1); outline:none;
-}
-.form-hint{font-size:12px; color:var(--text-muted); margin-top:4px;}
-
-/* 按钮 */
-.btn-install{
-	border:none; border-radius:10px; padding:12px 28px; font-size:14px; font-weight:600;
-	cursor:pointer; transition:all .25s; display:inline-flex; align-items:center; gap:8px;
-	text-decoration:none;
-}
-.btn-install-primary{
-	background:linear-gradient(135deg,var(--brand),var(--brand2)); color:#fff;
-	box-shadow:0 4px 14px rgba(109,74,255,.3);
-}
-.btn-install-primary:hover{transform:translateY(-1px); box-shadow:0 6px 20px rgba(109,74,255,.4); color:#fff;}
-.btn-install-secondary{background:#f1f5f9; color:var(--text-muted);}
-.btn-install-secondary:hover{background:#e2e8f0; color:var(--text); text-decoration:none;}
-.btn-install-success{background:linear-gradient(135deg,#10b981,#059669); color:#fff; box-shadow:0 4px 14px rgba(16,185,129,.3);}
-.btn-install-success:hover{transform:translateY(-1px); color:#fff; text-decoration:none;}
-.btn-install:disabled{opacity:.5; cursor:not-allowed; transform:none;}
-
-/* 提示框 */
-.alert-install{padding:14px 18px; border-radius:12px; font-size:13px; margin-bottom:16px; display:flex; gap:10px; align-items:flex-start;}
-.alert-install i{font-size:20px; flex-shrink:0;}
-.alert-install-success{background:#f0fdf4; border:1px solid #bbf7d0; color:#065f46;}
-.alert-install-danger{background:#fef2f2; border:1px solid #fecaca; color:#991b1b;}
-.alert-install-warning{background:#fffbeb; border:1px solid #fde68a; color:#92400e;}
-.alert-install-info{background:#eff6ff; border:1px solid #bfdbfe; color:#1e40af;}
-
-/* 完成页 */
-.complete-icon{
-	width:80px; height:80px; margin:0 auto 20px; border-radius:50%;
-	background:linear-gradient(135deg,#10b981,#059669);
-	display:flex; align-items:center; justify-content:center;
-	box-shadow:0 8px 32px rgba(16,185,129,.3);
-	animation:bounceIn .6s ease;
-}
-.complete-icon i{font-size:40px; color:#fff;}
-@keyframes bounceIn{0%{transform:scale(0)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
-
-.nav-btns{display:flex; justify-content:space-between; align-items:center; margin-top:24px; padding-top:20px; border-top:1px solid #f1f5f9;}
-@media(max-width:576px){
-	.stepper{padding:14px 10px; gap:0;}
-	.step-label{display:none;}
-	.step-line{width:20px;}
-	.card-body-custom{padding:18px;}
-	.install-header h1{font-size:20px;}
-}
-
-/* 加载动画 */
-.loading-dots{display:inline-flex; gap:4px;}
-.loading-dots span{
-	width:8px; height:8px; border-radius:50%; background:var(--brand);
-	animation:dotPulse 1.4s infinite ease-in-out;
-}
-.loading-dots span:nth-child(2){animation-delay:.2s;}
-.loading-dots span:nth-child(3){animation-delay:.4s;}
-@keyframes dotPulse{0%,80%,100%{opacity:.3; transform:scale(.8)}40%{opacity:1; transform:scale(1)}}
-
-/* Bootstrap grid 等价实现（替代已移除的 bootstrap.min.css） */
-.row{display:flex; flex-wrap:wrap; margin-left:-8px; margin-right:-8px;}
-.col-md-4,.col-md-6,.col-md-8{position:relative; width:100%; padding-left:8px; padding-right:8px;}
-@media(min-width:768px){
-	.col-md-4{flex:0 0 33.333333%; max-width:33.333333%;}
-	.col-md-6{flex:0 0 50%; max-width:50%;}
-	.col-md-8{flex:0 0 66.666667%; max-width:66.666667%;}
-}
-
-/* Bootstrap 文本颜色等价实现 */
-.text-success{color:var(--ok);}
-.text-warning{color:var(--warn);}
-.text-danger{color:var(--fail);}
-
-/* form-control 基础样式（与 .form-group-install .form-control 配合） */
-.form-control{display:block; width:100%; font-size:14px; color:var(--text);}
-</style>
+<link href="../assets/css/ui3-icons.css" rel="stylesheet">
+<link href="../assets/css/ui3.css" rel="stylesheet">
+<link href="../assets/css/ui3-legacy.css" rel="stylesheet">
 </head>
 <body>
 
@@ -341,7 +178,7 @@ body{
 				<div>欢迎使用图床系统！本系统采用 PHP + MySQL 开发，支持 46+ 图床接口、S3 存储、用户中心和邮件验证。请按向导逐步完成安装。</div>
 			</div>
 
-			<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:16px; max-height:200px; overflow-y:auto; font-size:13px; color:#475569; line-height:1.7; margin-bottom:20px;">
+			<div style="background:var(--surface2); border:1px solid var(--line); border-radius:10px; padding:16px; max-height:200px; overflow-y:auto; font-size:13px; color:var(--muted); line-height:1.7; margin-bottom:20px;">
 				<strong>授权声明：</strong>本系统是免费可商用的建站系统。您出于自愿而使用本系统，必须了解使用的风险，系统不提供任何形式的使用担保，也不承担任何因使用而产生问题的相关责任。<br><br>
 				<strong>注意事项：</strong><br>
 				1. 本系统采用伪静态，若主机不支持伪静态请勿使用<br>
@@ -1060,7 +897,7 @@ if($showComplete) {
 <?php } elseif($do=='6'){ ?>
 		<!-- 步骤5: 跳过安装完成 -->
 		<div class="card-body-custom" style="text-align:center; padding:48px 28px;">
-			<div class="complete-icon" style="background:linear-gradient(135deg,#6d4aff,#9d5cff);box-shadow:0 8px 32px rgba(109,74,255,.3);"><i class="mdi mdi-skip-forward"></i></div>
+			<div class="complete-icon" style="color:#1c1300;"><i class="mdi mdi-skip-forward"></i></div>
 			<h2 style="font-size:22px; font-weight:700; color:var(--text); margin:0 0 8px;">跳过安装完成</h2>
 			<p style="font-size:14px; color:var(--text-muted); margin:0 0 24px;">数据库数据保持不变</p>
 <?php
@@ -1080,7 +917,7 @@ if($showComplete) {
 
 	</div><!-- /.install-card -->
 
-	<div style="text-align:center; margin-top:20px; color:rgba(255,255,255,.6); font-size:12px;">
+	<div style="text-align:center; margin-top:20px; color:var(--muted); font-size:12.5px;">
 		图床系统 V<?php echo install_version(); ?> &middot; 基于 PHP + MySQL
 	</div>
 

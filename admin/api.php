@@ -353,7 +353,7 @@ foreach($apiInterfaces as $key=>$cfg) {
 <script>(function(){try{var t=localStorage.getItem('admin_theme')||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>API接口设置 - <?php echo $lang->admin->title;?></title>
-<link rel="stylesheet" href="style/css/admin.css?v=20261208b">
+<link rel="stylesheet" href="style/css/admin.css?v=20261214ui3">
 <style>
 html,body{height:100%;margin:0}body{overflow:auto}.admin-content{padding:16px 28px!important}
 

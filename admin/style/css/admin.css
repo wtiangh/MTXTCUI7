@@ -1498,3 +1498,140 @@ select.form-select { appearance: none; -webkit-appearance: none; background-imag
   .page-title { font-size: 16px; }
   .login-card { padding: 28px 22px; }
 }
+
+/* ============================================================
+   18. UI3 / PicNest 设计系统覆盖层（琥珀品牌 · 与前台一致）
+   仅覆盖 Token 与组件外观，不改动任何布局结构与交互
+   ============================================================ */
+:root{
+  --bg:#f3f5f7;
+  --bg-grad:none;
+  --surface:#ffffff;
+  --surface-2:#edf1f4;
+  --border:#d8dfe6;
+  --border-strong:#c7d0d9;
+  --text:#151a20;
+  --text-2:#3c4652;
+  --muted:#57636f;
+  --primary:#f0a202;
+  --primary-strong:#d98f00;
+  --primary-soft:rgba(240,162,2,.14);
+  --violet:#b45309;
+  --emerald:#177245;
+  --amber:#b45309;
+  --rose:#d92d20;
+  --sky:#2563eb;
+  --teal:#0f766e;
+  --radius-s:6px;
+  --radius:8px;
+  --radius-l:10px;
+  --radius-xl:12px;
+  --shadow-xs:0 1px 2px rgba(21,26,32,.05);
+  --shadow-sm:0 1px 2px rgba(21,26,32,.06);
+  --shadow-md:0 10px 26px rgba(21,26,32,.12);
+  --shadow-lg:0 18px 42px rgba(0,0,0,.18);
+  --font:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --sidebar-w:264px;
+}
+[data-theme="dark"]{
+  --bg:#0e1116;
+  --bg-grad:none;
+  --surface:#151a21;
+  --surface-2:#1d242e;
+  --border:#262f3b;
+  --border-strong:#323d4b;
+  --text:#e8ecf1;
+  --text-2:#b9c2cd;
+  --muted:#8b96a5;
+  --primary:#f0a202;
+  --primary-strong:#ffb81f;
+  --primary-soft:rgba(240,162,2,.18);
+  --violet:#ffb81f;
+  --emerald:#3ecf7a;
+  --amber:#f59e0b;
+  --rose:#ff6b5e;
+  --sky:#6ea8ff;
+  --teal:#2dd4bf;
+  --shadow-xs:0 1px 2px rgba(0,0,0,.35);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.4);
+  --shadow-md:0 14px 34px rgba(0,0,0,.45);
+  --shadow-lg:0 18px 42px rgba(0,0,0,.5);
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font)}
+.brand-logo{background:var(--primary)!important;color:#1c1300!important;border-radius:6px!important;box-shadow:none!important}
+.brand-text h1{font-weight:900;letter-spacing:.01em}
+.nav-item{border-radius:6px!important}
+.nav-item.active,.nav-item:hover{background:var(--surface-2)!important;color:var(--text)!important}
+.nav-item.active{box-shadow:inset 3px 0 0 var(--primary)!important;font-weight:750}
+.nav-item.active .icon,.nav-item.active svg{color:var(--primary)!important}
+.nav-group{font:700 10.5px var(--mono)!important;letter-spacing:.18em!important;color:var(--muted)!important}
+.side-card{background:color-mix(in srgb,var(--primary) 6%,var(--surface))!important;border:1px solid var(--border)!important;box-shadow:none!important;border-radius:8px!important}
+.side-card-halo{display:none!important}
+.topbar{background:var(--surface)!important;border-bottom:1px solid var(--border)!important;box-shadow:none!important}
+.icon-btn{border:1px solid var(--border)!important;border-radius:6px!important;background:var(--surface)!important}
+.icon-btn:hover{border-color:var(--primary)!important;color:var(--primary)!important}
+.user-chip{border:1px solid var(--border)!important;background:var(--surface)!important;border-radius:99px!important;padding:4px 14px 4px 4px!important}
+.user-chip .avatar{background:var(--primary)!important;color:#1c1300!important;border-radius:50%!important}
+.content-grid,.admin-content{padding:26px 30px 64px!important;background:var(--bg)!important}
+.page-title,.page-head h1,.page-head h2{font-weight:900!important;letter-spacing:-.01em!important;color:var(--text)!important}
+.page-title{display:flex;align-items:center;gap:11px}
+.page-title::before{content:"";width:10px;height:10px;background:var(--primary);display:inline-block;flex:none}
+.page-head{margin-bottom:22px!important;padding-bottom:18px!important;border-bottom:1px solid var(--border)!important}
+.card,.stat-card,.plan-card,.api-card,.img-card,.thumb,.table-wrap,.login-card{border-radius:var(--radius)!important;border-color:var(--border)!important;box-shadow:none!important;background:var(--surface)!important}
+.card-head,.card-header{border-bottom:1px solid var(--border)!important;background:var(--surface)!important}
+.card-title,.card-head h3{font-weight:800!important;letter-spacing:-.01em!important}
+.stat-card{position:relative;overflow:hidden;min-height:112px}
+.stat-card::before{content:"";position:absolute;top:0;left:0;width:38px;height:3px;background:var(--primary)}
+.stat-value{font-family:var(--mono)!important;font-weight:700!important;letter-spacing:-.02em!important}
+.stat-label{color:var(--muted)!important;font:700 12.5px var(--mono)!important;letter-spacing:.06em}
+.btn{border-radius:6px!important;font-weight:600!important;min-height:38px;border-color:var(--border)!important;background:var(--surface)!important;color:var(--text)!important}
+.btn:hover{border-color:var(--primary)!important;color:var(--primary-strong)!important}
+.btn-primary,.btn-success{background:var(--primary)!important;border-color:var(--primary)!important;color:#1c1300!important;font-weight:700!important}
+.btn-primary:hover,.btn-success:hover{filter:brightness(1.07);color:#1c1300!important}
+.btn-danger{background:var(--rose)!important;border-color:var(--rose)!important;color:#fff!important}
+.btn-outline-primary{color:var(--primary-strong)!important;border-color:color-mix(in srgb,var(--primary) 55%,transparent)!important}
+.btn-sm{min-height:32px!important;font-size:13px!important;border-radius:5px!important}
+.form-control,.form-select,input[type=text],input[type=email],input[type=password],input[type=number],input[type=search],input[type=date],select,textarea{border-radius:6px!important;border-color:var(--border)!important;background:var(--surface)!important;color:var(--text)!important}
+.form-control:focus,.form-select:focus,input:focus,select:focus,textarea:focus{border-color:var(--primary)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 22%,transparent)!important}
+.form-label{font-weight:700!important;font-size:13.5px!important;color:var(--text)!important}
+.table th{background:var(--surface-2)!important;color:color-mix(in srgb,var(--text) 64%,var(--muted))!important;font:600 13px var(--font)!important;border-bottom:1px solid var(--border)!important}
+.table td{border-bottom:1px solid var(--border)!important;color:var(--text-2)}
+.table tbody tr:hover{background:color-mix(in srgb,var(--primary) 4%,transparent)!important}
+.badge,.pill,.chip,.chip-outline{border-radius:5px!important}
+.badge-status-on,.pill-emerald,.chip-emerald{color:var(--emerald)!important;border-color:color-mix(in srgb,var(--emerald) 45%,transparent)!important;background:color-mix(in srgb,var(--emerald) 9%,transparent)!important}
+.badge-status-off,.pill-rose,.chip-rose{color:var(--rose)!important;border-color:color-mix(in srgb,var(--rose) 45%,transparent)!important;background:color-mix(in srgb,var(--rose) 8%,transparent)!important}
+.chip-amber,.chip-violet{color:var(--primary-strong)!important;border-color:color-mix(in srgb,var(--primary) 55%,transparent)!important;background:color-mix(in srgb,var(--primary) 10%,transparent)!important}
+.alert{border-radius:0 8px 8px 0!important;border:0!important;border-left:3px solid var(--primary)!important}
+.alert-success{border-left-color:var(--emerald)!important;background:color-mix(in srgb,var(--emerald) 8%,var(--surface))!important}
+.alert-danger{border-left-color:var(--rose)!important;background:color-mix(in srgb,var(--rose) 8%,var(--surface))!important}
+.alert-warning{border-left-color:var(--amber)!important;background:color-mix(in srgb,var(--amber) 9%,var(--surface))!important}
+.alert-info{border-left-color:var(--sky)!important;background:color-mix(in srgb,var(--sky) 8%,var(--surface))!important}
+.progress-bar,.usage-bar,.bar{background:var(--surface-2)!important;border-radius:3px!important}
+.progress-fill,.bar-fill{background:var(--primary)!important}
+.pagination .page-link{border-radius:6px!important;border-color:var(--border)!important;color:var(--text)!important;background:var(--surface)!important}
+.pagination .page-item.active .page-link{background:var(--primary)!important;border-color:var(--primary)!important;color:#1c1300!important}
+.segment,.tab-group{background:var(--surface-2)!important;border-radius:8px!important}
+.segment .tab.on,.tab-group .tab.active{background:var(--primary)!important;color:#1c1300!important;border-radius:6px!important}
+.empty-state,.empty-view{color:var(--muted)!important}
+.login-page{background:var(--bg)!important;background-image:linear-gradient(color-mix(in srgb,var(--text) 5%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--text) 5%,transparent) 1px,transparent 1px)!important;background-size:44px 44px!important}
+.login-card{border-top:3px solid var(--primary)!important;padding:34px 30px!important}
+.login-logo{background:var(--primary)!important;color:#1c1300!important;border-radius:8px!important}
+.login-title{font-weight:900!important}
+.btn-login{background:var(--primary)!important;border-color:var(--primary)!important;color:#1c1300!important;font-weight:800!important;border-radius:7px!important}
+.login-input-wrap input{border-radius:7px!important}
+.orb{display:none!important}
+.modal-content,.modal-header,.modal-footer{border-radius:8px!important;border-color:var(--border)!important}
+.modal-content{background:var(--surface)!important}
+.dropdown-menu{border-radius:8px!important;border-color:var(--border)!important;background:var(--surface)!important;box-shadow:var(--shadow-md)!important}
+.dropdown-item:hover{background:var(--surface-2)!important}
+.swal2-popup{border-radius:10px!important}
+
+/* UI3 覆盖层：剩余硬编码紫色渐变统一为琥珀 */
+.side-card-body,.side-card-body h4{color:var(--text)!important}
+.side-card-body .desc,.side-card-body .tag{color:var(--muted)!important;background:transparent!important;border-color:var(--border)!important}
+.user-meta p{color:var(--text)!important}
+.switch input:checked+i,.form-check-input:checked,.form-switch .form-check-input:checked{background:var(--primary)!important;border-color:var(--primary)!important;background-image:none!important}
+.usage-bar i,.progress-fill,.progress-bar,.progress-bar-fill{background:var(--primary)!important}
+.pager button.active,.page-item.active .page-link,.tab.active{background:var(--primary)!important;border-color:var(--primary)!important;color:#1c1300!important}
+.grad-violet,.gr-2,.avatar{background:var(--primary)!important;color:#1c1300!important}
+.brand-logo{background:var(--primary)!important}
