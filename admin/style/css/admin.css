@@ -1746,25 +1746,14 @@ body{background:var(--bg);color:var(--text);font-family:var(--font)}
 .users-table tbody td{height:56px;padding-top:0!important;padding-bottom:0!important;
   vertical-align:middle;line-height:1.3}
 .users-table tbody tr:last-child td{padding-bottom:0!important}
-.users-table th:nth-child(1){width:3%}
-.users-table th:nth-child(2){width:3.5%}
-.users-table th:nth-child(3){width:8%}
-.users-table th:nth-child(4){width:12%}
-.users-table th:nth-child(5){width:7.5%}
-.users-table th:nth-child(6){width:6%}
-.users-table th:nth-child(7){width:4.5%}
-.users-table th:nth-child(8){width:4.5%}
-.users-table th:nth-child(9){width:12%}
-.users-table th:nth-child(10){width:13%}
-.users-table th:nth-child(11){width:13%}
-.users-table th:nth-child(12){width:13.5%}
 .users-table td:nth-child(10),.users-table td:nth-child(11){font-size:11px}
 .users-table td:nth-child(9){white-space:nowrap}
 .users-table td:nth-child(9)>div{white-space:nowrap;font-size:11px!important}
 .users-table td:last-child{overflow:visible;text-align:right;white-space:nowrap}
-.users-table .btn-group{display:inline-flex;flex-wrap:nowrap;gap:3px;justify-content:flex-end}
-.users-table .btn-group .btn{width:26px;min-width:26px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center}
-.users-table .badge{vertical-align:middle;white-space:nowrap}
+.users-table .btn-group{display:inline-flex;flex-wrap:nowrap;gap:2px;justify-content:flex-end}
+.users-table .btn-group .btn{width:25px;min-width:25px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.users-table .badge{vertical-align:middle;white-space:nowrap;padding:2px 5px;font-size:10.5px}
+.users-table td:nth-child(10),.users-table td:nth-child(11){font-size:10.5px}
 
 /* 仅真实溢出时显示横滑提示；桌面/1600/1920 无溢出时自动隐藏 */
 .users-scroll{position:relative}

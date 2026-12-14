@@ -686,20 +686,25 @@ if(isset($_POST['action'])) {
     <div class="card-body p-0">
       <div class="table-responsive users-scroll">
         <table class="table table-hover users-table">
+          <colgroup>
+            <col style="width:3%"><col style="width:3.5%"><col style="width:10%"><col style="width:14%">
+            <col style="width:7.5%"><col style="width:5.5%"><col style="width:4.5%"><col style="width:4.5%">
+            <col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:11.5%">
+          </colgroup>
           <thead>
             <tr>
-              <th style="width:40px;"><input type="checkbox" id="checkAll" onclick="toggleAll(this)" title="全选当前页"></th>
-              <th style="width:60px;">ID</th>
+              <th><input type="checkbox" id="checkAll" onclick="toggleAll(this)" title="全选当前页"></th>
+              <th>ID</th>
               <th>用户名</th>
               <th>邮箱</th>
-              <th style="width:110px;">角色</th>
-              <th style="width:90px;">状态</th>
-              <th style="width:90px;">上传数</th>
-              <th style="width:90px;">API密钥</th>
-              <th style="width:150px;">套餐</th>
-              <th style="width:150px;">注册时间</th>
-              <th style="width:150px;">最后登录</th>
-              <th style="width:200px;">操作</th>
+              <th>角色</th>
+              <th>状态</th>
+              <th>上传数</th>
+              <th>API密钥</th>
+              <th>套餐</th>
+              <th>注册时间</th>
+              <th>最后登录</th>
+              <th>操作</th>
             </tr>
           </thead>
           <tbody id="usersTableBody">
