@@ -669,4 +669,4 @@ code.blk{font-size:13px}
 .term{word-break:break-all;overflow-wrap:anywhere}
 
 /* 浅色主题：提升橙色小字对比度（WCAG AA） */
-:root[data-theme="light"]{--brand-text:#8a4b00}
+:root[data-theme="light"]{--brand-text:#8a4b00;--warn:#9c4700}

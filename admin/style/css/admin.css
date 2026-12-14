@@ -1723,3 +1723,25 @@ body{background:var(--bg);color:var(--text);font-family:var(--font)}
 }
 .sidebar .nav::-webkit-scrollbar{width:6px}
 .sidebar .nav::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:3px}
+
+/* ============================================================
+   收尾：用户表桌面端可见操作列 / 行高一致 / 横滑提示
+   ============================================================ */
+.users-table{font-size:12.5px}
+.users-table th,.users-table td{padding-left:8px!important;padding-right:8px!important}
+.users-table th:first-child,.users-table td:first-child{padding-left:16px!important}
+.users-table tbody td{height:56px;vertical-align:middle;line-height:1.35}
+.users-table td:nth-child(9),.users-table td:nth-child(9)>div{white-space:nowrap}
+.users-table .badge{vertical-align:middle}
+
+/* 操作列固定在最右侧，横向滚动时始终可见 */
+.users-table th:last-child,.users-table td:last-child{position:sticky;right:0;z-index:3;
+  background:var(--surface);box-shadow:-1px 0 0 var(--border)}
+.users-table thead th:last-child{background:var(--surface-2);z-index:4}
+.users-table tbody tr:hover td:last-child{background:var(--surface-2)}
+
+/* 桌面端同样给出横滑提示（仅用户表） */
+.users-scroll{position:relative}
+.users-scroll::before{content:"← 左右滑动查看全部列 →";position:sticky;left:0;display:block;
+  padding:7px 16px;font:700 11px var(--mono);letter-spacing:.04em;color:var(--muted);
+  background:var(--surface);border-bottom:1px solid var(--border)}

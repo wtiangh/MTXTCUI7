@@ -684,7 +684,7 @@ if(isset($_POST['action'])) {
       </div>
     </div>
     <div class="card-body p-0">
-      <div class="table-responsive">
+      <div class="table-responsive users-scroll">
         <table class="table table-hover users-table">
           <thead>
             <tr>
