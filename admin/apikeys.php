@@ -148,109 +148,83 @@ $csrfToken = csrf_token();
 <script>(function(){try{var t=localStorage.getItem('admin_theme')||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>API密钥管理 - <?php echo $lang->admin->title;?></title>
-<link rel="stylesheet" href="style/css/admin.css?v=20261208b">
+<link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
-<style>
-  html,body{height:100%;margin:0}body{overflow:auto}.admin-content{padding:16px 28px!important}
-  .ak-prefix{font-family:Consolas,Monaco,monospace;background:var(--color-surface);padding:2px 8px;border-radius:var(--radius-sm);color:var(--color-primary);font-weight:600;font-size:12px}
-  .ak-status-on{color:var(--color-success);font-weight:600}
-  .ak-status-off{color:var(--color-danger);font-weight:600}
-  .ak-plainkey{font-family:Consolas,Monaco,monospace;background:var(--color-bg-elevated);color:var(--color-cyan);padding:14px;border-radius:var(--radius-md);word-break:break-all;font-size:13px;line-height:1.6;border:1px solid var(--color-border)}
-  .ak-mono{font-family:Consolas,Monaco,monospace;font-size:12px;color:var(--color-text-muted)}
-</style>
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261214d">
 </head>
 <body>
 <?php echo icon_sprite(); ?>
-<div class="admin-content">
+<main class="main">
 
-  <div class="page-title">
-    <?php echo icon('key-variant'); ?> API 密钥管理
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Admin</span>
+      <h2>API 密钥管理</h2>
+    </div>
+    <span class="sp"></span>
+    <span class="small muted">全站密钥共 <b id="totalCount">0</b> 条</span>
   </div>
 
   <!-- 搜索栏 -->
-  <div class="card">
-    <div class="card-body">
-      <div class="row g-2 align-items-end">
-        <div class="col-md-4">
-          <label class="form-label">用户名</label>
-          <input type="text" class="form-control" id="fUsername" placeholder="按用户名搜索">
-        </div>
-        <div class="col-md-3">
-          <label class="form-label">状态</label>
-          <select class="form-select" id="fStatus">
-            <option value="">全部</option>
-            <option value="1">启用</option>
-            <option value="0">禁用</option>
-          </select>
-        </div>
-        <div class="col-md-2">
-          <label class="form-label">&nbsp;</label>
-          <button type="button" class="btn btn-primary w-100" onclick="loadList(1)"><?php echo icon('magnify'); ?> 搜索</button>
-        </div>
-        <div class="col-md-2">
-          <label class="form-label">&nbsp;</label>
-          <button type="button" class="btn btn-outline-secondary w-100" onclick="resetFilter()"><?php echo icon('refresh'); ?> 重置</button>
-        </div>
-      </div>
+  <div class="toolbar">
+    <div class="grow">
+      <input type="search" id="fUsername" placeholder="按用户名搜索" aria-label="用户名">
     </div>
+    <select id="fStatus" aria-label="状态">
+      <option value="">全部</option>
+      <option value="1">启用</option>
+      <option value="0">禁用</option>
+    </select>
+    <button type="button" class="btn primary" onclick="loadList(1)"><?php echo icon('magnify'); ?> 搜索</button>
+    <button type="button" class="btn" onclick="resetFilter()"><?php echo icon('refresh'); ?> 重置</button>
   </div>
 
   <!-- 密钥列表 -->
-  <div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center">
-      <div class="card-title"><?php echo icon('key-chain'); ?> 全站密钥列表</div>
-      <span class="ak-mono">共 <b id="totalCount">0</b> 条</span>
-    </div>
-    <div class="card-body p-0">
-      <div class="table-responsive">
-        <table class="table table-hover align-middle">
-          <thead>
-            <tr>
-              <th style="width:60px;">ID</th>
-              <th>所属用户</th>
-              <th>密钥名称</th>
-              <th>密钥前缀</th>
-              <th style="width:90px;">状态</th>
-              <th style="width:150px;">创建时间</th>
-              <th style="width:150px;">最后使用</th>
-              <th style="width:160px;">操作</th>
-            </tr>
-          </thead>
-          <tbody id="akTableBody">
-            <tr><td colspan="8" class="text-center text-muted py-5"><?php echo icon('loading', 'icon-spin'); ?> 加载中...</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div id="akPagination" class="d-flex justify-content-center py-2"></div>
+  <div class="listcard">
+    <div class="table-scroll">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>所属用户</th>
+            <th>密钥名称</th>
+            <th>密钥前缀</th>
+            <th>状态</th>
+            <th>创建时间</th>
+            <th>最后使用</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="akTableBody">
+          <tr><td colspan="8"><div class="empty"><?php echo icon('loading'); ?><div>加载中…</div></div></td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
+  <div class="pager" id="akPagination"></div>
 
   <!-- 安全提示 -->
-  <div class="alert alert-info mt-2 mb-0 py-2 small">
+  <div class="warnbox">
     <?php echo icon('shield-check-outline'); ?>
-    出于安全考虑，密钥明文仅在 <b>重新生成</b> 时返回一次（数据库只存 SHA-256 哈希，不可逆推），
+    安全提示：密钥明文仅在 <b>重新生成</b> 时返回一次（数据库只存 SHA-256 哈希，不可逆推），
     生成时请自行妥善保存。
   </div>
 
-</div>
+</main>
 
 <!-- 重新生成结果 Modal（明文仅展示一次） -->
-<div class="modal fade" id="plainModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header bg-warning text-dark">
-        <h5 class="modal-title"><?php echo icon('alert'); ?> 新密钥已生成（仅展示一次）</h5>
-      </div>
-      <div class="modal-body">
-        <p class="text-danger small mb-2"><?php echo icon('alert-circle'); ?> 请立即复制保存，关闭后将无法再次查看！</p>
-        <div class="ak-plainkey" id="plainKeyBox"></div>
-        <div class="mt-2 ak-mono">前缀：<span id="plainPrefix"></span></div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-primary btn-sm" onclick="copyPlain()"><?php echo icon('content-copy'); ?> 复制密钥</button>
-        <button type="button" class="btn btn-success btn-sm" onclick="closePlainModal()">我已保存</button>
-      </div>
+<div class="modal-bg" id="plainModal" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="plainModalTitle">
+    <h3 id="plainModalTitle"><?php echo icon('alert'); ?> 新密钥已生成（仅展示一次）</h3>
+    <div class="warnbox"><b style="color:var(--bad)"><?php echo icon('alert-circle'); ?> 请立即复制保存，关闭后将无法再次查看！</b></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <div class="mono" id="plainKeyBox" style="flex:1;min-width:220px;font-weight:700;border:1px solid var(--line);border-radius:6px;padding:11px 12px;background:var(--surface2);word-break:break-all"></div>
+      <button type="button" class="btn primary" onclick="copyPlain()"><?php echo icon('content-copy'); ?> 复制密钥</button>
+    </div>
+    <p class="small muted">前缀：<span class="mono" id="plainPrefix"></span></p>
+    <div class="mfoot">
+      <button type="button" class="btn primary" onclick="closePlainModal()">我已保存</button>
     </div>
   </div>
 </div>
@@ -276,7 +250,7 @@ function loadList(page){
     var pageNo = _akPage;
     var u = $.trim($('#fUsername').val());
     var s = $('#fStatus').val();
-    $('#akTableBody').html('<tr><td colspan="8" class="text-center text-muted py-5">'+eeIcon('loading','icon-spin')+' 加载中...</td></tr>');
+    $('#akTableBody').html('<tr><td colspan="8"><div class="empty">'+eeIcon('loading')+'<div>加载中…</div></div></td></tr>');
     $.post('apikeys.php', {action:'list', username:u, status:s, page:pageNo}, function(res){
         if(res.code !== 0){ Swal.fire('错误', res.msg, 'error'); return; }
         var list = res.data.list || [];
@@ -284,28 +258,28 @@ function loadList(page){
         $('#totalCount').text(res.data.total || 0);
         renderAkPagination(res.data);
         if(list.length === 0){
-            $('#akTableBody').html('<tr><td colspan="8" class="text-center text-muted py-5">'+eeIcon('key-remove')+' 暂无密钥</td></tr>');
+            $('#akTableBody').html('<tr><td colspan="8"><div class="empty">'+eeIcon('key-remove')+'<div>暂无密钥</div></div></td></tr>');
             return;
         }
         var html = '';
         for(var i=0;i<list.length;i++){
             var r = list[i];
             var st = r.status === 1
-                ? '<span class="ak-status-on">'+eeIcon('check-circle')+' 启用</span>'
-                : '<span class="ak-status-off">'+eeIcon('close-circle')+' 禁用</span>';
+                ? '<span class="tag ok">'+eeIcon('check-circle')+' 启用</span>'
+                : '<span class="tag bad">'+eeIcon('close-circle')+' 禁用</span>';
             html += '<tr>'
-                + '<td>'+r.id+'</td>'
-                + '<td>'+escapeHtml(r.username)+'</td>'
-                + '<td>'+escapeHtml(r.name)+'</td>'
-                + '<td><span class="ak-prefix">'+escapeHtml(r.key_prefix)+'</span></td>'
-                + '<td>'+st+'</td>'
-                + '<td class="ak-mono">'+(r.created_at||'-')+'</td>'
-                + '<td class="ak-mono">'+(r.last_used_at||'<span class="text-muted">未使用</span>')+'</td>'
-                + '<td>'
-                + '  <div class="btn-group btn-group-sm">'
-                + '    <button class="btn btn-outline-warning" onclick="regen('+r.id+')" title="重新生成">'+eeIcon('refresh')+' 重置</button>'
-                + '    <button class="btn btn-outline-secondary" onclick="toggle('+r.id+','+(r.status===1?0:1)+')" title="'+(r.status===1?'禁用':'启用')+'">'+(r.status===1?eeIcon('pause')+' 禁用':eeIcon('play')+' 启用')+'</button>'
-                + '    <button class="btn btn-outline-danger" onclick="del('+r.id+')" title="删除">'+eeIcon('delete')+' 删除</button>'
+                + '<td data-l="ID" class="mono muted">'+r.id+'</td>'
+                + '<td data-l="所属用户">'+escapeHtml(r.username)+'</td>'
+                + '<td data-l="密钥名称">'+escapeHtml(r.name)+'</td>'
+                + '<td data-l="密钥前缀"><span class="tag mono">'+escapeHtml(r.key_prefix)+'</span></td>'
+                + '<td data-l="状态">'+st+'</td>'
+                + '<td data-l="创建时间" class="mono muted">'+(r.created_at||'-')+'</td>'
+                + '<td data-l="最后使用" class="mono muted">'+(r.last_used_at||'<span class="muted">未使用</span>')+'</td>'
+                + '<td data-l="操作">'
+                + '  <div class="ops">'
+                + '    <button type="button" class="btn sm" onclick="regen('+r.id+')" title="重新生成">'+eeIcon('refresh')+' 重置</button>'
+                + '    <button type="button" class="btn sm" onclick="toggle('+r.id+','+(r.status===1?0:1)+')" title="'+(r.status===1?'禁用':'启用')+'">'+(r.status===1?eeIcon('pause')+' 禁用':eeIcon('play')+' 启用')+'</button>'
+                + '    <button type="button" class="btn sm danger" onclick="del('+r.id+')" title="删除">'+eeIcon('delete')+' 删除</button>'
                 + '  </div>'
                 + '</td>'
                 + '</tr>';
@@ -325,23 +299,25 @@ function renderAkPagination(data){
     var totalPages = data.totalPages || 1;
     var page = data.page || 1;
     if(totalPages <= 1) return;
-    var ul = $('<ul class="pagination pagination-sm mb-0"></ul>');
-    ul.append('<li class="page-item '+(page<=1?'disabled':'')+'"><a class="page-link" href="javascript:void(0)" data-page="'+(page-1)+'">上一页</a></li>');
+    var html = '';
+    html += '<a class="btn sm page-link" href="javascript:void(0)" data-page="'+(page-1)+'"'+(page<=1?' style="opacity:.55;pointer-events:none"':'')+'>上一页</a>';
     var start = Math.max(1, page - 2);
     var end = Math.min(totalPages, page + 2);
     if(start > 1){
-        ul.append('<li class="page-item"><a class="page-link" href="javascript:void(0)" data-page="1">1</a></li>');
-        if(start > 2) ul.append('<li class="page-item disabled"><span class="page-link">...</span></li>');
+        html += '<a class="btn sm page-link" href="javascript:void(0)" data-page="1">1</a>';
+        if(start > 2) html += '<span class="muted small">…</span>';
     }
     for(var p = start; p <= end; p++){
-        ul.append('<li class="page-item '+(p===page?'active':'')+'"><a class="page-link" href="javascript:void(0)" data-page="'+p+'">'+p+'</a></li>');
+        html += p === page
+            ? '<a class="btn sm primary page-link" href="javascript:void(0)" data-page="'+p+'" aria-current="page">'+p+'</a>'
+            : '<a class="btn sm page-link" href="javascript:void(0)" data-page="'+p+'">'+p+'</a>';
     }
     if(end < totalPages){
-        if(end < totalPages - 1) ul.append('<li class="page-item disabled"><span class="page-link">...</span></li>');
-        ul.append('<li class="page-item"><a class="page-link" href="javascript:void(0)" data-page="'+totalPages+'">'+totalPages+'</a></li>');
+        if(end < totalPages - 1) html += '<span class="muted small">…</span>';
+        html += '<a class="btn sm page-link" href="javascript:void(0)" data-page="'+totalPages+'">'+totalPages+'</a>';
     }
-    ul.append('<li class="page-item '+(page>=totalPages?'disabled':'')+'"><a class="page-link" href="javascript:void(0)" data-page="'+(page+1)+'">下一页</a></li>');
-    box.append(ul);
+    html += '<a class="btn sm page-link" href="javascript:void(0)" data-page="'+(page+1)+'"'+(page>=totalPages?' style="opacity:.55;pointer-events:none"':'')+'>下一页</a>';
+    box.html(html);
 }
 
 // 重新生成（二次确认 → 全局通知 → 明文仅展示一次 → 局部刷新）

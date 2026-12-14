@@ -151,178 +151,167 @@ $smtpConfigured     = is_smtp_configured();
 <script>(function(){try{var t=localStorage.getItem('admin_theme')||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>注册设置 - <?php echo $lang->admin->title;?></title>
-<link rel="stylesheet" href="style/css/admin.css?v=20261208b">
-<style>html,body{height:100%;margin:0}body{overflow:auto}.admin-content{padding:16px 28px!important}</style>
+<link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261214d">
 </head>
 <body>
 <?php echo icon_sprite(); ?>
-<div class="admin-content">
+<main class="main">
 
-  <div class="page-title">
-    <?php echo icon('account-plus-outline'); ?> 注册设置
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Admin · Register</span>
+      <h2>注册设置</h2>
+    </div>
   </div>
 
-  <div class="row">
-    <div class="col-lg-8">
+  <div class="reggrid">
+    <div>
       <!-- 注册与上传设置 -->
-      <div class="card mb-4">
-        <div class="card-header">
-          <div class="card-title"><?php echo icon('account-plus-outline'); ?> 用户注册与上传设置</div>
-        </div>
-        <div class="card-body">
-          <form id="regConfigForm">
-            <!-- 开启注册 -->
-            <div class="d-flex align-items-center justify-content-between py-3 border-bottom">
-              <div class="d-flex align-items-start" style="gap:14px;">
-                <div style="width:44px;height:44px;border-radius:10px;background:#eff6ff;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                  <span style="font-size:22px;color:#3b82f6;"><?php echo icon('account-plus'); ?></span>
-                </div>
-                <div>
-                  <div style="font-size:15px;font-weight:600;color:#1e293b;">开启用户注册</div>
-                  <div style="font-size:13px;color:#64748b;margin-top:2px;">允许新用户在前台注册账号。关闭后前台注册入口将隐藏。</div>
-                </div>
-              </div>
-              <div class="form-check form-switch" style="margin-bottom:0;">
-                <input class="form-check-input" type="checkbox" name="reg_enable" value="1" id="switchRegEnable" <?php echo $regEnable ? 'checked' : ''; ?>>
-                <label class="form-check-label" for="switchRegEnable"></label>
-              </div>
+      <div class="card" style="margin-bottom:16px">
+        <h3><?php echo icon('account-plus-outline'); ?> 用户注册与上传设置</h3>
+        <form id="regConfigForm">
+          <!-- 开启注册 -->
+          <div class="setrow">
+            <div class="grow">
+              <h4>开启用户注册</h4>
+              <p>允许新用户在前台注册账号。关闭后前台注册入口将隐藏。</p>
             </div>
+            <label class="switch"><input type="checkbox" name="reg_enable" value="1" id="switchRegEnable" <?php echo $regEnable ? 'checked' : ''; ?>><i></i></label>
+          </div>
 
-            <!-- 邮箱验证 -->
-            <div class="d-flex align-items-center justify-content-between py-3 border-bottom">
-              <div class="d-flex align-items-start" style="gap:14px;">
-                <div style="width:44px;height:44px;border-radius:10px;background:#f0fdf4;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                  <span style="font-size:22px;color:#10b981;"><?php echo icon('email-check-outline'); ?></span>
-                </div>
-                <div>
-                  <div style="font-size:15px;font-weight:600;color:#1e293b;">注册需要邮箱验证</div>
-                  <div style="font-size:13px;color:#64748b;margin-top:2px;">开启后用户注册时需输入邮箱并接收验证码，验证通过后才能完成注册。需在下方配置 SMTP 邮件服务。</div>
-                  <div id="smtpWarn" style="font-size:12px;color:#ef4444;margin-top:4px;<?php echo ($regEmailVerify && !$smtpConfigured) ? '' : 'display:none;'; ?>"><?php echo icon('alert-circle-outline'); ?> 当前已开启邮箱验证但 SMTP 未配置，请先完成下方邮箱设置</div>
-                </div>
-              </div>
-              <div class="form-check form-switch" style="margin-bottom:0;">
-                <input class="form-check-input" type="checkbox" name="reg_email_verify" value="1" id="switchRegEmailVerify" <?php echo $regEmailVerify ? 'checked' : ''; ?>>
-                <label class="form-check-label" for="switchRegEmailVerify"></label>
-              </div>
+          <!-- 邮箱验证 -->
+          <div class="setrow">
+            <div class="grow">
+              <h4>注册需要邮箱验证</h4>
+              <p>开启后用户注册时需输入邮箱并接收验证码，验证通过后才能完成注册。需在下方配置 SMTP 邮件服务。</p>
+              <div id="smtpWarn" style="font-size:12px;color:var(--bad);margin-top:4px;<?php echo ($regEmailVerify && !$smtpConfigured) ? '' : 'display:none;'; ?>"><?php echo icon('alert-circle-outline'); ?> 当前已开启邮箱验证但 SMTP 未配置，请先完成下方邮箱设置</div>
             </div>
+            <label class="switch"><input type="checkbox" name="reg_email_verify" value="1" id="switchRegEmailVerify" <?php echo $regEmailVerify ? 'checked' : ''; ?>><i></i></label>
+          </div>
 
-            <!-- 上传需要登录 -->
-            <div class="d-flex align-items-center justify-content-between py-3">
-              <div class="d-flex align-items-start" style="gap:14px;">
-                <div style="width:44px;height:44px;border-radius:10px;background:#fffbeb;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                  <span style="font-size:22px;color:#f59e0b;"><?php echo icon('cloud-upload-outline'); ?></span>
-                </div>
-                <div>
-                  <div style="font-size:15px;font-weight:600;color:#1e293b;">上传图片需要登录</div>
-                  <div style="font-size:13px;color:#64748b;margin-top:2px;">开启后未登录用户无法上传图片，需先注册并登录账号。关闭则允许游客上传。</div>
-                </div>
-              </div>
-              <div class="form-check form-switch" style="margin-bottom:0;">
-                <input class="form-check-input" type="checkbox" name="upload_require_login" value="1" id="switchUploadRequireLogin" <?php echo $uploadRequireLogin ? 'checked' : ''; ?>>
-                <label class="form-check-label" for="switchUploadRequireLogin"></label>
-              </div>
+          <!-- 上传需要登录 -->
+          <div class="setrow">
+            <div class="grow">
+              <h4>上传图片需要登录</h4>
+              <p>开启后未登录用户无法上传图片，需先注册并登录账号。关闭则允许游客上传。</p>
             </div>
-          </form>
-        </div>
+            <label class="switch"><input type="checkbox" name="upload_require_login" value="1" id="switchUploadRequireLogin" <?php echo $uploadRequireLogin ? 'checked' : ''; ?>><i></i></label>
+          </div>
+        </form>
       </div>
 
       <!-- SMTP 邮箱设置 -->
-      <div class="card mb-4">
-        <div class="card-header">
-          <div class="card-title"><?php echo icon('email-edit-outline'); ?> SMTP 邮箱服务配置</div>
+      <div class="card">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <h3 style="flex:1;margin:0"><?php echo icon('email-edit-outline'); ?> SMTP 邮箱服务配置</h3>
+          <?php if($smtpConfigured): ?>
+          <span id="smtpStatusBadge" class="tag ok">SMTP 已配置</span>
+          <?php else: ?>
+          <span id="smtpStatusBadge" class="tag bad">SMTP 未配置</span>
+          <?php endif; ?>
         </div>
-        <div class="card-body">
-          <form id="smtpConfigForm">
-            <div class="row">
-              <div class="col-md-6 mb-3">
-                <label class="form-label" style="font-size:13px;font-weight:600;">SMTP 服务器地址</label>
-                <input type="text" class="form-control" name="smtp_host" value="<?php echo htmlspecialchars($smtpHost);?>" placeholder="如 smtp.qq.com" style="font-size:14px;">
-              </div>
-              <div class="col-md-3 mb-3">
-                <label class="form-label" style="font-size:13px;font-weight:600;">端口</label>
-                <input type="text" class="form-control" name="smtp_port" value="<?php echo htmlspecialchars($smtpPort);?>" placeholder="465" style="font-size:14px;">
-              </div>
-              <div class="col-md-3 mb-3">
-                <label class="form-label" style="font-size:13px;font-weight:600;">加密方式</label>
-                <select class="form-select" name="smtp_secure" style="font-size:14px;">
-                  <option value="ssl" <?php echo $smtpSecure==='ssl'?'selected':'';?>>SSL</option>
-                  <option value="tls" <?php echo $smtpSecure==='tls'?'selected':'';?>>TLS</option>
-                  <option value="" <?php echo $smtpSecure===''?'selected':'';?>>无加密</option>
-                </select>
-              </div>
+        <form id="smtpConfigForm" style="margin-top:16px">
+          <div class="formgrid">
+            <div class="field">
+              <label class="fl">SMTP 服务器地址</label>
+              <input type="text" name="smtp_host" value="<?php echo htmlspecialchars($smtpHost);?>" placeholder="如 smtp.qq.com">
             </div>
-            <div class="row">
-              <div class="col-md-6 mb-3">
-                <label class="form-label" style="font-size:13px;font-weight:600;">SMTP 用户名（邮箱账号）</label>
-                <input type="text" class="form-control" name="smtp_user" value="<?php echo htmlspecialchars($smtpUser);?>" placeholder="如 user@qq.com" style="font-size:14px;">
-              </div>
-              <div class="col-md-6 mb-3">
-                <label class="form-label" style="font-size:13px;font-weight:600;">SMTP 密码 / 授权码</label>
-                <input type="password" class="form-control" name="smtp_pass" value="<?php echo htmlspecialchars($smtpPass);?>" placeholder="QQ邮箱需填授权码，非登录密码" style="font-size:14px;">
-              </div>
+            <div class="field">
+              <label class="fl">端口</label>
+              <input type="text" name="smtp_port" value="<?php echo htmlspecialchars($smtpPort);?>" placeholder="465">
             </div>
-            <div class="row">
-              <div class="col-md-6 mb-3">
-                <label class="form-label" style="font-size:13px;font-weight:600;">发件人邮箱</label>
-                <input type="email" class="form-control" name="smtp_from_email" value="<?php echo htmlspecialchars($smtpFromEmail);?>" placeholder="留空则使用 SMTP 用户名" style="font-size:14px;">
-              </div>
-              <div class="col-md-6 mb-3">
-                <label class="form-label" style="font-size:13px;font-weight:600;">发件人名称</label>
-                <input type="text" class="form-control" name="smtp_from_name" value="<?php echo htmlspecialchars($smtpFromName);?>" placeholder="如 <?php echo htmlspecialchars(isset($conf['name'])?$conf['name']:'图床');?>" style="font-size:14px;">
-              </div>
+            <div class="field">
+              <label class="fl">加密方式</label>
+              <select name="smtp_secure">
+                <option value="ssl" <?php echo $smtpSecure==='ssl'?'selected':'';?>>SSL</option>
+                <option value="tls" <?php echo $smtpSecure==='tls'?'selected':'';?>>TLS</option>
+                <option value="" <?php echo $smtpSecure===''?'selected':'';?>>无加密</option>
+              </select>
             </div>
+            <div class="field">
+              <label class="fl">SMTP 用户名（邮箱账号）</label>
+              <input type="text" name="smtp_user" value="<?php echo htmlspecialchars($smtpUser);?>" placeholder="如 user@qq.com">
+            </div>
+            <div class="field">
+              <label class="fl">SMTP 密码 / 授权码</label>
+              <input type="password" name="smtp_pass" value="<?php echo htmlspecialchars($smtpPass);?>" placeholder="QQ邮箱需填授权码，非登录密码">
+              <div class="hint">加密保存；占位值不写入。</div>
+            </div>
+            <div class="field">
+              <label class="fl">发件人邮箱</label>
+              <input type="email" name="smtp_from_email" value="<?php echo htmlspecialchars($smtpFromEmail);?>" placeholder="留空则使用 SMTP 用户名">
+            </div>
+            <div class="field">
+              <label class="fl">发件人名称</label>
+              <input type="text" name="smtp_from_name" value="<?php echo htmlspecialchars($smtpFromName);?>" placeholder="如 <?php echo htmlspecialchars(isset($conf['name'])?$conf['name']:'图床');?>">
+            </div>
+          </div>
 
-            <!-- 测试邮件 -->
-            <div class="border-top pt-3 mt-2">
-              <div style="font-size:13px;font-weight:600;color:#1e293b;margin-bottom:10px;"><?php echo icon('send-outline'); ?> 发送测试邮件</div>
-              <div class="d-flex gap-2 align-items-end">
-                <div style="flex:1;">
-                  <label class="form-label" style="font-size:12px;color:#64748b;">测试收件邮箱</label>
-                  <input type="email" class="form-control" id="testEmailTo" placeholder="输入收件邮箱地址" style="font-size:14px;">
-                </div>
-                <button type="button" class="btn btn-outline-primary" id="btnTestEmail" onclick="sendTestEmail()"><?php echo icon('send'); ?> 发送测试</button>
+          <!-- 测试邮件 -->
+          <div style="border-top:1px solid var(--line);margin-top:6px;padding-top:16px">
+            <div class="small muted" style="font-weight:800;margin-bottom:12px"><?php echo icon('send-outline'); ?> 发送测试邮件</div>
+            <div style="display:flex;gap:9px;flex-wrap:wrap;align-items:end">
+              <div style="flex:1;min-width:200px">
+                <label class="fl">测试收件邮箱</label>
+                <input type="email" id="testEmailTo" placeholder="输入收件邮箱地址">
               </div>
-              <div style="font-size:12px;color:#94a3b8;margin-top:6px;">测试时使用当前表单中填写的 SMTP 配置（无需先保存），方便验证配置是否正确。</div>
+              <button type="button" class="btn" id="btnTestEmail" onclick="sendTestEmail()" style="margin-bottom:14px"><?php echo icon('send'); ?> 发送测试</button>
             </div>
+            <p class="small muted">测试时使用当前表单中填写的 SMTP 配置（无需先保存），方便验证配置是否正确。</p>
+          </div>
 
-            <div class="mt-4 d-flex gap-2">
-              <button type="button" class="btn btn-primary" onclick="saveConfig()"><?php echo icon('content-save'); ?> 保存全部设置</button>
-              <?php if($smtpConfigured): ?>
-              <span id="smtpStatusBadge" class="badge bg-success-subtle text-success d-flex align-items-center" style="font-size:13px;padding:6px 14px;border-radius:8px;">
-                <?php echo icon('check-circle', 'me-1'); ?> SMTP 已配置
-              </span>
-              <?php else: ?>
-              <span id="smtpStatusBadge" class="badge bg-warning-subtle text-warning d-flex align-items-center" style="font-size:13px;padding:6px 14px;border-radius:8px;">
-                <?php echo icon('alert', 'me-1'); ?> SMTP 未配置
-              </span>
-              <?php endif; ?>
-            </div>
-            <input type="hidden" name="action" value="save">
-          </form>
-        </div>
+          <div style="display:flex;gap:9px;flex-wrap:wrap;align-items:center">
+            <button type="button" class="btn primary" onclick="saveConfig()"><?php echo icon('content-save'); ?> 保存全部设置</button>
+            <span class="small muted">保存后注册验证码等系统邮件将按新配置发送。</span>
+          </div>
+          <input type="hidden" name="action" value="save">
+        </form>
       </div>
     </div>
 
-    <div class="col-lg-4">
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title"><?php echo icon('lightbulb-outline'); ?> 常见邮箱配置</div>
-        </div>
-        <div class="card-body">
-          <div style="font-size:12px;color:#94a3b8;line-height:1.9;">
-            <p style="margin-bottom:4px;">QQ邮箱：smtp.qq.com / 465 / SSL / 授权码</p>
-            <p style="margin-bottom:4px;">163邮箱：smtp.163.com / 465 / SSL / 授权码</p>
-            <p style="margin-bottom:4px;">Gmail：smtp.gmail.com / 587 / TLS / 应用密码</p>
-            <p style="margin-bottom:0;">阿里邮箱：smtp.qiye.aliyun.com / 465 / SSL</p>
-          </div>
-        </div>
+    <div class="card">
+      <h3><?php echo icon('lightbulb-outline'); ?> 常见邮箱配置</h3>
+      <div class="listcard">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>服务商</th>
+              <th>服务器</th>
+              <th>端口</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-l="服务商"><b>QQ 邮箱</b></td>
+              <td data-l="服务器"><span class="mono">smtp.qq.com</span></td>
+              <td data-l="端口">465 · SSL</td>
+            </tr>
+            <tr>
+              <td data-l="服务商"><b>163 邮箱</b></td>
+              <td data-l="服务器"><span class="mono">smtp.163.com</span></td>
+              <td data-l="端口">465 · SSL</td>
+            </tr>
+            <tr>
+              <td data-l="服务商"><b>Gmail</b></td>
+              <td data-l="服务器"><span class="mono">smtp.gmail.com</span></td>
+              <td data-l="端口">587 · TLS</td>
+            </tr>
+            <tr>
+              <td data-l="服务商"><b>阿里邮箱</b></td>
+              <td data-l="服务器"><span class="mono">smtp.qiye.aliyun.com</span></td>
+              <td data-l="端口">465 · SSL</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
+      <p class="small muted">密码栏填写授权码而非登录密码（Gmail 为应用专用密码）；测试邮件防头注入。</p>
     </div>
   </div>
 
-</div>
+</main>
 
 <script src="style/js/sweetalert2.min.js"></script>
 <script src="style/js/ui3-dialog.js"></script>
@@ -348,13 +337,11 @@ function updateSmtpStatusDisplay(){
     var badge = document.getElementById('smtpStatusBadge');
     if(badge){
         if(configured){
-            badge.className = 'badge bg-success-subtle text-success d-flex align-items-center';
-            badge.style.cssText = 'font-size:13px;padding:6px 14px;border-radius:8px;';
-            badge.innerHTML = eeIcon('check-circle', 'me-1')+' SMTP 已配置';
+            badge.className = 'tag ok';
+            badge.textContent = 'SMTP 已配置';
         } else {
-            badge.className = 'badge bg-warning-subtle text-warning d-flex align-items-center';
-            badge.style.cssText = 'font-size:13px;padding:6px 14px;border-radius:8px;';
-            badge.innerHTML = eeIcon('alert', 'me-1')+' SMTP 未配置';
+            badge.className = 'tag bad';
+            badge.textContent = 'SMTP 未配置';
         }
     }
     // 邮箱验证开启且 SMTP 未配置时显示警告

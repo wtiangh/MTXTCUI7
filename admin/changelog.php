@@ -2559,286 +2559,146 @@ if(isset($_GET['action']) && $_GET['action'] === 'delete_backup') {
 $localVersion = get_local_version();
 ?>
 <!DOCTYPE html>
-<html lang="zh" data-theme="light">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="utf-8">
 <script>(function(){try{var t=localStorage.getItem('admin_theme')||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>在线更新 - <?php echo $lang->admin->title;?></title>
-<link rel="stylesheet" href="style/css/admin.css?v=20261208b">
+<link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261214d">
 <style>
-html,body{height:100%;margin:0}body{overflow:auto}.admin-content{padding:16px 28px!important}
-/* ============================================================
-   在线更新页
-   布局沿用系统 .card：宽度、留白、卡片头都保持全站一致，不另外改容器尺寸。
-   这里只做两件事：内容居中（文字与按钮），以及少量自有元素（版本徽章、备份点行）的样式。
-   按钮一律复用系统 .btn 变体，不自绘颜色与圆角。
-   ============================================================ */
-/* 内容居中：文字与按钮 */
-.ou-center{text-align:center}
-.ou-tip{margin:0 0 16px;text-align:center;font-size:13px;color:var(--muted);line-height:1.8}
-.ou-tip strong{color:var(--text-2);font-weight:600}
-.ou-center-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
-/* ---------- 版本检查与更新 ---------- */
-.ou-body{display:flex;flex-direction:column;justify-content:center;min-height:104px}
-.ou-checking{display:flex;align-items:center;justify-content:center;gap:10px;padding:24px 0;color:var(--text-2);font-size:13px}
-.ou-checking .ou-checking-spin{display:inline-flex;align-items:center}
-.ou-checking .ou-checking-spin svg{width:20px;height:20px;color:var(--primary);animation:icon-spin 1.5s linear infinite}
-.ou-status-row{display:flex;align-items:flex-start;justify-content:center;gap:24px;flex-wrap:wrap;text-align:center}
-.ou-status-item{display:flex;flex-direction:column;gap:4px;text-align:center}
-.ou-status-item .label{font-size:12px;color:var(--muted)}
-.ou-status-item .value{font-size:16px;font-weight:700;color:var(--text);font-family:var(--mono)}
-.ou-status-item .value.plain{font-size:13px;font-weight:600;font-family:inherit;line-height:1.6;padding-top:2px}
-.ou-version-compare{display:flex;align-items:center;align-self:flex-end;margin-bottom:2px;color:var(--primary)}
-.ou-version-compare svg{width:16px;height:16px}
-.ou-status-actions{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px}
-.ou-status-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:var(--radius-full);font-size:12px;font-weight:600;white-space:nowrap;line-height:1.7}
-.ou-badge-update{background:rgba(245,158,11,.12);color:var(--amber);border:1px solid rgba(245,158,11,.3)}
-.ou-badge-latest{background:rgba(34,197,94,.12);color:var(--emerald);border:1px solid rgba(34,197,94,.3)}
-.ou-badge-error{background:rgba(239,68,119,.1);color:var(--rose);border:1px solid rgba(239,68,119,.28)}
-.ou-empty{text-align:center;padding:14px 8px;color:var(--muted);font-size:13px}
-/* ---------- 更新日志（数字翻页） ---------- */
-/* 只展示当前页的一个版本，避免长列表把页面拉得很长；翻页器在下方 */
-.ou-changelog{margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
-.ou-log-pager{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px}
-.ou-pager-btn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:1px solid var(--border);border-radius:var(--radius-s);background:var(--surface);color:var(--text-2);cursor:pointer;transition:color .18s var(--ease),border-color .18s var(--ease),background .18s var(--ease)}
-.ou-pager-btn svg{width:15px;height:15px}
-/* 复用 chevron-down 图标并旋转成左右箭头，避免为一个方向另加图标资源 */
-#ouPagerPrev svg{transform:rotate(90deg)}
-#ouPagerNext svg{transform:rotate(-90deg)}
-.ou-pager-btn:hover:not(:disabled){color:var(--primary);border-color:var(--primary);background:var(--primary-soft)}
-.ou-pager-btn:disabled{opacity:.4;cursor:not-allowed}
-/* 数字按钮：每页一个，当前页高亮；页数多时横向滚动而不换行撑破卡片 */
-.ou-pager-nums{display:flex;align-items:center;gap:6px;max-width:min(100%,420px);overflow-x:auto;scrollbar-width:none;padding:2px}
-.ou-pager-nums::-webkit-scrollbar{display:none}
-.ou-pager-num{flex-shrink:0;min-width:30px;height:30px;padding:0 8px;border:1px solid var(--border);border-radius:var(--radius-s);background:var(--surface);color:var(--text-2);font-size:12.5px;font-weight:600;font-family:var(--mono);cursor:pointer;line-height:1;transition:color .18s var(--ease),border-color .18s var(--ease),background .18s var(--ease)}
-.ou-pager-num:hover{border-color:var(--primary);color:var(--primary)}
-.ou-pager-num.active{background:var(--primary);border-color:var(--primary);color:#fff}
-.ou-pager-meta{margin-left:2px;font-size:12px;color:var(--muted);white-space:nowrap}
-/* 单版本卡片：标题行左对齐版本号+日期，右侧当前页标记 */
-.ou-ver-card{border:1px solid var(--border);border-radius:var(--radius-s);overflow:hidden;background:var(--surface);text-align:left}
-.ou-ver-card .ou-ver-head{display:flex;align-items:center;gap:10px;padding:9px 14px;background:var(--surface-2);border-bottom:1px solid var(--border)}
-.ou-ver-card .ou-ver-num{font-size:13px;font-weight:700;color:var(--text);font-family:var(--mono)}
-.ou-ver-card .ou-ver-date{font-size:12px;color:var(--muted)}
-.ou-ver-card .ou-ver-head .ou-ver-latest{margin-left:auto;flex-shrink:0;padding:2px 8px;border-radius:var(--radius-full);background:var(--primary-soft);color:var(--primary);font-size:11px;font-weight:600;line-height:1.7}
-.ou-ver-card .ou-ver-body{padding:8px 16px}
-.ou-changelog-list{list-style:none;padding:0;margin:0}
-.ou-changelog-list li{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px dashed var(--border);font-size:13px}
-.ou-changelog-list li:last-child{border-bottom:none;padding-bottom:2px}
-.ou-changelog-list .ou-item-badge{flex-shrink:0;font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;color:#fff;white-space:nowrap;line-height:1.7}
-.ou-changelog-list .ou-item-desc{color:var(--text-2);line-height:1.65}
-.ou-info-line{margin:0 0 12px;font-size:12px;color:var(--muted);text-align:center;line-height:1.8}
-.ou-info-line code{background:var(--primary-soft);padding:1px 6px;border-radius:4px;color:var(--primary);font-size:12px}
-/* ---------- 手动上传更新包 ---------- */
-.ou-file-input{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.ou-file-name{display:block;margin-top:10px;text-align:center;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 在线更新页：仅补设计稿类未覆盖的布局细节，颜色一律取设计稿 token */
+.ou-checking{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--muted);padding:4px 0}
+.ou-checking svg{width:18px;height:18px;color:var(--brand-text)}
 #packageFileLabel{cursor:pointer}
-.ou-file-picked{border-color:var(--primary);color:var(--primary);background:var(--primary-soft)}
-/* 失败/警告提示条 */
-.ou-fallback{margin-top:14px;padding:10px 14px;border-radius:var(--radius-s);background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.28);font-size:12px;color:var(--text-2);line-height:1.75;display:flex;gap:8px;align-items:flex-start;text-align:left}
-.ou-fallback svg{flex-shrink:0;width:16px;height:16px;color:var(--amber);margin-top:2px}
-.ou-fallback a{color:var(--primary);font-weight:600;text-decoration:none;cursor:pointer}
-.ou-fallback a:hover{text-decoration:underline}
-/* ---------- 回退到备份点 ---------- */
-.ou-mode-row{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:14px;font-size:13px}
-.ou-mode-row>span{color:var(--muted)}
-.ou-mode-row label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--text-2)}
-.ou-mode-row input[type="radio"]{accent-color:var(--primary);cursor:pointer;margin:0}
-.ou-backup-list{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;max-height:280px;overflow-y:auto}
-.ou-backup-item{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-s);background:var(--surface);font-size:13px;cursor:pointer;transition:border-color .18s var(--ease),background .18s var(--ease)}
-.ou-backup-item:hover{border-color:var(--primary)}
-.ou-backup-item.selected{border-color:var(--primary);background:var(--primary-soft)}
-.ou-backup-radio{flex-shrink:0;width:15px;height:15px;accent-color:var(--primary);cursor:pointer;margin:0}
-.ou-backup-time{font-weight:600;color:var(--text);font-family:var(--mono);font-size:12.5px}
-.ou-backup-tags{display:flex;gap:6px;flex-wrap:wrap}
-.ou-backup-tag{font-size:11px;padding:2px 8px;border-radius:var(--radius-full);font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
-.ou-tag-db{background:rgba(34,197,94,.12);color:var(--emerald)}
-.ou-tag-files{background:var(--primary-soft);color:var(--primary)}
-.ou-tag-missing{background:rgba(138,137,163,.16);color:var(--muted)}
-/* 删除单个备份点：靠右的图标按钮，避免与「选中该行」的点击冲突 */
-.ou-backup-del{flex-shrink:0;margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;border:1px solid transparent;border-radius:var(--radius-s);background:transparent;color:var(--muted);cursor:pointer;transition:color .18s var(--ease),background .18s var(--ease),border-color .18s var(--ease)}
-.ou-backup-del svg{width:15px;height:15px}
-.ou-backup-del:hover{color:var(--rose);background:rgba(239,68,119,.1);border-color:rgba(239,68,119,.3)}
-.ou-backup-del:disabled{opacity:.45;cursor:not-allowed}
-/* ===== 远程公告 / 推广 / 联系方式 ===== */
-/* 三者均复用系统既有视觉语言：卡片圆角、chip 标签、icon-btn 按钮、surface 配色 */
-
-/* --- 公告 --- */
-.ou-ann-list{display:flex;flex-direction:column;gap:10px}
-.ou-ann-item{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);transition:border-color .18s var(--ease)}
-.ou-ann-item:hover{border-color:var(--border-strong)}
-.ou-ann-icon{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
-.ou-ann-icon svg{width:17px;height:17px}
-.ou-ann-info .ou-ann-icon{background:rgba(14,165,233,.12);color:var(--sky)}
-.ou-ann-success .ou-ann-icon{background:rgba(34,197,94,.12);color:var(--emerald)}
-.ou-ann-warning .ou-ann-icon{background:rgba(245,158,11,.15);color:var(--amber)}
-.ou-ann-danger .ou-ann-icon{background:rgba(239,68,119,.12);color:var(--rose)}
-.ou-ann-main{flex:1;min-width:0}
-.ou-ann-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
-.ou-ann-title{font-size:13.5px;font-weight:600;color:var(--text);line-height:1.5}
-.ou-ann-text{font-size:13px;color:var(--text-2);line-height:1.7;word-break:break-word}
-.ou-ann-link{flex:none;align-self:center}
-.ou-ann-link svg{width:14px;height:14px}
-
-/* --- 推广：紧凑小卡片，圆形图标在左、文字在右 --- */
-.ou-ad-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
-.ou-ad-card{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-s);text-decoration:none;transition:border-color .18s var(--ease),box-shadow .18s var(--ease)}
-a.ou-ad-card:hover{border-color:var(--border-strong);box-shadow:var(--shadow-sm)}
-.ou-ad-thumb{flex:none;width:36px;height:36px;border-radius:50%;overflow:hidden;background:var(--surface-2)}
-.ou-ad-thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.ou-ad-body{flex:1;min-width:0}
-.ou-ad-title{font-size:13px;font-weight:600;color:var(--text);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ou-ad-desc{font-size:12px;color:var(--muted);line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ou-ad-go{display:none}
-
-/* --- 联系方式 --- */
-.ou-contact-grid{display:flex;flex-wrap:wrap;gap:10px}
-.ou-contact-item{display:inline-flex;align-items:center;gap:9px;padding:9px 10px 9px 14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);transition:border-color .18s var(--ease)}
-.ou-contact-item:hover{border-color:var(--border-strong)}
-.ou-contact-label{font-size:12px;color:var(--muted);font-weight:600}
-.ou-contact-value{font-size:13px;color:var(--text);font-weight:500;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ou-contact-value.is-link{color:var(--primary);text-decoration:none}
-.ou-contact-value.is-link:hover{text-decoration:underline}
-.ou-contact-copy{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--muted);cursor:pointer;transition:color .18s var(--ease),background .18s var(--ease),border-color .18s var(--ease)}
-.ou-contact-copy svg{width:14px;height:14px}
-.ou-contact-copy:hover{color:var(--primary);background:var(--primary-soft);border-color:rgba(124,92,255,.35)}
-.ou-contact-copy.copied{color:var(--emerald);border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.1)}
-.ou-contact-note{width:100%;font-size:12.5px;color:var(--muted);line-height:1.6}
+#packageFileLabel.ou-file-picked{border-color:var(--brand);color:var(--brand-text)}
+.ou-ver-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.ou-ver-head>b{flex:1;min-width:140px;font-size:15px}
+.ou-log-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ou-log-list>li{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;line-height:1.7}
+.ou-backup-item{cursor:pointer}
+.ou-backup-item.selected td{background:var(--surface2)}
+.ou-contact-copy.copied{color:var(--ok);border-color:var(--ok)}
 </style>
 </head>
 <body>
 <?php echo icon_sprite(); ?>
-<div class="admin-content">
-
-  <div class="page-title">
-    <?php echo icon('cloud-download'); ?> 在线更新
+<main class="main">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Admin</span>
+      <h2>在线更新</h2>
+    </div>
+    <span class="sp"></span>
   </div>
 
   <!-- 远程公告：由更新服务下发，关闭时整卡隐藏 -->
-  <div class="card" id="remoteAnnCard" style="display:none;">
-    <div class="card-header">
-      <div class="card-title"><?php echo icon('bullhorn-outline'); ?> 公告</div>
-    </div>
-    <div class="card-body" id="remoteAnnBody"></div>
+  <div class="card" id="remoteAnnCard" style="display:none;margin-bottom:16px">
+    <h3><?php echo icon('bullhorn-outline'); ?> 公告</h3>
+    <div id="remoteAnnBody"></div>
   </div>
 
   <!-- 远程推广：由更新服务下发，关闭时整卡隐藏 -->
-  <div class="card" id="remoteAdsCard" style="display:none;">
-    <div class="card-header">
-      <div class="card-title"><?php echo icon('image-multiple-outline'); ?> 推广</div>
-    </div>
-    <div class="card-body" id="remoteAdsBody"></div>
+  <div class="card" id="remoteAdsCard" style="display:none;margin-bottom:16px">
+    <h3><?php echo icon('image-multiple-outline'); ?> 推广</h3>
+    <div id="remoteAdsBody"></div>
   </div>
 
   <!-- 远程联系方式：由更新服务下发，关闭时整卡隐藏 -->
-  <div class="card" id="remoteContactCard" style="display:none;">
-    <div class="card-header">
-      <div class="card-title"><?php echo icon('card-account-mail-outline'); ?> 联系方式</div>
-    </div>
-    <div class="card-body" id="remoteContactBody"></div>
+  <div class="card" id="remoteContactCard" style="display:none;margin-bottom:16px">
+    <h3><?php echo icon('card-account-mail-outline'); ?> 联系方式</h3>
+    <div id="remoteContactBody"></div>
   </div>
 
   <!-- 卡片一：版本检查与更新 -->
-  <div class="card">
-    <div class="card-header">
-      <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;width:100%;gap:10px;flex-wrap:wrap;">
-        <span><?php echo icon('cloud-download'); ?> 版本检查与更新</span>
-        <button type="button" class="btn btn-ghost btn-sm" id="btnRefreshUpdate" onclick="refreshRemoteUpdate(true)">
-          <?php echo icon('refresh'); ?> 重新检查
-        </button>
-      </div>
+  <div class="card" style="margin-bottom:16px">
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <h3 style="flex:1;margin:0"><?php echo icon('cloud-download'); ?> 版本检查与更新</h3>
+      <button type="button" class="btn" id="btnRefreshUpdate" onclick="refreshRemoteUpdate(true)">
+        <?php echo icon('refresh'); ?> 重新检查
+      </button>
     </div>
-    <div class="card-body">
-      <!--
-        版本结果区：初始只渲染一行「正在检测」。
-        结果返回前不输出任何版本号/徽章骨架，避免与异步结果叠加造成新旧两块并存、
-        高度来回跳动的错乱感。完整信息由 renderRemoteUpdate() 一次性渲染。
-      -->
-      <div class="ou-body" id="ouBody">
-        <div class="ou-checking">
-          <span class="ou-checking-spin"><?php echo icon('loading'); ?></span>
-          <span>正在检测…</span>
-        </div>
+    <!--
+      版本结果区：初始只渲染一行「正在检测」。
+      结果返回前不输出任何版本号/徽章骨架，避免与异步结果叠加造成新旧两块并存、
+      高度来回跳动的错乱感。完整信息由 renderRemoteUpdate() 一次性渲染。
+    -->
+    <div id="ouBody">
+      <div class="ou-checking">
+        <?php echo icon('loading', 'icon-spin'); ?>
+        <span>正在检测…</span>
       </div>
     </div>
   </div>
 
   <!-- 卡片二：手动上传更新包（在线更新任一环节失败时的兜底通道） -->
-  <div class="card">
-    <div class="card-header">
-      <div class="card-title"><?php echo icon('upload'); ?> 手动上传更新包</div>
-    </div>
-    <div class="card-body">
-      <p class="ou-tip">
-        在线更新失败时（服务器无法访问更新服务、下载中断、签名缺失等），可下载更新包后在此上传安装。
-        上传后走与在线更新完全相同的流程：<strong>全量备份 → 暂存校验 → 原子换入 → 失败回滚</strong>。
-      </p>
-      <form id="uploadUpdateForm" onsubmit="return false;">
-        <input type="file" id="packageFile" name="package" accept=".zip" class="ou-file-input">
-        <div class="ou-center-row">
-          <label for="packageFile" class="btn btn-ghost" id="packageFileLabel">
-            <?php echo icon('upload'); ?> 选择 ZIP 更新包
-          </label>
-          <button type="button" class="btn btn-primary" id="btnUploadPackage" onclick="submitUploadPackage()" disabled>
-            <?php echo icon('cloud-upload-outline'); ?> 上传并更新
-          </button>
-        </div>
-      </form>
-      <span class="ou-file-name" id="packageFileName">未选择文件</span>
-      <div id="uploadFallbackTip" class="ou-fallback" style="display:none;">
-        <?php echo icon('alert'); ?>
-        <span>
-          在线更新未成功。<a onclick="document.getElementById('packageFile').click();return false;">选择更新包手动上传</a>，
-          或前往官网下载对应版本的 ZIP 包后在本页安装。
-        </span>
+  <div class="card" style="margin-bottom:16px">
+    <h3><?php echo icon('upload'); ?> 手动上传更新包</h3>
+    <p class="small muted" style="margin:0 0 14px">
+      在线更新失败时（服务器无法访问更新服务、下载中断、签名缺失等），可下载更新包后在此上传安装。
+      上传后走与在线更新完全相同的流程：<strong>全量备份 → 暂存校验 → 原子换入 → 失败回滚</strong>。
+    </p>
+    <form id="uploadUpdateForm" onsubmit="return false;">
+      <input type="file" id="packageFile" name="package" accept=".zip" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <label for="packageFile" class="btn" id="packageFileLabel">
+          <?php echo icon('upload'); ?> 选择 ZIP 更新包
+        </label>
+        <button type="button" class="btn primary" id="btnUploadPackage" onclick="submitUploadPackage()" disabled>
+          <?php echo icon('cloud-upload-outline'); ?> 上传并更新
+        </button>
+        <span class="small muted" id="packageFileName">未选择文件</span>
       </div>
+    </form>
+    <div id="uploadFallbackTip" class="warnbox" style="display:none">
+      <?php echo icon('alert'); ?>
+      <span>
+        在线更新未成功。<a onclick="document.getElementById('packageFile').click();return false;" style="cursor:pointer">选择更新包手动上传</a>，
+        或前往官网下载对应版本的 ZIP 包后在本页安装。
+      </span>
     </div>
   </div>
 
   <!-- 卡片三：回退到备份点 -->
   <div class="card">
-    <div class="card-header">
-      <div class="card-title"><?php echo icon('history'); ?> 回退到备份点</div>
+    <h3><?php echo icon('history'); ?> 回退到备份点</h3>
+    <p class="small muted" style="margin:0 0 4px">
+      更新失败或系统出现异常时，可回退到某次更新前的状态。
+      每次更新都会自动建立配套的<strong>数据库备份 + 源码备份</strong>回退点，
+      回退前还会为当前状态再做一次安全转储，选错回退点也能再退回来。
+      <br>系统自动保留最近 3 个回退点、3 组安全转储，更早的会在更新或回退后清理；
+      不再需要的回退点可点右侧 <strong>删除</strong> 立即释放空间，删除前需二次确认。
+    </p>
+
+    <div class="toolbar" style="margin:14px 0 10px">
+      <span class="small muted">回退范围</span>
+      <label class="small" style="display:inline-flex;align-items:center;gap:7px;cursor:pointer"><input type="radio" name="rollbackMode" value="both" checked>源码 + 数据库</label>
+      <label class="small" style="display:inline-flex;align-items:center;gap:7px;cursor:pointer"><input type="radio" name="rollbackMode" value="files">仅源码</label>
+      <label class="small" style="display:inline-flex;align-items:center;gap:7px;cursor:pointer"><input type="radio" name="rollbackMode" value="db">仅数据库</label>
     </div>
-    <div class="card-body">
-      <p class="ou-tip">
-        更新失败或系统出现异常时，可回退到某次更新前的状态。
-        每次更新都会自动建立配套的<strong>数据库备份 + 源码备份</strong>回退点，
-        回退前还会为当前状态再做一次安全转储，选错回退点也能再退回来。
-        <br>系统自动保留最近 3 个回退点、3 组安全转储，更早的会在更新或回退后清理；
-        不再需要的回退点可点右侧 <strong>删除</strong> 立即释放空间，删除前需二次确认。
-      </p>
 
-      <div class="ou-mode-row">
-        <span>回退范围：</span>
-        <label><input type="radio" name="rollbackMode" value="both" checked> 源码 + 数据库</label>
-        <label><input type="radio" name="rollbackMode" value="files"> 仅源码</label>
-        <label><input type="radio" name="rollbackMode" value="db"> 仅数据库</label>
-      </div>
+    <div id="backupList">
+      <div class="empty"><?php echo icon('history'); ?><div>正在读取备份点…</div></div>
+    </div>
 
-      <div class="ou-backup-list" id="backupList">
-        <div class="ou-empty">正在读取备份点…</div>
-      </div>
+    <div class="toolbar" style="margin:16px 0 0">
+      <button type="button" class="btn" onclick="loadBackupPoints()">
+        <?php echo icon('refresh'); ?> 刷新列表
+      </button>
+      <button type="button" class="btn danger" id="btnRollback" onclick="doRollback()" disabled>
+        <?php echo icon('history'); ?> 执行回退
+      </button>
+    </div>
 
-      <div class="ou-center-row">
-        <button type="button" class="btn btn-ghost" onclick="loadBackupPoints()">
-          <?php echo icon('refresh'); ?> 刷新列表
-        </button>
-        <button type="button" class="btn btn-danger" id="btnRollback" onclick="doRollback()" disabled>
-          <?php echo icon('history'); ?> 执行回退
-        </button>
-      </div>
-
-      <div id="rollbackTip" class="ou-fallback" style="display:none;background:rgba(239,68,119,.07);border-color:rgba(239,68,119,.28)">
-        <?php echo icon('alert'); ?>
-        <span id="rollbackTipText"></span>
-      </div>
+    <div id="rollbackTip" class="warnbox" style="display:none">
+      <?php echo icon('alert'); ?>
+      <span id="rollbackTipText"></span>
     </div>
   </div>
-
-</div>
+</main>
 
 <script>
 // 重新检查更新（AJAX，GET 只读查询无需 CSRF）
@@ -2847,7 +2707,7 @@ function renderChecking() {
     var body = document.getElementById('ouBody');
     if(!body) return;
     body.innerHTML = '<div class="ou-checking">' +
-        '<span class="ou-checking-spin">' + eeIcon('loading') + '</span>' +
+        eeIcon('loading', 'icon-spin') +
         '<span>正在检测…</span>' +
         '</div>';
 }
@@ -2886,10 +2746,10 @@ function renderRemoteContent(rc) {
 }
 
 var OU_ANN_LEVELS = {
-    info:    { cls: 'ou-ann-info',    icon: 'information-outline',  label: '通知' },
-    success: { cls: 'ou-ann-success', icon: 'check-circle',         label: '完成' },
-    warning: { cls: 'ou-ann-warning', icon: 'alert-outline',        label: '注意' },
-    danger:  { cls: 'ou-ann-danger',  icon: 'alert-circle-outline', label: '重要' }
+    info:    { cls: 'blue', label: '通知' },
+    success: { cls: 'ok',   label: '完成' },
+    warning: { cls: 'warn', label: '注意' },
+    danger:  { cls: 'bad',  label: '重要' }
 };
 
 function renderRemoteAnnouncements(ann) {
@@ -2903,24 +2763,21 @@ function renderRemoteAnnouncements(ann) {
         return;
     }
 
-    var html = '<div class="ou-ann-list">';
+    var html = '<div>';
     ann.items.forEach(function(a){
         if(!a) return;
         var meta = OU_ANN_LEVELS[a.level] || OU_ANN_LEVELS.info;
         var title = escapeHtml(a.title || '');
         var content = escapeHtml(a.content || '');
         var link = (typeof a.link === 'string' && /^https?:\/\//i.test(a.link)) ? a.link : '';
-        html += '<div class="ou-ann-item ' + meta.cls + '">'
-             +    '<div class="ou-ann-icon">' + eeIcon(meta.icon) + '</div>'
-             +    '<div class="ou-ann-main">'
-             +      '<div class="ou-ann-head">'
-             +        (title ? '<span class="ou-ann-title">' + title + '</span>' : '')
-             +        '<span class="chip">' + meta.label + '</span>'
-             +      '</div>'
-             +      (content ? '<div class="ou-ann-text">' + content + '</div>' : '')
+        html += '<div class="setrow">'
+             +    '<span class="tag ' + meta.cls + '">' + meta.label + '</span>'
+             +    '<div class="grow">'
+             +      (title ? '<h4>' + title + '</h4>' : '')
+             +      (content ? '<p>' + content + '</p>' : '')
              +    '</div>'
-             +    (link ? '<a class="btn btn-ghost btn-sm ou-ann-link" href="' + escapeHtml(link) + '" target="_blank" rel="noopener noreferrer">'
-                        + escapeHtml(a.link_text || '查看详情') + eeIcon('open-in-new') + '</a>' : '')
+             +    (link ? '<a class="btn sm" href="' + escapeHtml(link) + '" target="_blank" rel="noopener noreferrer">'
+                        + escapeHtml(a.link_text || '查看详情') + '</a>' : '')
              +  '</div>';
     });
     html += '</div>';
@@ -2940,7 +2797,7 @@ function renderRemoteAds(ads) {
         return;
     }
 
-    var html = '<div class="ou-ad-grid">';
+    var html = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px">';
     ads.items.forEach(function(ad){
         if(!ad) return;
         var title = escapeHtml(ad.title || '');
@@ -2948,15 +2805,16 @@ function renderRemoteAds(ads) {
         var img = (typeof ad.image === 'string' && (/^https?:\/\//i.test(ad.image) || ad.image.charAt(0) === '/')) ? ad.image : '';
         var link = (typeof ad.link === 'string' && /^https?:\/\//i.test(ad.link)) ? ad.link : '';
 
-        var inner = (img ? '<div class="ou-ad-thumb"><img src="' + escapeHtml(img) + '" alt="' + title + '" loading="lazy"></div>' : '')
-                  + '<div class="ou-ad-body">'
-                  +   (title ? '<div class="ou-ad-title">' + title + '</div>' : '')
-                  +   (desc ? '<div class="ou-ad-desc">' + desc + '</div>' : '')
+        var inner = (img ? '<img src="' + escapeHtml(img) + '" alt="' + title + '" loading="lazy" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none">' : '')
+                  + '<div style="min-width:0">'
+                  +   (title ? '<div style="font-weight:700;font-size:13.5px">' + title + '</div>' : '')
+                  +   (desc ? '<div class="small muted">' + desc + '</div>' : '')
                   + '</div>';
 
+        var boxStyle = 'style="display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:6px;text-decoration:none"';
         html += link
-            ? '<a class="ou-ad-card" href="' + escapeHtml(link) + '" target="_blank" rel="noopener noreferrer">' + inner + '</a>'
-            : '<div class="ou-ad-card">' + inner + '</div>';
+            ? '<a ' + boxStyle + ' href="' + escapeHtml(link) + '" target="_blank" rel="noopener noreferrer">' + inner + '</a>'
+            : '<div ' + boxStyle + '>' + inner + '</div>';
     });
     html += '</div>';
 
@@ -2988,24 +2846,24 @@ function renderRemoteContact(contact) {
         return;
     }
 
-    var html = '<div class="ou-contact-grid">';
+    var html = '<div style="display:flex;flex-wrap:wrap;gap:10px">';
     rows.forEach(function(r){
         var label = escapeHtml(r[0]);
         var val = escapeHtml(r[1]);
         // 复制按钮携带真实值：data 属性会被浏览器解码，因此按 HTML 属性规则转义
         var raw = String(r[1]).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        html += '<div class="ou-contact-item">'
-             +    '<span class="ou-contact-label">' + label + '</span>'
+        html += '<div style="display:flex;align-items:center;gap:9px;padding:8px 9px 8px 14px;border:1px solid var(--line);border-radius:6px">'
+             +    '<span class="small muted" style="font-weight:700">' + label + '</span>'
              +    (r[2]
-                    ? '<a class="ou-contact-value is-link" href="' + escapeHtml(r[2]) + '" target="_blank" rel="noopener noreferrer">' + val + '</a>'
-                    : '<span class="ou-contact-value">' + val + '</span>')
-             +    '<button type="button" class="ou-contact-copy" data-copy="' + raw + '" title="复制" aria-label="复制' + label + '">'
+                    ? '<a class="mono" href="' + escapeHtml(r[2]) + '" target="_blank" rel="noopener noreferrer">' + val + '</a>'
+                    : '<span class="mono">' + val + '</span>')
+             +    '<button type="button" class="ou-contact-copy btn sm" data-copy="' + raw + '" title="复制" aria-label="复制' + label + '">'
              +      eeIcon('content-copy')
              +    '</button>'
              +  '</div>';
     });
     if(contact.text) {
-        html += '<div class="ou-contact-note">' + escapeHtml(contact.text) + '</div>';
+        html += '<div class="small muted" style="width:100%">' + escapeHtml(contact.text) + '</div>';
     }
     html += '</div>';
 
@@ -3054,14 +2912,11 @@ function renderCheckingFailed(reason) {
     var body = document.getElementById('ouBody');
     if(!body) return;
     body.innerHTML =
-        '<div class="ou-status-row">' +
-          '<div class="ou-status-item"><span class="label">本地版本</span>' +
-          '<span class="value">v' + escapeHtml('<?php echo htmlspecialchars($localVersion, ENT_QUOTES, 'UTF-8'); ?>') + '</span></div>' +
-        '</div>' +
-        '<div class="ou-status-actions">' +
-          '<span class="ou-status-badge ou-badge-error">' + eeIcon('alert-circle-outline') + ' 检查失败</span>' +
-        '</div>' +
-        '<div class="ou-empty">' + escapeHtml(reason) + '</div>';
+        '<p style="margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+          '<span>本地版本 <b class="mono">v' + escapeHtml('<?php echo htmlspecialchars($localVersion, ENT_QUOTES, 'UTF-8'); ?>') + '</b></span>' +
+          '<span class="tag bad">检查失败</span>' +
+        '</p>' +
+        '<div class="warnbox" style="margin:14px 0 0">' + escapeHtml(reason) + '</div>';
 }
 
 // 版本信息统一由这里渲染：数字一排居中，徽章与升级按钮单独一行居中，
@@ -3076,23 +2931,19 @@ function renderRemoteUpdate(res) {
         var cl = remote.changelog;
         if(cl && Array.isArray(cl) && cl.length > 0) {
             body.innerHTML =
-                '<div class="ou-status-row">' +
-                  '<div class="ou-status-item"><span class="label">本地版本</span><span class="value">v' + escapeHtml(local) + '</span></div>' +
-                '</div>' +
-                '<div class="ou-status-actions">' +
-                  '<span class="ou-status-badge ou-badge-error">'+eeIcon('alert-circle-outline')+' 未取到版本信息</span>' +
-                '</div>' +
-                '<div class="ou-info-line">'+eeIcon('information-outline')+' ' + escapeHtml(remote.error || '无法连接更新服务') + '，仅展示更新日志。</div>' +
-                '<div class="ou-changelog">' + renderChangelogHtml(cl) + '</div>';
+                '<p style="margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+                  '<span>本地版本 <b class="mono">v' + escapeHtml(local) + '</b></span>' +
+                  '<span class="tag bad">未取到版本信息</span>' +
+                '</p>' +
+                '<div class="warnbox" style="margin:14px 0 0">'+eeIcon('information-outline')+' ' + escapeHtml(remote.error || '无法连接更新服务') + '，仅展示更新日志。</div>' +
+                '<div style="border-top:1px solid var(--line);margin-top:16px;padding-top:16px">' + renderChangelogHtml(cl) + '</div>';
         } else {
             body.innerHTML =
-                '<div class="ou-status-row">' +
-                  '<div class="ou-status-item"><span class="label">本地版本</span><span class="value">v' + escapeHtml(local) + '</span></div>' +
-                '</div>' +
-                '<div class="ou-status-actions">' +
-                  '<span class="ou-status-badge ou-badge-error">'+eeIcon('alert-circle-outline')+' 检查失败</span>' +
-                '</div>' +
-                '<div class="ou-empty">' + escapeHtml(remote.error || '无法连接更新服务') + '</div>';
+                '<p style="margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+                  '<span>本地版本 <b class="mono">v' + escapeHtml(local) + '</b></span>' +
+                  '<span class="tag bad">检查失败</span>' +
+                '</p>' +
+                '<div class="warnbox" style="margin:14px 0 0">' + escapeHtml(remote.error || '无法连接更新服务') + '</div>';
         }
         return;
     }
@@ -3103,24 +2954,24 @@ function renderRemoteUpdate(res) {
 
     // 来源标识：让管理员知道这次结果来自哪个源
     var srcLine = remote.cached
-        ? '<div class="ou-info-line">' + eeIcon('information-outline')
-          + ' 缓存结果，点右上角「重新检查」可刷新</div>'
+        ? '<p class="small muted" style="margin:10px 0 0">' + eeIcon('information-outline')
+          + ' 缓存结果，点右上角「重新检查」可刷新</p>'
         : '';
 
     var badgeHtml = hasUpdate
-        ? '<span class="ou-status-badge ou-badge-update">'+eeIcon('arrow-up-bold-circle-outline')+' 发现新版本</span>' +
-          '<button class="btn btn-primary" id="btnDoUpdate" onclick="doUpdate()">'+eeIcon('cloud-upload-outline')+' 在线升级</button>'
-        : '<span class="ou-status-badge ou-badge-latest">'+eeIcon('check-circle-outline')+' 已是最新版本</span>';
+        ? '<span class="tag warn">发现新版本</span>' +
+          '<button class="btn primary" id="btnDoUpdate" onclick="doUpdate()">'+eeIcon('cloud-upload-outline')+' 在线升级</button>'
+        : '<span class="tag ok">已是最新版本</span>';
     body.innerHTML =
-        '<div class="ou-status-row">' +
-          '<div class="ou-status-item"><span class="label">本地版本</span><span class="value">v' + escapeHtml(local) + '</span></div>' +
-          '<div class="ou-version-compare">'+eeIcon('arrow-right')+'</div>' +
-          '<div class="ou-status-item"><span class="label">远程最新</span><span class="value">v' + escapeHtml(remoteVer) + '</span></div>' +
-          '<div class="ou-status-item"><span class="label">发布日期</span><span class="value plain">' + escapeHtml(releaseDate) + '</span></div>' +
-        '</div>' +
+        '<p style="margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+          '<span>本地版本 <b class="mono">v' + escapeHtml(local) + '</b></span>' +
+          eeIcon('arrow-right') +
+          '<span>远程最新 <b class="mono">v' + escapeHtml(remoteVer) + '</b></span>' +
+          '<span class="small muted">发布日期 ' + escapeHtml(releaseDate) + '</span>' +
+        '</p>' +
+        '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px">' + badgeHtml + '</div>' +
         srcLine +
-        '<div class="ou-status-actions">' + badgeHtml + '</div>' +
-        '<div class="ou-changelog">' + renderChangelogHtml(remote.changelog) + '</div>';
+        '<div style="border-top:1px solid var(--line);margin-top:18px;padding-top:16px">' + renderChangelogHtml(remote.changelog) + '</div>';
 }
 
 // ============================================================
@@ -3150,23 +3001,23 @@ function ouBuildLogCard(entry, isLatest) {
     if(!entry) return '';
     var ev = escapeHtml(entry.version || '');
     var ed = escapeHtml(entry.date || '');
-    var html = '<div class="ou-ver-card"><div class="ou-ver-head">'
-             +   '<span class="ou-ver-num">v' + ev + '</span>'
-             +   '<span class="ou-ver-date">' + ed + '</span>'
-             +   (isLatest ? '<span class="ou-ver-latest">最新</span>' : '')
-             + '</div><div class="ou-ver-body"><ul class="ou-changelog-list">';
+    var html = '<div class="ou-ver-head">'
+             +   '<b>更新日志 · <span class="mono">v' + ev + '</span></b>'
+             +   '<span class="small muted">' + ed + '</span>'
+             +   (isLatest ? '<span class="tag blue">当前最新</span>' : '')
+             + '</div><ul class="ou-log-list">';
     var items = Array.isArray(entry.items) ? entry.items : [];
     if(items.length === 0) {
-        html += '<li><span class="ou-item-desc">该版本无详细条目</span></li>';
+        html += '<li><span class="small muted">该版本无详细条目</span></li>';
     } else {
         items.forEach(function(item){
             if(!item) return;
             var badge = getRemoteTypeBadge(item.type || '');
-            html += '<li><span class="ou-item-badge ' + badge[0] + '">' + badge[1] + '</span>'
-                 +  '<span class="ou-item-desc">' + escapeHtml(item.description || '') + '</span></li>';
+            html += '<li><span class="' + ('tag ' + badge[0]).trim() + '">' + badge[1] + '</span>'
+                 +  '<span>' + escapeHtml(item.description || '') + '</span></li>';
         });
     }
-    html += '</ul></div></div>';
+    html += '</ul>';
     return html;
 }
 
@@ -3175,7 +3026,7 @@ function ouBuildPagerNums() {
     var html = '';
     for(var i = 1; i <= ouLogData.length; i++) {
         var ver = escapeHtml(ouLogData[i - 1].version || '');
-        html += '<button type="button" class="ou-pager-num' + (i === ouLogPage ? ' active' : '') + '"'
+        html += '<button type="button" class="btn sm' + (i === ouLogPage ? ' primary' : '') + '"'
              +  ' onclick="ouGoLogPage(' + i + ')"'
              +  ' title="v' + ver + '"'
              +  ' aria-label="第 ' + i + ' 页，v' + ver + '"'
@@ -3193,23 +3044,23 @@ function renderChangelogHtml(cl) {
         ouLogData = cl.slice().sort(ouCompareVersionDesc);
     }
     if(ouLogData.length === 0) {
-        return '<div class="ou-empty">远程暂无更新日志</div>';
+        return '<div class="empty">' + eeIcon('information-outline') + '<div>远程暂无更新日志</div></div>';
     }
 
     var total = ouLogData.length;
-    var html = '<div class="ou-log-view" id="ouLogView">'
+    var html = '<div id="ouLogView">'
              +   ouBuildLogCard(ouLogData[0], true)
              + '</div>';
 
     // 只有一个版本时没有必要显示翻页器，纯噪音
     if(total > 1) {
-        html += '<div class="ou-log-pager">'
-             +    '<button type="button" class="ou-pager-btn" id="ouPagerPrev" onclick="ouGoLogPage(ouLogPage - 1)"'
-             +    ' disabled aria-label="上一版本">' + eeIcon('chevron-down') + '</button>'
-             +    '<div class="ou-pager-nums" id="ouPagerNums">' + ouBuildPagerNums() + '</div>'
-             +    '<button type="button" class="ou-pager-btn" id="ouPagerNext" onclick="ouGoLogPage(ouLogPage + 1)"'
-             +    ' aria-label="下一版本">' + eeIcon('chevron-down') + '</button>'
-             +    '<span class="ou-pager-meta">共 ' + total + ' 个版本</span>'
+        html += '<div class="pager">'
+             +    '<button type="button" class="btn sm" id="ouPagerPrev" onclick="ouGoLogPage(ouLogPage - 1)"'
+             +    ' disabled aria-label="上一版本">上一版</button>'
+             +    '<div id="ouPagerNums" style="display:flex;gap:6px;flex-wrap:wrap">' + ouBuildPagerNums() + '</div>'
+             +    '<button type="button" class="btn sm" id="ouPagerNext" onclick="ouGoLogPage(ouLogPage + 1)"'
+             +    ' aria-label="下一版本">下一版</button>'
+             +    '<span class="small muted">共 ' + total + ' 个版本</span>'
              +  '</div>';
     }
     return html;
@@ -3247,15 +3098,15 @@ function ouGoLogPage(page) {
 
 function getRemoteTypeBadge(type) {
     var map = {
-        'feature': ['bg-primary', '新功能'],
-        'fix': ['bg-danger', '修复'],
-        'improvement': ['bg-success', '优化'],
-        'security': ['bg-warning text-dark', '安全'],
-        'breaking': ['bg-purple', '破坏性'],
-        'deprecation': ['bg-secondary', '废弃']
+        'feature': ['blue', '新功能'],
+        'fix': ['bad', '修复'],
+        'improvement': ['ok', '优化'],
+        'security': ['warn', '安全'],
+        'breaking': ['bad', '破坏性'],
+        'deprecation': ['', '废弃']
     };
     var key = (type || '').toLowerCase().trim();
-    return map[key] || ['bg-secondary', escapeHtml(type)];
+    return map[key] || ['', escapeHtml(type)];
 }
 
 function escapeHtml(str) {
@@ -3289,8 +3140,8 @@ function doUpdate() {
             + '4. 暂存校验后原子换入（失败自动回滚）<br>'
             + '5. 清理新版本已移除的旧文件<br>'
             + '6. 被动识别新版本号<br><br>'
-            + '<span style="color:var(--color-text-muted);font-size:0.82rem">备份存于 backup/，失败后可在本页「回退到备份点」还原</span><br>'
-            + '<span style="color:var(--color-danger);font-size:0.84rem">更新期间请勿关闭页面，更新完成后页面将自动刷新</span>'
+            + '<span style="opacity:.72;font-size:0.82rem">备份存于 backup/，失败后可在本页「回退到备份点」还原</span><br>'
+            + '<span style="color:#dc2626;font-size:0.84rem">更新期间请勿关闭页面，更新完成后页面将自动刷新</span>'
             + '</div>',
         icon: 'warning',
         showCancelButton: true,
@@ -3312,7 +3163,7 @@ function doUpdate() {
             title: '正在升级',
             html: '<div id="updateProgress" style="text-align:left;line-height:2;font-size:0.88rem">'
                 + ''+eeIcon('loading','icon-spin')+' 下载更新包中...<br>'
-                + '<span style="color:var(--color-text-muted)">请耐心等待，勿关闭页面</span>'
+                + '<span style="opacity:.72">请耐心等待，勿关闭页面</span>'
                 + '</div>',
             allowOutsideClick: false,
             allowEscapeKey: false,
@@ -3334,7 +3185,7 @@ function doUpdate() {
                 // 成功时只展示结论性摘要：完整步骤有十几条技术细节，堆在这里反而淹没结论。
                 // 完整 steps 仍保留在响应里，供失败与部分完成时展示。
                 var summaryHtml = (res.data.summary || []).map(function(s) {
-                    return '<div style="color:var(--color-success)">'+eeIcon('check-circle')+' ' + escapeHtml(s) + '</div>';
+                    return '<div style="color:#16a34a">'+eeIcon('check-circle')+' ' + escapeHtml(s) + '</div>';
                 }).join('');
                 Swal.fire({
                     title: '升级成功',
@@ -3359,7 +3210,7 @@ function doUpdate() {
                     title: '在线升级失败',
                     html: '<div style="text-align:left;line-height:1.8;font-size:0.88rem">'
                         + escapeHtml(res.msg || '未知错误')
-                        + '<br><br><span style="color:var(--color-text-muted)">可下载更新包后使用下方的「手动上传更新包」完成更新。</span>'
+                        + '<br><br><span style="opacity:.72">可下载更新包后使用下方的「手动上传更新包」完成更新。</span>'
                         + '</div>',
                     icon: 'error',
                     confirmButtonText: '去手动上传',
@@ -3386,7 +3237,7 @@ function doUpdate() {
                 title: '网络错误',
                 html: '<div style="text-align:left;line-height:1.8;font-size:0.88rem">'
                     + escapeHtml(String(err))
-                    + '<br><br><span style="color:var(--color-text-muted)">可下载更新包后使用下方的「手动上传更新包」完成更新。</span>'
+                    + '<br><br><span style="opacity:.72">可下载更新包后使用下方的「手动上传更新包」完成更新。</span>'
                     + '</div>',
                 icon: 'error',
                 confirmButtonText: '去手动上传',
@@ -3443,8 +3294,8 @@ function submitUploadPackage() {
             + '3. 暂存校验后原子换入（失败自动回滚）<br>'
             + '4. 清理新版本已移除的旧文件<br>'
             + '5. 识别新版本号<br><br>'
-            + '<span style="color:var(--color-text-muted);font-size:0.82rem">备份存于 backup/，失败后可在本页「回退到备份点」还原</span><br>'
-            + '<span style="color:var(--color-danger);font-size:0.84rem">更新期间请勿关闭页面，完成后页面将自动刷新</span>'
+            + '<span style="opacity:.72;font-size:0.82rem">备份存于 backup/，失败后可在本页「回退到备份点」还原</span><br>'
+            + '<span style="color:#dc2626;font-size:0.84rem">更新期间请勿关闭页面，完成后页面将自动刷新</span>'
             + '</div>',
         icon: 'warning',
         showCancelButton: true,
@@ -3465,7 +3316,7 @@ function submitUploadPackage() {
             title: '正在更新',
             html: '<div style="text-align:left;line-height:2;font-size:0.88rem">'
                 + ''+eeIcon('loading','icon-spin')+' 上传并安装更新包中...<br>'
-                + '<span style="color:var(--color-text-muted)">请耐心等待，勿关闭页面</span>'
+                + '<span style="opacity:.72">请耐心等待，勿关闭页面</span>'
                 + '</div>',
             allowOutsideClick: false,
             allowEscapeKey: false,
@@ -3487,7 +3338,7 @@ function submitUploadPackage() {
             if(res.code === 0 && res.data && res.data.success) {
                 // 同在线升级：只展示结论性摘要
                 var summaryHtml = (res.data.summary || []).map(function(s) {
-                    return '<div style="color:var(--color-success)">'+eeIcon('check-circle')+' ' + escapeHtml(s) + '</div>';
+                    return '<div style="color:#16a34a">'+eeIcon('check-circle')+' ' + escapeHtml(s) + '</div>';
                 }).join('');
                 Swal.fire({
                     title: '更新成功',
@@ -3603,7 +3454,7 @@ function loadBackupPoints() {
     var btn = document.getElementById('btnRollback');
     if(!list) return;
 
-    list.innerHTML = '<div class="ou-empty" style="padding:12px">'+eeIcon('loading','icon-spin')+' 正在读取备份点…</div>';
+    list.innerHTML = '<div class="empty">'+eeIcon('loading','icon-spin')+'<div>正在读取备份点…</div></div>';
     if(btn) btn.disabled = true;
 
     fetch('changelog.php?action=list_backups', {credentials: 'same-origin'})
@@ -3614,7 +3465,7 @@ function loadBackupPoints() {
           renderBackupPoints();
       })
       .catch(function(err){
-          list.innerHTML = '<div class="ou-empty" style="padding:12px;color:var(--color-danger)">读取备份点失败：' + escapeHtml(String(err)) + '</div>';
+          list.innerHTML = '<div class="warnbox" style="display:block">读取备份点失败：' + escapeHtml(String(err)) + '</div>';
       });
 }
 
@@ -3624,30 +3475,33 @@ function renderBackupPoints() {
     if(!list) return;
 
     if(backupPoints.length === 0) {
-        list.innerHTML = '<div class="ou-empty" style="padding:12px">暂无备份点。执行一次在线更新或手动上传后会自动生成。</div>';
+        list.innerHTML = '<div class="empty">'+eeIcon('history')+'<div>暂无备份点。执行一次在线更新或手动上传后会自动生成。</div></div>';
         if(btn) btn.disabled = true;
         return;
     }
 
-    var html = '';
+    var html = '<div class="table-scroll"><table class="tbl"><thead><tr>'
+             + '<th>选择</th><th>备份点时间</th><th>数据库</th><th>源码</th><th>操作</th>'
+             + '</tr></thead><tbody>';
     backupPoints.forEach(function(p, idx){
-        var tags = '';
-        tags += p.has_db
-            ? '<span class="ou-backup-tag ou-tag-db">'+eeIcon('database')+' 数据库 ' + formatSize(p.db_size) + '</span>'
-            : '<span class="ou-backup-tag ou-tag-missing">无数据库备份</span>';
-        tags += p.has_files
-            ? '<span class="ou-backup-tag ou-tag-files">'+eeIcon('package-variant-closed')+' 源码 ' + formatSize(p.files_size) + '</span>'
-            : '<span class="ou-backup-tag ou-tag-missing">无源码备份</span>';
+        var dbTag = p.has_db
+            ? '<span class="tag">'+eeIcon('database')+' 数据库 ' + formatSize(p.db_size) + '</span>'
+            : '<span class="tag">无数据库备份</span>';
+        var filesTag = p.has_files
+            ? '<span class="tag">'+eeIcon('package-variant-closed')+' 源码 ' + formatSize(p.files_size) + '</span>'
+            : '<span class="tag">无源码备份</span>';
 
-        html += '<div class="ou-backup-item" id="bp_' + idx + '" onclick="selectBackupPoint(' + idx + ')">'
-              +   '<input type="radio" class="ou-backup-radio" name="backupPoint" ' + (idx === 0 ? 'checked' : '') + '>'
-              +   '<span class="ou-backup-time">' + escapeHtml(p.time) + '</span>'
-              +   '<span class="ou-backup-tags">' + tags + '</span>'
-              +   '<button type="button" class="ou-backup-del" title="删除此备份点"'
+        html += '<tr class="ou-backup-item" id="bp_' + idx + '" onclick="selectBackupPoint(' + idx + ')">'
+              +   '<td data-l="选择"><input type="radio" name="backupPoint" ' + (idx === 0 ? 'checked' : '') + '></td>'
+              +   '<td data-l="备份点时间"><span class="mono">' + escapeHtml(p.time) + '</span></td>'
+              +   '<td data-l="数据库">' + dbTag + '</td>'
+              +   '<td data-l="源码">' + filesTag + '</td>'
+              +   '<td data-l="操作"><div class="ops"><button type="button" class="btn sm danger" title="删除此备份点"'
               +     ' onclick="event.stopPropagation();deleteBackupPoint(' + idx + ')"'
-              +     ' aria-label="删除此备份点">' + eeIcon('delete') + '</button>'
-              + '</div>';
+              +     ' aria-label="删除此备份点">' + eeIcon('delete') + ' 删除</button></div></td>'
+              + '</tr>';
     });
+    html += '</tbody></table></div>';
     list.innerHTML = html;
 
     // 默认选中最新一条
@@ -3716,10 +3570,10 @@ function deleteBackupPoint(idx) {
             + '备份时间：<b>' + escapeHtml(p.time) + '</b><br>'
             + '将删除以下文件：<br>'
             + willDel.map(function(s){
-                  return '<div style="color:var(--color-danger);font-size:0.84rem">· ' + escapeHtml(s) + '</div>';
+                  return '<div style="color:#dc2626;font-size:0.84rem">· ' + escapeHtml(s) + '</div>';
               }).join('')
             + '<div style="margin-top:8px">可释放约 <b>' + formatSize(total) + '</b> 空间</div>'
-            + '<div style="margin-top:10px;color:var(--color-danger);font-size:0.84rem;line-height:1.7">'
+            + '<div style="margin-top:10px;color:#dc2626;font-size:0.84rem;line-height:1.7">'
             + '删除后该时刻的源码与数据将无法再回退，此操作不可撤销。</div>'
             + '</div>',
         icon: 'warning',
@@ -3736,7 +3590,7 @@ function deleteBackupPoint(idx) {
         Swal.fire({
             title: '再次确认删除',
             html: '<div style="text-align:left;line-height:1.9;font-size:0.88rem">'
-                + '请手动输入备份时间 <b style="color:var(--color-danger)">' + escapeHtml(p.time) + '</b> 以确认删除：'
+                + '请手动输入备份时间 <b style="color:#dc2626">' + escapeHtml(p.time) + '</b> 以确认删除：'
                 + '</div>',
             input: 'text',
             inputPlaceholder: p.time,
@@ -3791,7 +3645,7 @@ function doDeleteBackupPoint(p) {
                     + (d.deleted || []).map(function(f){
                           return '<div>' + eeIcon('check') + ' ' + escapeHtml(f) + '</div>';
                       }).join('')
-                    + (d.freed ? '<div style="margin-top:6px;color:var(--color-text-muted)">释放空间 '
+                    + (d.freed ? '<div style="margin-top:6px;opacity:.72">释放空间 '
                                  + formatSize(d.freed) + '</div>' : '')
                     + '</div>',
                 icon: 'success',
@@ -3855,17 +3709,17 @@ function doRollback() {
         scopeHtml += '<div>· 源码：先转储当前文件，再用 ' + escapeHtml(point.time) + ' 的备份还原</div>';
     }
     if(mode === 'both') {
-        scopeHtml += '<div style="margin-top:6px;color:var(--color-text-muted);font-size:0.82rem">'
+        scopeHtml += '<div style="margin-top:6px;opacity:.72;font-size:0.82rem">'
                    + '执行顺序为「先数据库、后源码」，两者会回到同一时刻的状态</div>';
     }
 
     Swal.fire({
         title: '确认回退？',
         html: '<div style="text-align:left;line-height:1.8;font-size:0.88rem">'
-            + '回退范围：<b style="color:var(--color-danger)">' + modeLabel + '</b><br>'
+            + '回退范围：<b style="color:#dc2626">' + modeLabel + '</b><br>'
             + '目标备份点：<b>' + escapeHtml(point.time) + '</b><br><br>'
             + scopeHtml
-            + '<br><span style="color:var(--color-danger);font-size:0.84rem">'
+            + '<br><span style="color:#dc2626;font-size:0.84rem">'
             + '回退会覆盖当前数据，请确认已完成必要的数据导出。期间请勿关闭页面</span>'
             + '</div>',
         icon: 'warning',
@@ -3888,7 +3742,7 @@ function doRollback() {
             title: '正在回退',
             html: '<div style="text-align:left;line-height:2;font-size:0.88rem">'
                 + ''+eeIcon('loading','icon-spin')+' 正在恢复' + modeLabel + '...<br>'
-                + '<span style="color:var(--color-text-muted)">数据量较大时可能需要数十秒，请耐心等待</span>'
+                + '<span style="opacity:.72">数据量较大时可能需要数十秒，请耐心等待</span>'
                 + '</div>',
             allowOutsideClick: false,
             allowEscapeKey: false,
@@ -3910,7 +3764,7 @@ function doRollback() {
         .then(function(res){
             if(res.code === 0 && res.data && res.data.success) {
                 var stepsHtml = (res.data.steps || []).map(function(s){
-                    return '<div style="color:var(--color-success)">'+eeIcon('check-circle')+' ' + escapeHtml(s) + '</div>';
+                    return '<div style="color:#16a34a">'+eeIcon('check-circle')+' ' + escapeHtml(s) + '</div>';
                 }).join('');
                 Swal.fire({
                     title: '回退完成',
@@ -3967,7 +3821,7 @@ function doRollback() {
 
 function alert2(msg) {
     var d = document.createElement('div');
-    d.style.cssText = 'position:fixed;top:20px;right:20px;padding:12px 20px;background:var(--color-danger);color:#fff;border-radius:8px;z-index:99999;font-size:0.88rem';
+    d.style.cssText = 'position:fixed;top:20px;right:20px;padding:12px 20px;background:#dc2626;color:#fff;border-radius:8px;z-index:99999;font-size:0.88rem';
     d.textContent = msg;
     document.body.appendChild(d);
     setTimeout(function(){ d.remove(); }, 3000);
