@@ -214,7 +214,7 @@ if(isset($_POST['action'])) {
 <link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
-<link rel="stylesheet" href="style/css/admin-page.css?v=20261214d">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261215a">
 </head>
 <body>
 <?php echo icon_sprite(); ?>
@@ -222,7 +222,6 @@ if(isset($_POST['action'])) {
 
   <div class="page-head">
     <div>
-      <span class="eyebrow">Admin</span>
       <h2>套餐管理</h2>
     </div>
     <span class="sp"></span>
@@ -234,17 +233,14 @@ if(isset($_POST['action'])) {
     <div class="kpi">
       <div class="lab">套餐总数 <?php echo icon('package-variant'); ?></div>
       <b id="statTotal">0</b>
-      <div class="sub">当前在售套餐</div>
     </div>
     <div class="kpi">
       <div class="lab">默认套餐 <?php echo icon('star-circle'); ?></div>
       <b id="statDefault">0</b>
-      <div class="sub">新用户注册自动获得</div>
     </div>
     <div class="kpi">
       <div class="lab">VIP套餐数 <?php echo icon('crown'); ?></div>
       <b id="statVip">0</b>
-      <div class="sub">等级权重 &gt; 0</div>
     </div>
   </div>
 
@@ -281,7 +277,6 @@ if(isset($_POST['action'])) {
 <div class="modal-bg" id="pkgModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pkgModalTitle">
     <h3 id="pkgModalTitle"><?php echo icon('package-plus'); ?> 新增套餐</h3>
-    <p class="small muted">套餐决定用户的存储配额、有效天数与可用图床接口范围。</p>
     <form id="pkgForm">
       <input type="hidden" id="pkgId">
       <div class="formgrid">
@@ -327,7 +322,7 @@ if(isset($_POST['action'])) {
 
 <script src="style/js/jquery.min.js"></script>
 <script src="style/js/sweetalert2.min.js"></script>
-<script src="style/js/ui3-dialog.js"></script>
+<script src="style/js/ui3-dialog.js?v=20261215a"></script>
 <script src="style/js/cmodal.js"></script>
 <script>
 var CSRF_TOKEN = '<?php echo csrf_token();?>';
@@ -430,11 +425,11 @@ function renderTable(data){
         var groupText = p.group_name ? escHtml(p.group_name) : '<span class="muted">未绑定</span>';
 
         var actions = '<div class="ops">';
-        actions += '<button type="button" class="btn sm act-edit-pkg" data-id="' + p.id + '" title="编辑">'+eeIcon('pencil')+' 编辑</button>';
+        actions += '<button type="button" class="btn sm icon-btn act-edit-pkg" data-id="' + p.id + '" title="编辑">'+eeIcon('pencil')+'</button>';
         if(p.is_default == 1){
-            actions += '<button type="button" class="btn sm" disabled title="默认套餐不可删除">'+eeIcon('delete')+' 删除</button>';
+            actions += '<button type="button" class="btn sm icon-btn" disabled title="默认套餐不可删除">'+eeIcon('delete')+'</button>';
         } else {
-            actions += '<button type="button" class="btn sm danger act-delete-pkg" data-id="' + p.id + '" data-name="' + escHtml(p.name) + '" title="删除">'+eeIcon('delete')+' 删除</button>';
+            actions += '<button type="button" class="btn sm danger icon-btn act-delete-pkg" data-id="' + p.id + '" data-name="' + escHtml(p.name) + '" title="删除">'+eeIcon('delete')+'</button>';
         }
         actions += '</div>';
 

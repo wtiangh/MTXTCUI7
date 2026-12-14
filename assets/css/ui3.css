@@ -172,6 +172,8 @@ background-image:radial-gradient(ellipse 6px 4px at center,var(--hole) 96%,trans
 .plan .btn{margin-top:auto}
 .hotflag{position:absolute;top:-12px;right:16px;background:var(--brand);color:var(--brand-ink);font:800 11.5px var(--mono);letter-spacing:.06em;padding:4px 11px;border-radius:3px;transform:rotate(2deg);z-index:2}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+/* 套餐等网格只有单卡时居中，避免靠左留白 */
+.grid4.single{grid-template-columns:minmax(0,420px);justify-content:center}
 details.faq{border-bottom:1px solid var(--line);padding:0 6px}
 details.faq summary{cursor:pointer;font-weight:800;font-size:16px;padding:17px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
 details.faq summary::-webkit-details-marker{display:none}
@@ -404,8 +406,10 @@ details.faq p{margin:0 0 20px;line-height:1.75}
 .flowwrap{padding:20px 0}
 footer.site{padding:56px 0 32px;margin-top:0}
 .foot{gap:36px}.foot h5{margin-bottom:14px}.foot a{padding:5px 0;line-height:1.6}
-/* 文档页 */
+/* 文档页：双栏仅在桌面端生效，移动端沿用 @media(max-width:960px) 的单列规则 */
+@media (min-width:961px){
 .doc{grid-template-columns:224px 1fr;gap:36px;padding:48px 0 80px}
+}
 .toc{padding:18px;border-radius:var(--radius);top:88px}
 .toc a{padding:9px 12px;border-radius:0 6px 6px 0;line-height:1.5}
 .doc-card{padding:30px 32px;margin-bottom:20px;border-radius:12px}

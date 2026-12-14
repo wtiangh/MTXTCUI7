@@ -86,8 +86,8 @@ case 'create':
     }
     // 单用户密钥数量上限（防滥用）
     $cnt = api_key_count_by_user($DB, $uid);
-    if($cnt >= 20) {
-        api_keys_json(1, '每个用户最多创建 20 个密钥，请先删除不再使用的密钥');
+    if($cnt >= API_KEY_MAX_PER_USER) {
+        api_keys_json(1, '每个用户最多创建 ' . API_KEY_MAX_PER_USER . ' 个密钥，请先删除不再使用的密钥');
     }
     $ret = api_key_create($DB, $uid, $name);
     if(empty($ret)) {

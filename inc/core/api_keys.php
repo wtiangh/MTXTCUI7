@@ -15,6 +15,9 @@ declare(strict_types=1);
 
 if(!defined('IN_CRONLITE'))exit();
 
+// 每个用户可创建的密钥数量上限（业务规则单一来源，页面与接口统一引用）
+if(!defined('API_KEY_MAX_PER_USER')) define('API_KEY_MAX_PER_USER', 20);
+
 /**
  * 确保 api_keys 表存在（幂等创建，含索引）
  * @param object $DB 数据库实例（inc/core/db.class.php）

@@ -148,7 +148,6 @@ if($docUserId > 0) {
 
 <main>
   <div class="wrap" style="padding-top:34px">
-    <span class="eyebrow">Developer API</span>
     <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
       <h1 style="font-size:32px;margin:8px 0;flex:1">API 对接文档</h1>
     </div>
@@ -194,7 +193,7 @@ if($docUserId > 0) {
             <li>登录个人中心 → API 密钥管理 → 点击「创建密钥」</li>
             <li>密钥明文首次创建时展示一次；之后可在列表点击复制，不再回显明文</li>
             <li>数据库保存 SHA-256 哈希与加密副本，仅本人登录后可主动复制</li>
-            <li>每个用户最多可创建 20 个密钥</li>
+            <li>每个用户最多可创建 <?php echo (int)API_KEY_MAX_PER_USER;?> 个密钥</li>
             <li>密钥可随时启用/禁用/删除/重新生成</li>
           </ul>
           <div class="warnbox">
@@ -461,7 +460,6 @@ if (result.code === 200) {
     <div class="foot">
       <div>
         <a class="logo" href="index.php"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3 3L16 12l3 3"/></svg></span><span><?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');?><em>聚合图床</em></span></a>
-        <p class="muted small" style="max-width:300px">对外上传接口文档：鉴权、参数、响应与错误码。</p>
       </div>
       <div><h5>产品</h5><a href="index.php">首页</a><a href="index.php#features">产品功能</a><a href="index.php#pricing">套餐配额</a></div>
       <div><h5>开发者</h5><a href="api_doc.php">API 文档</a><a href="guide.php">使用指南</a></div>

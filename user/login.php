@@ -23,17 +23,6 @@ if($isUserLoggedIn) {
 $siteName    = isset($conf['name']) ? $conf['name'] : '图床';
 $regEnabled  = is_registration_enabled();
 $csrfToken   = csrf_token();
-$apiCount    = count(get_api_config());
-$defaultPkg  = get_default_package($DB);
-$defaultStorageText = '以套餐为准';
-if($defaultPkg) {
-    $limitBytes = (int)$defaultPkg['storage_limit'];
-    if($limitBytes < 0) $defaultStorageText = '不限';
-    elseif($limitBytes >= 1073741824) $defaultStorageText = round($limitBytes / 1073741824, 1) . ' GB';
-    elseif($limitBytes >= 1048576) $defaultStorageText = round($limitBytes / 1048576) . ' MB';
-    elseif($limitBytes >= 1024) $defaultStorageText = round($limitBytes / 1024) . ' KB';
-    else $defaultStorageText = $limitBytes . ' B';
-}
 ?>
 <!DOCTYPE html>
 <html lang="zh-CN" data-theme="light">
@@ -76,14 +65,7 @@ if($defaultPkg) {
       <a href="register.php" style="flex:1;text-align:center;text-decoration:none">注册</a>
     </div>
 
-    <h2 style="margin:0 0 6px;font-size:24px">欢迎回来</h2>
-    <p class="muted small" style="margin:0 0 14px">登录后进入用户中心上传与管理图片。</p>
-
-    <div class="chiprow" style="margin:0 0 20px">
-      <span><?php echo (int)$apiCount;?> 个接口</span>
-      <span>默认配额 <?php echo htmlspecialchars($defaultStorageText, ENT_QUOTES, 'UTF-8');?></span>
-      <span>API 接入</span>
-    </div>
+    <h2 style="margin:0 0 18px;font-size:24px">欢迎回来</h2>
 
     <form id="loginForm" autocomplete="off">
       <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8');?>">

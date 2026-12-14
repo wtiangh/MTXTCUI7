@@ -78,7 +78,10 @@
     '.ui-btn-primary.danger{background:#ef4444;box-shadow:0 6px 20px rgba(239,68,68,.35)}' +
     '.ui-btn-primary.success{background:#10b981;box-shadow:0 6px 20px rgba(16,185,129,.35)}' +
     '.ui-btn-cancel{background:var(--surface-2,#f1f5f9);color:var(--text,#334155);box-shadow:0 4px 12px rgba(0,0,0,.05)}' +
-    '.ui-btn-cancel:hover{background:var(--border,#e2e8f0);box-shadow:0 6px 16px rgba(0,0,0,.08)}';
+    '.ui-btn-cancel:hover{background:var(--border,#e2e8f0);box-shadow:0 6px 16px rgba(0,0,0,.08)}' +
+    /* 轻量通知（成功提示）：底部居中品牌色胶囊，与设计稿一致 */
+    '.ui-toast{position:fixed;left:50%;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),0px));transform:translate(-50%,20px);background:var(--brand);color:var(--brand-ink);padding:11px 22px;border-radius:8px;font-weight:800;font-size:15px;letter-spacing:.2px;z-index:100000;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;max-width:92vw;text-align:center;box-shadow:var(--shadow)}' +
+    '.ui-toast.ui-show{opacity:1;transform:translate(-50%,0)}';
 
   /* ---------- 注入 ---------- */
   var styleEl = document.createElement('style');
@@ -87,7 +90,7 @@
 
   var overlayEl = null;
   var statusEl = null, confirmEl = null;
-  var currentResolve = null, autoTimer = null;
+  var currentResolve = null, autoTimer = null, toastTimer = null;
   var currentOpts = null; // 当前弹窗参数（用于 allowOutsideClick/allowEscapeKey 判断）
 
   function init() {
@@ -113,6 +116,7 @@
             '<div class="ui-confirm-actions" id="uiConfirmActions"></div>' +
           '</div>' +
         '</div>' +
+        '<div class="ui-toast" id="uiToast"></div>' +
       '</div>';
     overlayEl = d.firstElementChild;
     statusEl = overlayEl.querySelector('#uiStatus');
@@ -142,6 +146,21 @@
   }
 
   function clearTimer() { clearTimeout(autoTimer); autoTimer = null; }
+
+  /* ---------- 轻量通知：成功类提示统一为底部品牌色胶囊（对齐设计稿 #toast） ---------- */
+  function showToast(msg, timer) {
+    return new Promise(function (resolve) {
+      init();
+      var el = document.getElementById('uiToast');
+      el.textContent = String(msg == null ? '' : msg);
+      el.classList.add('ui-show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        el.classList.remove('ui-show');
+        resolve({ isConfirmed: true, isDismissed: false });
+      }, Math.max(Number(timer) || 0, 2000));
+    });
+  }
 
   /* ---------- 状态卡片（成功无按钮自动关 / 失败带按钮） ---------- */
   function showStatus(opts) {
@@ -311,8 +330,10 @@
         else { o.icon = args[1]; }
       }
 
-      // 二次确认（有取消按钮）→ 确认弹窗；否则 → 状态卡片
+      // 二次确认（有取消按钮）→ 确认弹窗
       if (o.showCancelButton) return showConfirm(o);
+      // 成功通知 → 轻量 toast；错误/警告/信息仍用状态卡片保证可见性
+      if (o.icon === 'success') return showToast(o.title || o.text || '');
       return showStatus(o);
     };
     Swal.mixin = function () { return Swal; };

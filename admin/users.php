@@ -575,17 +575,18 @@ if(isset($_POST['action'])) {
 <link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
-<link rel="stylesheet" href="style/css/admin-page.css?v=20261214d">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261215a">
 <style>
-/* 用户表为 12 列，固定列宽保证桌面端一屏内完整可见；移动端由设计稿堆叠规则接管 */
-.users-tbl{font-size:12.5px;table-layout:fixed}
-.users-tbl th,.users-tbl td{padding:8px 7px;overflow:hidden;text-overflow:ellipsis}
+/* 用户表为 11 列，固定列宽保证桌面端一屏内完整可见；移动端由设计稿堆叠规则接管 */
+.users-tbl{font-size:12.5px;table-layout:fixed;min-width:980px}
+.users-tbl th,.users-tbl td{padding:8px 6px;overflow:hidden;text-overflow:ellipsis}
 .users-tbl td{white-space:nowrap;height:56px;padding-top:0;padding-bottom:0;vertical-align:middle}
-.users-tbl .mono{font-size:11px}
+.users-tbl .mono{font-size:10.5px}
+.users-tbl .dt2{white-space:normal;line-height:1.35;display:inline-block}
 .users-tbl .tag{font-size:10.5px;padding:1px 5px;white-space:nowrap}
-.users-tbl tbody td:nth-child(9)>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.users-tbl tbody td:nth-child(8)>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .users-tbl .ops{flex-wrap:nowrap;gap:5px}
-.users-tbl .ops .btn{padding:4px 7px;min-height:28px}
+.users-tbl .ops .btn{width:28px;height:28px;min-height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .users-tbl .ops .btn svg{width:14px;height:14px}
 .users-tbl .user-name-cell{display:flex;align-items:center;gap:5px;min-width:0}
 .users-tbl .user-name-cell strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -594,9 +595,9 @@ if(isset($_POST['action'])) {
 .users-tbl .user-self-tag{flex:none;display:inline-flex;align-items:center;padding:1px 6px;font:700 10.5px var(--mono);color:var(--brand-text);border:1px solid color-mix(in srgb,var(--brand) 55%,transparent);border-radius:3px;white-space:nowrap}
 .users-tbl .row-check{width:16px;height:16px;accent-color:var(--brand)}
 @media(max-width:680px){
-  .users-tbl{table-layout:auto}
+  .users-tbl{table-layout:auto;min-width:0}
   .users-tbl td{white-space:normal;overflow:visible;height:auto;padding:8px 10px}
-  .users-tbl tbody td:nth-child(9)>div{white-space:normal;overflow:visible}
+  .users-tbl tbody td:nth-child(8)>div{white-space:normal;overflow:visible}
   .users-tbl .ops{flex-wrap:wrap}
 }
 </style>
@@ -605,7 +606,6 @@ if(isset($_POST['action'])) {
 <main class="main">
   <div class="page-head">
     <div>
-      <span class="eyebrow">Users</span>
       <h2>用户管理</h2>
     </div>
     <span class="sp"></span>
@@ -618,22 +618,18 @@ if(isset($_POST['action'])) {
     <div class="kpi">
       <div class="lab">用户总数 <?php echo icon('account-group'); ?></div>
       <b id="statTotal">0</b>
-      <div class="sub">已注册账号</div>
     </div>
     <div class="kpi">
       <div class="lab">启用用户 <?php echo icon('check-circle-outline'); ?></div>
       <b id="statActive">0</b>
-      <div class="sub">状态正常</div>
     </div>
     <div class="kpi">
       <div class="lab">超级管理员 <?php echo icon('shield-account-outline'); ?></div>
       <b id="statAdmins">0</b>
-      <div class="sub">用户中心角色</div>
     </div>
     <div class="kpi">
       <div class="lab">当前筛选结果 <?php echo icon('magnify'); ?></div>
       <b id="statFiltered">0</b>
-      <div class="sub">符合筛选条件</div>
     </div>
   </div>
 
@@ -669,9 +665,9 @@ if(isset($_POST['action'])) {
     <div class="table-scroll users-scroll">
       <table class="tbl users-tbl">
         <colgroup>
-          <col style="width:4%"><col style="width:3%"><col style="width:11%"><col style="width:12%">
-          <col style="width:7%"><col style="width:7%"><col style="width:5%"><col style="width:6%">
-          <col style="width:8%"><col style="width:12%"><col style="width:12%"><col style="width:13%">
+          <col style="width:4%"><col style="width:4%"><col style="width:11%"><col style="width:14%">
+          <col style="width:7%"><col style="width:7%"><col style="width:7%"><col style="width:10%">
+          <col style="width:11%"><col style="width:11%"><col style="width:14%">
         </colgroup>
         <thead>
           <tr>
@@ -681,7 +677,6 @@ if(isset($_POST['action'])) {
             <th>邮箱</th>
             <th>角色</th>
             <th>状态</th>
-            <th>上传数</th>
             <th>API密钥</th>
             <th>套餐</th>
             <th>注册时间</th>
@@ -690,7 +685,7 @@ if(isset($_POST['action'])) {
           </tr>
         </thead>
         <tbody id="usersTableBody">
-          <tr><td colspan="12" class="empty"><?php echo icon('loading', 'icon-spin'); ?> 加载中…</td></tr>
+          <tr><td colspan="11" class="empty"><?php echo icon('loading', 'icon-spin'); ?> 加载中…</td></tr>
         </tbody>
       </table>
     </div>
@@ -856,7 +851,7 @@ if(isset($_POST['action'])) {
 
 <script src="style/js/jquery.min.js"></script>
 <script src="style/js/sweetalert2.min.js"></script>
-<script src="style/js/ui3-dialog.js"></script>
+<script src="style/js/ui3-dialog.js?v=20261215a"></script>
 <script src="style/js/cmodal.js"></script>
 <script>
 var CSRF_TOKEN = '<?php echo csrf_token();?>';
@@ -971,7 +966,8 @@ function renderTable(data){
         var statusBadge = u.status === 1
             ? '<span class="tag ok">'+eeIcon('check')+' 启用</span>'
             : '<span class="tag bad">'+eeIcon('close')+' 禁用</span>';
-        var lastLogin = u.last_login ? escHtml(u.last_login) : '<span class="muted">从未登录</span>';
+        var lastLogin = u.last_login ? escHtml(u.last_login).replace(' ', '<br>') : '<span class="muted">从未登录</span>';
+        var regTime = escHtml(u.created_at || '').replace(' ', '<br>');
         var verifiedIcon = u.email_verified == 1 ? '<span class="user-verified" title="邮箱已验证">'+eeIcon('check-decagram')+'</span>' : '';
         var selfTag = u.is_self ? '<span class="user-self-tag">当前账号</span>' : '';
 
@@ -1026,11 +1022,10 @@ function renderTable(data){
             '<td data-l="邮箱"><span class="mono">'+escHtml(u.email || '-')+'</span></td>' +
             '<td data-l="角色">'+roleBadge+'</td>' +
             '<td data-l="状态">'+statusBadge+'</td>' +
-            '<td data-l="上传数"><span class="mono">'+u.upload_count+'</span></td>' +
             '<td data-l="API密钥"><button type="button" class="btn sm act-view-keys" data-id="'+u.id+'" title="查看该用户API密钥">'+u.api_key_count+' 个</button></td>' +
             '<td data-l="套餐">'+pkgCell+'</td>' +
-            '<td data-l="注册时间"><span class="mono muted">'+escHtml(u.created_at)+'</span></td>' +
-            '<td data-l="最后登录"><span class="mono muted">'+lastLogin+'</span></td>' +
+            '<td data-l="注册时间"><span class="mono muted dt2">'+regTime+'</span></td>' +
+            '<td data-l="最后登录"><span class="mono muted dt2">'+lastLogin+'</span></td>' +
             '<td data-l="操作">'+actions+'</td>' +
             '</tr>';
         tbody.append(row);
@@ -1645,9 +1640,6 @@ function viewUserKeys(userId){
         </thead>
         <tbody id="ukTableBody"></tbody>
       </table>
-    </div>
-    <div class="note">
-      <?php echo icon('information-outline'); ?> 如需管理该用户的密钥（重置/删除/禁用），请前往「API密钥管理」页面。
     </div>
     <div class="mfoot">
       <button type="button" class="btn" data-bs-dismiss="modal">关闭</button>

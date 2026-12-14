@@ -192,14 +192,13 @@ if(isset($_POST['action'])) {
 <link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
-<link rel="stylesheet" href="style/css/admin-page.css?v=20261214d">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261215a">
 </head>
 <body>
 <?php echo icon_sprite(); ?>
 <main class="main">
   <div class="page-head">
     <div>
-      <span class="eyebrow">Admin</span>
       <h2>图片管理</h2>
     </div>
     <span class="sp"></span>
@@ -210,22 +209,18 @@ if(isset($_POST['action'])) {
     <div class="kpi">
       <div class="lab">图片总数 <?php echo icon('image-multiple-outline'); ?></div>
       <b id="statTotal">0</b>
-      <div class="sub">全站托管图片</div>
     </div>
     <div class="kpi">
       <div class="lab">筛选结果 <?php echo icon('filter'); ?></div>
       <b id="statFiltered">0</b>
-      <div class="sub">当前条件命中</div>
     </div>
     <div class="kpi">
       <div class="lab">有上传记录用户 <?php echo icon('account-multiple'); ?></div>
       <b id="statUsers">0</b>
-      <div class="sub">去重上传账号</div>
     </div>
     <div class="kpi">
       <div class="lab">总占用空间 <?php echo icon('database'); ?></div>
       <b id="statTotalSize" style="font-size:19px">0 B</b>
-      <div class="sub">图片占用磁盘</div>
     </div>
   </div>
 
@@ -265,7 +260,7 @@ if(isset($_POST['action'])) {
 
 <script src="style/js/jquery.min.js"></script>
 <script src="style/js/sweetalert2.min.js"></script>
-<script src="style/js/ui3-dialog.js"></script>
+<script src="style/js/ui3-dialog.js?v=20261215a"></script>
 <script src="style/js/cmodal.js"></script>
 <script>
 var CSRF_TOKEN = '<?php echo csrf_token();?>';

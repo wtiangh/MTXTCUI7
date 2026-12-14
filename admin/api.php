@@ -356,7 +356,7 @@ foreach($apiInterfaces as $key=>$cfg) {
 <link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
-<link rel="stylesheet" href="style/css/admin-page.css?v=20261214d">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261215a">
 </head>
 <body>
 <?php echo icon_sprite(); ?>
@@ -364,7 +364,6 @@ foreach($apiInterfaces as $key=>$cfg) {
 
   <div class="page-head">
     <div>
-      <span class="eyebrow">Admin</span>
       <h2>API 接口设置</h2>
     </div>
     <span class="sp"></span>
@@ -385,7 +384,6 @@ foreach($apiInterfaces as $key=>$cfg) {
       </select>
       <button type="button" class="btn primary" onclick="saveDefault()"><?php echo icon('content-save'); ?> 设为默认</button>
     </div>
-    <p class="small muted" style="margin:10px 0 0">前台图床上传默认使用的 API 接口；默认接口不可为禁用项，启停接口会同步用户中心上传下拉与 API 可用清单。</p>
   </div>
 
   <!-- 接口列表 -->
@@ -447,7 +445,7 @@ foreach($apiInterfaces as $key=>$cfg) {
 
 <script src="style/js/jquery.min.js"></script>
 <script src="style/js/sweetalert2.min.js"></script>
-<script src="style/js/ui3-dialog.js"></script>
+<script src="style/js/ui3-dialog.js?v=20261215a"></script>
 <script src="style/js/cmodal.js"></script>
 <script>
 // CSRF 令牌

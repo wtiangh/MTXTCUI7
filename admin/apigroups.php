@@ -363,7 +363,7 @@ if(isset($_POST['action'])) {
 <link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
-<link rel="stylesheet" href="style/css/admin-page.css?v=20261214d">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261215a">
 </head>
 <body>
 <?php echo icon_sprite(); ?>
@@ -372,7 +372,6 @@ if(isset($_POST['action'])) {
 
   <div class="page-head">
     <div>
-      <span class="eyebrow">Admin</span>
       <h2>接口分组</h2>
     </div>
     <span class="sp"></span>
@@ -393,7 +392,6 @@ if(isset($_POST['action'])) {
 <div class="modal-bg" id="groupModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="groupModalTitle">
     <h3 id="groupModalTitle"><?php echo icon('folder-plus-outline'); ?> 新增分组</h3>
-    <p class="small muted">分组把图床接口打包，套餐绑定分组后决定用户可用的上传通道。</p>
     <form id="groupForm">
       <input type="hidden" id="groupId">
       <div class="field">
@@ -428,7 +426,7 @@ if(isset($_POST['action'])) {
 
 <script src="style/js/jquery.min.js"></script>
 <script src="style/js/sweetalert2.min.js"></script>
-<script src="style/js/ui3-dialog.js"></script>
+<script src="style/js/ui3-dialog.js?v=20261215a"></script>
 <script src="style/js/cmodal.js"></script>
 <script>
 var CSRF_TOKEN = '<?php echo csrf_token();?>';
@@ -483,7 +481,6 @@ function buildItemsHtml(data){
         });
         html += '</div>';
     }
-    html += '<p class="small muted">禁用接口的旧绑定会自动保留，重新启用即恢复。</p>';
     html += '</div>';
     return html;
 }
@@ -552,8 +549,8 @@ function renderGroups(list){
             '<div class="small muted" style="margin-top:10px">'+eeIcon('clock-outline')+' 创建于 '+escapeHtml(g.created_at)+'</div>'+
             '<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">'+
                 '<button type="button" class="btn sm primary" onclick="openItemsModal('+g.id+')">'+eeIcon('format-list-bulleted')+' 管理接口</button>'+
-                '<button type="button" class="btn sm" onclick="openGroupModal('+g.id+')" title="编辑">'+eeIcon('pencil')+' 编辑</button>'+
-                '<button type="button" class="btn sm danger" onclick="deleteGroup('+g.id+')" title="删除">'+eeIcon('delete')+' 删除</button>'+
+                '<button type="button" class="btn sm icon-btn" onclick="openGroupModal('+g.id+')" title="编辑">'+eeIcon('pencil')+'</button>'+
+                '<button type="button" class="btn sm danger icon-btn" onclick="deleteGroup('+g.id+')" title="删除">'+eeIcon('delete')+'</button>'+
             '</div>'+
         '</div>';
     });

@@ -212,13 +212,12 @@ if ($apiDistOtherCnt > 0) {
 <link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
-<link rel="stylesheet" href="style/css/admin-page.css?v=20261214d">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261215a">
 </head>
 <body>
 <main class="main">
   <div class="page-head">
     <div>
-      <span class="eyebrow">Dashboard</span>
       <h2>后台首页</h2>
     </div>
   </div>
@@ -228,22 +227,18 @@ if ($apiDistOtherCnt > 0) {
     <div class="kpi">
       <div class="lab">图片总数 <?php echo icon('image-multiple-outline'); ?></div>
       <b><?php echo htmlspecialchars((string)$totalImages, ENT_QUOTES, 'UTF-8'); ?></b>
-      <div class="sub">全站托管图片</div>
     </div>
     <div class="kpi">
       <div class="lab">用户总数 <?php echo icon('account-group-outline'); ?></div>
       <b><?php echo htmlspecialchars((string)$totalUsers, ENT_QUOTES, 'UTF-8'); ?></b>
-      <div class="sub">已注册账号</div>
     </div>
     <div class="kpi">
       <div class="lab">启用用户 <?php echo icon('account-check-outline'); ?></div>
       <b><?php echo htmlspecialchars((string)$activeUsers, ENT_QUOTES, 'UTF-8'); ?></b>
-      <div class="sub">状态正常的账号</div>
     </div>
     <div class="kpi">
       <div class="lab">存储用量 <?php echo icon('database-outline'); ?></div>
       <b><?php echo htmlspecialchars((string)$totalSize, ENT_QUOTES, 'UTF-8'); ?></b>
-      <div class="sub">图片占用空间</div>
     </div>
   </div>
 
@@ -252,22 +247,18 @@ if ($apiDistOtherCnt > 0) {
     <div class="kpi">
       <div class="lab">接口总数 <?php echo icon('power-plug-outline'); ?></div>
       <b><?php echo htmlspecialchars((string)$totalCount, ENT_QUOTES, 'UTF-8'); ?></b>
-      <div class="sub">内置图床接口</div>
     </div>
     <div class="kpi">
       <div class="lab">已启用 <?php echo icon('check-circle-outline'); ?></div>
       <b id="statEnabled"><?php echo htmlspecialchars((string)$enabledCount, ENT_QUOTES, 'UTF-8'); ?></b>
-      <div class="sub">当前可用</div>
     </div>
     <div class="kpi">
       <div class="lab">已关闭 <?php echo icon('close-circle-outline'); ?></div>
       <b id="statDisabled"><?php echo htmlspecialchars((string)$disabledCount, ENT_QUOTES, 'UTF-8'); ?></b>
-      <div class="sub">暂不可用</div>
     </div>
     <div class="kpi">
       <div class="lab">默认图床 <?php echo icon('star-outline'); ?></div>
       <b style="font-size:17px"><?php echo htmlspecialchars((string)$defaultName, ENT_QUOTES, 'UTF-8'); ?></b>
-      <div class="sub">未指定接口时使用</div>
     </div>
   </div>
 
@@ -356,7 +347,7 @@ if ($apiDistOtherCnt > 0) {
 
 <script src="style/js/jquery.min.js"></script>
 <script src="style/js/sweetalert2.min.js"></script>
-<script src="style/js/ui3-dialog.js"></script>
+<script src="style/js/ui3-dialog.js?v=20261215a"></script>
 <script src="style/js/cmodal.js"></script>
 <script>
 // ===== 上传趋势图（参考 UI3 chart-area SVG 实现） =====

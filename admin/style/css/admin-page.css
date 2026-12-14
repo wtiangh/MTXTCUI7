@@ -25,12 +25,61 @@ svg.icon {
 }
 .btn svg.icon,
 .btn .ic {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
 }
 .tbl svg.icon {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
+}
+/* 空状态图标：设计稿 .empty svg 为 42px，避免被通用 .icon 18px 覆盖后显得过小 */
+.empty svg.icon {
+  width: 40px;
+  height: 40px;
+  color: var(--brand-text);
+  opacity: 0.8;
+  margin-bottom: 10px;
+}
+/* 表格操作列：纯图标按钮统一为等宽方形，避免文字/图标挤压错位（对齐设计稿示例） */
+.tbl .ops .btn.icon-btn {
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.tbl .ops .btn.icon-btn svg.icon {
+  width: 16px;
+  height: 16px;
+}
+/* 兑换码表：固定列宽，桌面端一屏完整可见 */
+.redeem-tbl {
+  table-layout: fixed;
+  font-size: 12.5px;
+}
+.redeem-tbl th,
+.redeem-tbl td {
+  padding: 10px 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.redeem-tbl td {
+  white-space: nowrap;
+}
+.redeem-tbl .mono {
+  font-size: 11px;
+}
+.redeem-tbl .ops {
+  flex-wrap: nowrap;
+}
+@media (max-width: 680px) {
+  .redeem-tbl {
+    table-layout: auto;
+    min-width: 0;
+  }
 }
 .kpi .lab svg.icon {
   width: 16px;
@@ -136,6 +185,63 @@ body {
 .app.admin > .main > .topbar {
   max-width: none;
   margin-inline: 0;
+}
+/* 后台外壳不包含公共站点导航：取消 ui3.css 为站点头部预留的 64px 顶部占位，
+   侧栏贴顶并占满视口，避免顶部空带与底部空缺 */
+body.admin-auth .auth {
+  min-height: 100vh;
+}
+@media (min-width: 961px) {
+  .app.admin {
+    min-height: 100vh;
+  }
+  .app.admin > .side {
+    top: 0;
+    height: 100vh;
+  }
+}
+
+/* ---------- 注册设置：注册设置 + 常见邮箱同排，SMTP 表单整行铺开，消除高差与空白 ---------- */
+.reggrid {
+  grid-template-columns: 1.35fr 1fr;
+  grid-template-areas: "reg mail" "smtp smtp";
+  align-items: stretch;
+  gap: 16px;
+}
+.reggrid .reg-card {
+  grid-area: reg;
+}
+.reggrid .mail-card {
+  grid-area: mail;
+  display: flex;
+  flex-direction: column;
+}
+.reggrid .smtp-card {
+  grid-area: smtp;
+}
+.reggrid .mail-card > p.small.muted {
+  margin-top: auto;
+}
+@media (max-width: 960px) {
+  .reggrid {
+    grid-template-columns: 1fr;
+    grid-template-areas: "reg" "smtp" "mail";
+  }
+}
+.reggrid .listcard {
+  overflow: visible;
+}
+.reggrid .listcard .tbl {
+  min-width: 0;
+  table-layout: fixed;
+}
+.reggrid .listcard .tbl th,
+.reggrid .listcard .tbl td {
+  padding: 10px 9px;
+}
+.reggrid .listcard .tbl .mono {
+  white-space: normal;
+  word-break: break-word;
 }
 .app.admin .side .code-row {
   margin-bottom: 12px;

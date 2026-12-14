@@ -20,7 +20,7 @@ INSERT INTO `eecms_config` VALUES ('name', '图床系统');
 INSERT INTO `eecms_config` VALUES ('icp', '');
 INSERT INTO `eecms_config` VALUES ('time', '');
 INSERT INTO `eecms_config` VALUES ('Copyright', '');
-INSERT INTO `eecms_config` VALUES ('jieshao', '网站简介');
+INSERT INTO `eecms_config` VALUES ('jieshao', '');
 INSERT INTO `eecms_config` VALUES ('info', '网站信息');
 INSERT INTO `eecms_config` VALUES ('email', '');
 

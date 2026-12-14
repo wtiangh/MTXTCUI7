@@ -40,7 +40,7 @@ window.ADMIN_SITE_NAME = '<?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UT
 <link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
-<link rel="stylesheet" href="style/css/admin-page.css?v=20261214d">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261215a">
 </head>
 <body>
 <div class="app admin">
@@ -190,7 +190,7 @@ window.ADMIN_SITE_NAME = '<?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UT
 <!-- JS -->
 <script src="style/js/jquery.min.js"></script>
 <script src="style/js/sweetalert2.min.js"></script>
-<script src="style/js/ui3-dialog.js"></script>
+<script src="style/js/ui3-dialog.js?v=20261215a"></script>
 <script src="style/js/cmodal.js"></script>
 <script src="style/js/app.js?v=20261214d"></script>
 <script>

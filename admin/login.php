@@ -121,9 +121,9 @@ elseif(isset($islogin) && $islogin == 1) {
 <link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
-<link rel="stylesheet" href="style/css/admin-page.css?v=20261214d">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261215a">
 </head>
-<body>
+<body class="admin-auth">
 <div class="auth">
   <div class="box">
     <div class="brandrow">
@@ -132,8 +132,7 @@ elseif(isset($islogin) && $islogin == 1) {
         <span><?php echo htmlspecialchars($conf['name'] ?? '图床系统', ENT_QUOTES, 'UTF-8');?><em>管理台</em></span>
       </a>
     </div>
-    <h2 style="margin:0 0 6px;font-size:24px">欢迎回来</h2>
-    <p class="muted small" style="margin:0 0 20px">请使用您的管理员账号登录系统（独立于用户中心账号）。</p>
+    <h2 style="margin:0 0 18px;font-size:24px">欢迎回来</h2>
 
     <form method="post" id="loginForm" autocomplete="off">
       <div class="field">
@@ -148,7 +147,6 @@ elseif(isset($islogin) && $islogin == 1) {
             <?php echo icon('eye-outline'); ?>
           </button>
         </div>
-        <div class="hint">真实系统连续失败 5 次将锁定 10 分钟。</div>
       </div>
       <button class="btn primary" type="submit" style="width:100%;padding:11px">
         <?php echo icon('login-variant'); ?> 登录系统
@@ -159,7 +157,7 @@ elseif(isset($islogin) && $islogin == 1) {
 </div>
 
 <script src="style/js/sweetalert2.min.js"></script>
-<script src="style/js/ui3-dialog.js"></script>
+<script src="style/js/ui3-dialog.js?v=20261215a"></script>
 <script>
 // 密码可见性切换（内联 SVG 整体替换）
 document.getElementById('pwdToggle').addEventListener('click', function(){
