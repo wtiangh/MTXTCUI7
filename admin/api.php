@@ -353,145 +353,94 @@ foreach($apiInterfaces as $key=>$cfg) {
 <script>(function(){try{var t=localStorage.getItem('admin_theme')||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>API接口设置 - <?php echo $lang->admin->title;?></title>
-<link rel="stylesheet" href="style/css/admin.css?v=20261214ui3">
-<style>
-html,body{height:100%;margin:0}body{overflow:auto}.admin-content{padding:16px 28px!important}
-
-/* 顶部工具条 */
-.api-toolbar{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-bottom:0;flex-wrap:wrap}
-.api-toolbar .search-input-wrap{position:relative;flex:0 1 auto;min-width:200px;max-width:280px}
-.api-toolbar .search-input-wrap .icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--color-text-secondary);font-size:20px;pointer-events:none}
-.api-toolbar .search-input-wrap input{padding-left:40px}
-#apiParamFilter, #apiStatusFilter{flex:0 0 auto;min-width:150px;width:auto;margin-left:2px;margin-right:2px}
-.api-toolbar .batch-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:4px}
-.api-toolbar .api-stat{font-size:13px;color:var(--color-text-muted);white-space:nowrap}
-.api-toolbar .api-stat strong{color:var(--color-primary);font-size:15px}
-
-/* 表格 */
-.table td{vertical-align:middle}
-.api-name-cell{display:flex;align-items:center;gap:10px}
-.api-name-cell .api-icon{width:34px;height:34px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;background:rgba(99,102,241,0.08);color:var(--color-info);flex-shrink:0;font-weight:700;font-size:14px}
-.api-name-cell .api-icon svg{font-size:20px}
-.api-name-cell .api-name-text strong{font-size:14px;color:var(--color-text-primary);display:block;line-height:1.3}
-.api-name-cell .api-name-text small{font-size:12px;color:var(--color-text-secondary)}
-.api-key-code{font-family:monospace;font-size:11px;background:var(--color-surface);padding:1px 5px;border-radius:3px;color:var(--color-text-muted)}
-
-/* 默认接口选择器 */
-.default-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:rgba(99,102,241,0.06);border:1px solid var(--color-border);border-radius:var(--radius-xl);padding:14px 18px;margin-bottom:16px}
-.default-bar .default-label{font-weight:600;color:var(--color-primary);display:flex;align-items:center;gap:6px}
-.default-bar select{max-width:280px}
-
-/* 编辑弹窗内表单 */
-.edit-form .form-label{font-size:13px;margin-bottom:8px;display:block}
-.edit-form .alert{font-size:13px;margin-bottom:14px}
-.api-required{color:var(--color-danger)}
-
-/* 编辑弹窗表单间距修复（UI2 标准间距）*/
-#editModal .modal-body .row{margin-bottom:16px}
-#editModal .modal-body .row:last-child{margin-bottom:0}
-#editModal .modal-body .row > *{padding-left:8px;padding-right:8px}
-#editModal .modal-body .row > *:first-child{padding-left:0}
-#editModal .modal-body .row > *:last-child{padding-right:0}
-#editModal .modal-body .form-label{margin-bottom:8px}
-#editModal .modal-body .form-control,
-#editModal .modal-body .form-select{margin-bottom:0}
-</style>
+<link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261214d">
 </head>
 <body>
 <?php echo icon_sprite(); ?>
-<div class="admin-content">
+<main class="main">
 
-  <div class="page-title">
-    <?php echo icon('power-plug-outline'); ?> API接口设置
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Admin</span>
+      <h2>API 接口设置</h2>
+    </div>
+    <span class="sp"></span>
+    <span class="tag"><?php echo icon('power-plug-outline'); ?> <?php echo count($apiInterfaces); ?> 个接口</span>
   </div>
 
   <!-- 默认接口选择器 -->
-  <div class="default-bar">
-    <span class="default-label"><?php echo icon('check-circle'); ?> 默认图床接口</span>
-    <select id="defaultApiSelect" class="form-select">
-      <?php foreach($apiInterfaces as $key=>$cfg){
-        // 只列出当前已启用的接口，以及当前默认接口本身（避免选中禁用项后才报错）
-        if($key !== $api_default && !api_config_enabled($conf, (string)$key)) continue;
-      ?>
-        <option value="<?php echo htmlspecialchars((string)$key, ENT_QUOTES); ?>" <?php echo ($api_default==$key)?'selected':''; ?>><?php echo htmlspecialchars((string)$cfg['name'], ENT_QUOTES); ?></option>
-      <?php } ?>
-    </select>
-    <button type="button" class="btn btn-primary btn-sm" onclick="saveDefault()"><?php echo icon('content-save'); ?> 设为默认</button>
-    <span style="font-size:12px;color:#64748b;">前台图床上传默认使用的 API 接口</span>
+  <div class="card" style="margin-bottom:16px">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <label class="fl" style="margin:0">默认图床接口</label>
+      <select id="defaultApiSelect" style="flex:1;min-width:200px;width:auto">
+        <?php foreach($apiInterfaces as $key=>$cfg){
+          // 只列出当前已启用的接口，以及当前默认接口本身（避免选中禁用项后才报错）
+          if($key !== $api_default && !api_config_enabled($conf, (string)$key)) continue;
+        ?>
+          <option value="<?php echo htmlspecialchars((string)$key, ENT_QUOTES); ?>" <?php echo ($api_default==$key)?'selected':''; ?>><?php echo htmlspecialchars((string)$cfg['name'], ENT_QUOTES); ?></option>
+        <?php } ?>
+      </select>
+      <button type="button" class="btn primary" onclick="saveDefault()"><?php echo icon('content-save'); ?> 设为默认</button>
+    </div>
+    <p class="small muted" style="margin:10px 0 0">前台图床上传默认使用的 API 接口；默认接口不可为禁用项，启停接口会同步用户中心上传下拉与 API 可用清单。</p>
   </div>
 
   <!-- 接口列表 -->
   <div class="card">
-    <div class="card-header">
-      <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;width:100%;gap:10px;flex-wrap:wrap;">
-        <span><?php echo icon('format-list-bulleted'); ?> 接口列表</span>
-        <div class="api-toolbar" style="margin-bottom:0;flex:1;justify-content:flex-end;min-width:0;">
-          <div class="search-input-wrap">
-            <?php echo icon('magnify'); ?>
-            <input type="text" class="form-control" id="apiSearch" placeholder="搜索接口名称或标识...">
-          </div>
-          <select id="apiParamFilter" class="form-select">
-            <option value="">全部接口</option>
-            <option value="param">需要设置参数</option>
-            <option value="noparam">无需设置参数</option>
-          </select>
-          <select id="apiStatusFilter" class="form-select">
-            <option value="">全部状态</option>
-            <option value="1">已启用</option>
-            <option value="0">已禁用</option>
-          </select>
-          <div class="batch-actions">
-            <span class="api-stat">已选 <strong id="selCount">0</strong> / <span id="totalCount">0</span></span>
-            <button type="button" class="btn btn-outline-success btn-sm" onclick="batchSet('1')"><?php echo icon('check-circle-outline'); ?> 批量启用</button>
-            <button type="button" class="btn btn-outline-danger btn-sm" onclick="batchSet('0')"><?php echo icon('close-circle-outline'); ?> 批量禁用</button>
-          </div>
-        </div>
+    <div class="toolbar">
+      <div class="grow">
+        <input type="search" id="apiSearch" placeholder="搜索接口名称 / 标识…">
       </div>
+      <select id="apiParamFilter">
+        <option value="">全部接口</option>
+        <option value="param">需要设置参数</option>
+        <option value="noparam">无需设置参数</option>
+      </select>
+      <select id="apiStatusFilter">
+        <option value="">全部状态</option>
+        <option value="1">已启用</option>
+        <option value="0">已禁用</option>
+      </select>
+      <span class="tag">已选 <b id="selCount">0</b> / <span id="totalCount">0</span></span>
+      <button type="button" class="btn sm" onclick="batchSet('1')"><?php echo icon('check-circle-outline'); ?> 批量启用</button>
+      <button type="button" class="btn sm" onclick="batchSet('0')"><?php echo icon('close-circle-outline'); ?> 批量禁用</button>
     </div>
-    <div class="card-body p-0">
-      <div class="table-responsive">
-        <table class="table table-hover mb-0">
-          <thead>
-            <tr>
-              <th style="width:42px;"><input type="checkbox" id="checkAll" class="form-check-input"></th>
-              <th style="width:42px;">序号</th>
-              <th>接口名称</th>
-              <th style="width:110px;">状态</th>
-              <th style="width:100px;">是否默认</th>
-              <th style="width:230px;">操作</th>
-            </tr>
-          </thead>
-          <tbody id="apiTableBody">
-            <tr><td colspan="6" class="text-center text-muted py-5"><?php echo icon('loading', 'icon-spin'); ?> 加载中...</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div id="apiPagination" class="d-flex justify-content-center py-3"></div>
+    <div class="table-scroll">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th style="width:42px"><input type="checkbox" id="checkAll" class="cb"></th>
+            <th style="width:56px">序号</th>
+            <th>接口名称</th>
+            <th style="width:110px">状态</th>
+            <th style="width:100px">默认</th>
+            <th style="width:230px">操作</th>
+          </tr>
+        </thead>
+        <tbody id="apiTableBody">
+          <tr><td colspan="6" data-l=""><div class="empty">加载中…</div></td></tr>
+        </tbody>
+      </table>
     </div>
+    <div id="apiPagination"></div>
   </div>
 
-</div>
+</main>
 
 <!-- 编辑接口 Modal -->
-<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-lg">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="editModalTitle"><?php echo icon('pencil'); ?> 编辑接口</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
-      </div>
-      <div class="modal-body">
-        <form id="editForm" class="edit-form">
-          <input type="hidden" id="editKey">
-          <div id="editFormBody"></div>
-        </form>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
-        <button type="button" class="btn btn-primary" onclick="saveEdit()"><?php echo icon('content-save'); ?> 保存设置</button>
-      </div>
+<div class="modal-bg" id="editModal">
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <h3 id="editModalTitle">编辑接口</h3>
+    <form id="editForm">
+      <input type="hidden" id="editKey">
+      <div id="editFormBody"></div>
+    </form>
+    <div class="mfoot">
+      <button type="button" class="btn" data-bs-dismiss="modal">取消</button>
+      <button type="button" class="btn primary" onclick="saveEdit()"><?php echo icon('content-save'); ?> 保存设置</button>
     </div>
   </div>
 </div>
@@ -590,7 +539,7 @@ function renderTable(){
     applyFilter();
     $('#totalCount').text(_filteredKeys.length);
     if(!_filteredKeys.length){
-        tbody.append('<tr><td colspan="6" class="text-center text-muted py-5"><span style="font-size:48px;display:block;margin-bottom:8px;">'+eeIcon('power-plug-off-outline')+'</span>暂无接口数据</td></tr>');
+        tbody.append('<tr><td colspan="6" data-l=""><div class="empty">'+eeIcon('power-plug-off-outline')+'<div>暂无接口数据</div></div></td></tr>');
         renderPagination();
         updateCheckAll();
         return;
@@ -606,30 +555,30 @@ function renderTable(){
 
         // 状态徽章
         var statusBadge = enabled
-            ? '<span class="badge-status badge-status-on">'+eeIcon('check-circle')+' 启用</span>'
-            : '<span class="badge-status badge-status-off">'+eeIcon('close-circle')+' 禁用</span>';
+            ? '<span class="tag ok">'+eeIcon('check-circle')+' 启用</span>'
+            : '<span class="tag bad">'+eeIcon('close-circle')+' 禁用</span>';
         // 默认徽章
         var defaultBadge = isDefault
-            ? '<span class="badge-status" style="background:#fef3c7;color:#92400e;">'+eeIcon('star')+' 默认</span>'
-            : '<span class="text-muted">—</span>';
+            ? '<span style="color:var(--brand-text);display:inline-flex" title="默认图床">'+eeIcon('star')+'</span>'
+            : '<span class="muted">—</span>';
 
-        // 操作按钮（全部放进 .btn-group 确保并排对齐）
-        var actions = '<div class="btn-group btn-group-sm">';
-        actions += '<button type="button" class="btn btn-outline-primary" onclick="openEdit(\''+key+'\')" title="编辑">'+eeIcon('pencil')+' 编辑</button>';
-        actions += '<button type="button" class="btn '+(enabled?'btn-outline-warning':'btn-outline-success')+'" onclick="toggleEnable(\''+key+'\')" title="'+(enabled?'禁用':'启用')+'">'+eeIcon(enabled?'close-circle':'check-circle')+' '+(enabled?'禁用':'启用')+'</button>';
-        actions += '<button type="button" class="btn btn-outline-info" onclick="setDefault(\''+key+'\')" title="设为默认"'+(isDefault?' disabled':'')+'>'+eeIcon('star-outline')+'</button>';
+        // 操作按钮（统一放进 .ops 并排对齐）
+        var actions = '<div class="ops">';
+        actions += '<button type="button" class="btn sm" onclick="openEdit(\''+key+'\')" title="编辑">'+eeIcon('pencil')+' 编辑</button>';
+        actions += '<button type="button" class="btn sm" onclick="toggleEnable(\''+key+'\')" title="'+(enabled?'禁用':'启用')+'">'+eeIcon(enabled?'close-circle':'check-circle')+' '+(enabled?'禁用':'启用')+'</button>';
+        actions += '<button type="button" class="btn sm" onclick="setDefault(\''+key+'\')" title="设为默认"'+(isDefault?' disabled':'')+'>'+eeIcon('star-outline')+'</button>';
         actions += '</div>';
 
         var row = '<tr data-key="'+escHtml(key)+'">' +
-            '<td><input type="checkbox" class="form-check-input row-check" value="'+escHtml(key)+'"></td>' +
-            '<td>'+idx+'</td>' +
-            '<td><div class="api-name-cell">'+
-                '<div class="api-icon">'+escHtml(String(cfg.name || key).charAt(0))+'</div>'+
-                '<div class="api-name-text"><strong>'+escHtml(cfg.name)+'</strong><small><span class="api-key-code">'+escHtml(key)+'</span> · 限制 '+(API_MAX_SIZES[key]||10)+'MB</small></div>'+
+            '<td data-l="选择"><input type="checkbox" class="cb row-check" value="'+escHtml(key)+'"></td>' +
+            '<td data-l="序号"><span class="mono muted">'+idx+'</span></td>' +
+            '<td data-l="接口名称"><div style="display:flex;gap:10px;align-items:center">'+
+                '<span class="avatar" style="width:34px;height:34px;font-size:14px;border-radius:7px">'+escHtml(String(cfg.name || key).charAt(0))+'</span>'+
+                '<div><b>'+escHtml(cfg.name)+'</b><div class="mono muted">'+escHtml(key)+' · 限制 '+(API_MAX_SIZES[key]||10)+' MB</div></div>'+
             '</div></td>' +
-            '<td>'+statusBadge+'</td>' +
-            '<td>'+defaultBadge+'</td>' +
-            '<td>'+actions+'</td>' +
+            '<td data-l="状态">'+statusBadge+'</td>' +
+            '<td data-l="默认">'+defaultBadge+'</td>' +
+            '<td data-l="操作">'+actions+'</td>' +
             '</tr>';
         tbody.append(row);
     });
@@ -644,27 +593,28 @@ function renderPagination(){
     box.empty();
     var totalPages = Math.max(1, Math.ceil(_filteredKeys.length / _perPage));
     if(totalPages <= 1) return;
-    var nav = $('<nav><ul class="pagination mb-0"></ul></nav>');
-    var ul = nav.find('ul');
+    var pager = '<div class="pager">';
     // 上一页
-    ul.append('<li class="page-item '+(_page<=1?'disabled':'')+'"><a class="page-link" href="javascript:void(0)" data-page="'+(_page-1)+'">上一页</a></li>');
+    pager += '<button type="button" class="btn sm page-link" data-page="'+(_page-1)+'"'+(_page<=1?' disabled':'')+'>上一页</button>';
     // 数字页码
     var start = Math.max(1, _page - 2);
     var end = Math.min(totalPages, _page + 2);
     if(start > 1){
-        ul.append('<li class="page-item"><a class="page-link" href="javascript:void(0)" data-page="1">1</a></li>');
-        if(start > 2) ul.append('<li class="page-item disabled"><span class="page-link">…</span></li>');
+        pager += '<button type="button" class="btn sm page-link" data-page="1">1</button>';
+        if(start > 2) pager += '<span class="small muted">…</span>';
     }
     for(var p = start; p <= end; p++){
-        ul.append('<li class="page-item '+(p===_page?'active':'')+'"><a class="page-link" href="javascript:void(0)" data-page="'+p+'">'+p+'</a></li>');
+        pager += '<button type="button" class="btn sm page-link'+(p===_page?' primary':'')+'" data-page="'+p+'">'+p+'</button>';
     }
     if(end < totalPages){
-        if(end < totalPages - 1) ul.append('<li class="page-item disabled"><span class="page-link">…</span></li>');
-        ul.append('<li class="page-item"><a class="page-link" href="javascript:void(0)" data-page="'+totalPages+'">'+totalPages+'</a></li>');
+        if(end < totalPages - 1) pager += '<span class="small muted">…</span>';
+        pager += '<button type="button" class="btn sm page-link" data-page="'+totalPages+'">'+totalPages+'</button>';
     }
     // 下一页
-    ul.append('<li class="page-item '+(_page>=totalPages?'disabled':'')+'"><a class="page-link" href="javascript:void(0)" data-page="'+(_page+1)+'">下一页</a></li>');
-    box.append(nav);
+    pager += '<button type="button" class="btn sm page-link" data-page="'+(_page+1)+'"'+(_page>=totalPages?' disabled':'')+'>下一页</button>';
+    pager += '<span class="small muted">第 '+_page+' / '+totalPages+' 页 · 共 '+_filteredKeys.length+' 个接口</span>';
+    pager += '</div>';
+    box.html(pager);
 }
 
 // 翻页
@@ -743,59 +693,59 @@ function openEdit(key){
     var html = '';
     // 提示信息
     if(cfg.info){
-        html += '<div class="alert alert-info">'+cfg.info+'</div>';
+        html += '<div class="note">'+cfg.info+'</div>';
     }
-    // 启用状态（公共）
-    html += '<div class="row"><div class="col-md-6 mb-3">'+
-        '<label class="form-label">启用状态</label>'+
-        '<select class="form-select" name="api_'+key+'_enable">'+
+    // 启用状态（公共）：开关驱动隐藏 select，保持提交字段与后端逻辑不变
+    var enableId = 'api_enable_sel';
+    html += '<div class="setrow"><div class="grow"><h4>启用状态</h4><p>禁用后用户中心上传下拉不再显示该接口</p></div>'+
+        '<label class="switch"><input type="checkbox"'+(v.enable==='1'?' checked':'')+' onchange="var s=document.getElementById(\''+enableId+'\');if(s)s.value=this.checked?\'1\':\'0\';"><i></i></label></div>'+
+        '<select name="api_'+key+'_enable" id="'+enableId+'" hidden>'+
             '<option value="1"'+(v.enable==='1'?' selected':'')+'>启用</option>'+
             '<option value="0"'+(v.enable!=='1'?' selected':'')+'>禁用</option>'+
-        '</select></div></div>';
+        '</select>';
+
+    html += '<div class="formgrid">';
 
     // 特有字段
     if(cfg.fields.length){
-        html += '<div class="row">';
         cfg.fields.forEach(function(f){
-            var col = f.col || 12;
             var fname = 'api_'+key+'_'+f.name;
             var val = v[f.name] !== undefined ? v[f.name] : '';
             var hasSaved = (v['_has_'+f.name] === true);
             var ph = hasSaved ? '已配置，留空则不修改' : escHtml(f.placeholder||'');
-            var required = (f.required && !hasSaved) ? '<span class="api-required">*</span> ' : '';
-            html += '<div class="col-md-'+col+' mb-3">';
-            html += '<label class="form-label">'+required+escHtml(f.label)+'</label>';
+            var required = (f.required && !hasSaved) ? '<span style="color:var(--bad);font-weight:800">*</span> ' : '';
+            var wide = (f.type === 'textarea' || (f.col && f.col >= 12));
+            html += '<div class="field'+(wide?' full':'')+'">';
+            html += '<label class="fl">'+required+escHtml(f.label)+'</label>';
             if(f.type === 'textarea'){
-                html += '<textarea class="form-control" name="'+fname+'" placeholder="'+ph+'" style="height:'+(f.height||100)+'px;">'+escHtml(hasSaved ? '' : val)+'</textarea>';
+                html += '<textarea name="'+fname+'" placeholder="'+ph+'" style="height:'+(f.height||100)+'px;">'+escHtml(hasSaved ? '' : val)+'</textarea>';
             } else if(f.type === 'select'){
-                html += '<select class="form-select" name="'+fname+'">';
+                html += '<select name="'+fname+'">';
                 var opts = f.options || {};
                 Object.keys(opts).forEach(function(ok){
                     html += '<option value="'+escHtml(ok)+'"'+(String(val)===String(ok)?' selected':'')+'>'+escHtml(opts[ok])+'</option>';
                 });
                 html += '</select>';
             } else if(f.type === 'number'){
-                html += '<input type="number" class="form-control" name="'+fname+'" value="'+escHtml(val)+'" placeholder="'+escHtml(f.placeholder||'')+'">';
+                html += '<input type="number" name="'+fname+'" value="'+escHtml(val)+'" placeholder="'+escHtml(f.placeholder||'')+'">';
             } else if(f.disabled){
-                html += '<input type="text" class="form-control" value="'+escHtml(f.disabled)+'" disabled>';
+                html += '<input type="text" value="'+escHtml(f.disabled)+'" disabled>';
             } else {
                 var inputType = (f.type === 'password') ? 'password' : 'text';
                 var inputVal = (f.type === 'password' && hasSaved) ? '' : val;
-                html += '<input type="'+inputType+'" class="form-control" name="'+fname+'" value="'+escHtml(inputVal)+'" placeholder="'+ph+'"'+(f.type === 'password' ? ' autocomplete="new-password"' : '')+'>';
+                html += '<input type="'+inputType+'" name="'+fname+'" value="'+escHtml(inputVal)+'" placeholder="'+ph+'"'+(f.type === 'password' ? ' autocomplete="new-password"' : '')+'>';
             }
             html += '</div>';
         });
-        html += '</div>';
     }
 
     // 简称 + 上传大小限制（公共）
     var defMax = API_MAX_SIZES[key] || 10;
-    html += '<div class="row">'+
-        '<div class="col-md-6 mb-3"><label class="form-label">简称</label>'+
-        '<input type="text" class="form-control" name="api_'+key+'_alias" value="'+escHtml(v.alias||'')+'" placeholder="简称"></div>'+
-        '<div class="col-md-6 mb-3"><label class="form-label">上传大小限制 (MB)</label>'+
-        '<input type="number" step="0.1" min="0" class="form-control" name="api_'+key+'_maxsize" value="'+escHtml(v.maxsize||'')+'" placeholder="留空默认 '+defMax+'"></div>'+
-        '</div>';
+    html += '<div class="field"><label class="fl">简称（别名）</label>'+
+        '<input type="text" name="api_'+key+'_alias" value="'+escHtml(v.alias||'')+'" placeholder="留空使用接口原名"></div>'+
+        '<div class="field"><label class="fl">上传大小限制 (MB)</label>'+
+        '<input type="number" step="0.1" min="0" name="api_'+key+'_maxsize" value="'+escHtml(v.maxsize||'')+'" placeholder="留空默认 '+defMax+'"></div>';
+    html += '</div>';
 
     $('#editFormBody').html(html);
 

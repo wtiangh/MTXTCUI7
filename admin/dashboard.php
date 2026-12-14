@@ -203,247 +203,156 @@ if ($apiDistOtherCnt > 0) {
 }
 ?>
 <!DOCTYPE html>
-<html lang="zh" data-theme="light">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="utf-8">
 <script>(function(){try{var t=localStorage.getItem('admin_theme')||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>后台首页 - <?php echo $lang->admin->title;?></title>
+<link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
-<link rel="stylesheet" href="style/css/admin.css?v=20261214ui3">
-<style>
-html,body{height:100%;margin:0}body{overflow:auto}.admin-content{padding:16px 28px!important}
-
-/* ===== 两区块等高底部齐平 ===== */
-.trend-card,.dist-card{height:100%;display:flex;flex-direction:column}
-.dist-card .dist-body{flex:1;justify-content:center}
-
-/* ===== 上传趋势图（参考 UI3 chart-area） ===== */
-.trend-card .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 26px 0}
-.trend-card .card-title{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--text)}
-.trend-card .card-title .icon{color:var(--primary)}
-.trend-segment{display:inline-flex;background:var(--color-surface);border:1px solid var(--color-border);border-radius:10px;padding:3px}
-.trend-segment button{border:none;background:none;padding:5px 14px;border-radius:7px;font-size:12px;font-weight:600;color:var(--color-text-muted);cursor:pointer;transition:all .2s}
-.trend-segment button.active{background:var(--color-surface-hover);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.trend-body{padding:8px 26px 22px}
-.trend-legend{display:flex;gap:18px;font-size:12px;color:var(--color-text-muted);margin-bottom:6px}
-.trend-legend span{display:inline-flex;align-items:center;gap:6px}
-.trend-dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
-.trend-dot-violet{background:#f0a202;box-shadow:0 0 8px rgba(240,162,2,.45)}
-.trend-chart{width:100%;height:240px;display:block}
-.trend-grid line{stroke:var(--color-border);stroke-width:1;stroke-dasharray:3 5}
-.trend-axis{display:flex;justify-content:space-between;font-size:10.5px;color:var(--color-text-muted);margin-top:8px}
-.trend-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px;padding-top:16px;border-top:1px dashed var(--color-border)}
-.trend-summary div{display:flex;flex-direction:column;gap:2px}
-.trend-summary strong{font-size:20px;font-weight:700;color:var(--text);background:var(--gradient-blue);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.trend-summary span{font-size:11px;color:var(--color-text-muted)}
-@media(max-width:768px){.trend-summary{grid-template-columns:repeat(2,1fr)}}
-
-/* ===== 图床接口分布环形图（参考 UI3 donut） ===== */
-.dist-card .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 26px 0}
-.dist-card .card-title{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--text)}
-.dist-card .card-title .icon{color:var(--primary)}
-.dist-body{padding:18px 26px 22px;display:flex;flex-direction:column;align-items:center;gap:18px}
-.dist-donut{width:160px;height:160px}
-.dist-num{font-size:22px;font-weight:700;fill:var(--text)}
-.dist-lbl{font-size:10px;fill:var(--color-text-muted)}
-.dist-list{width:100%;list-style:none;margin:0;padding:0}
-.dist-list li{display:flex;align-items:center;gap:9px;padding:6px 0;font-size:12.5px}
-.dist-list li .dist-dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
-.dist-list li .dist-name{flex:1;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dist-list li .dist-cnt{font-weight:600;color:var(--text)}
-.dist-list li .dist-pct{font-size:11px;color:var(--color-text-muted);margin-left:6px}
-.dist-empty{text-align:center;padding:30px 10px;color:var(--color-text-muted);font-size:13px}
-</style>
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261214d">
 </head>
 <body>
-<?php echo icon_sprite(); ?>
-<div class="admin-content">
-
-  <div class="page-title">
-    <?php echo icon('view-dashboard-outline'); ?> 后台首页
-  </div>
-
-  <!-- 系统概览统计卡片 -->
-  <div class="row g-2 mb-2">
-    <div class="col-md-6 col-xl-3">
-      <div class="stat-card">
-        <div class="stat-icon purple"><?php echo icon('image-multiple-outline'); ?></div>
-        <div class="stat-info">
-          <div class="stat-label">图片总数</div>
-          <div class="stat-value"><?php echo $totalImages; ?></div>
-        </div>
-      </div>
-    </div>
-    <div class="col-md-6 col-xl-3">
-      <div class="stat-card">
-        <div class="stat-icon orange"><?php echo icon('account-group-outline'); ?></div>
-        <div class="stat-info">
-          <div class="stat-label">用户总数</div>
-          <div class="stat-value"><?php echo $totalUsers; ?></div>
-        </div>
-      </div>
-    </div>
-    <div class="col-md-6 col-xl-3">
-      <div class="stat-card">
-        <div class="stat-icon green"><?php echo icon('account-check-outline'); ?></div>
-        <div class="stat-info">
-          <div class="stat-label">启用用户</div>
-          <div class="stat-value"><?php echo $activeUsers; ?></div>
-        </div>
-      </div>
-    </div>
-    <div class="col-md-6 col-xl-3">
-      <div class="stat-card">
-        <div class="stat-icon cyan"><?php echo icon('database-outline'); ?></div>
-        <div class="stat-info">
-          <div class="stat-label">存储用量</div>
-          <div class="stat-value"><?php echo $totalSize; ?></div>
-        </div>
-      </div>
+<main class="main">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Dashboard</span>
+      <h2>后台首页</h2>
     </div>
   </div>
 
-  <!-- 接口统计卡片 -->
-  <div class="row g-2 mb-2">
-    <div class="col-md-6 col-xl-3">
-      <div class="stat-card">
-        <div class="stat-icon blue"><?php echo icon('api'); ?></div>
-        <div class="stat-info">
-          <div class="stat-label">接口总数</div>
-          <div class="stat-value"><?php echo $totalCount; ?></div>
-        </div>
-      </div>
+  <!-- 系统概览 -->
+  <div class="kpis">
+    <div class="kpi">
+      <div class="lab">图片总数 <?php echo icon('image-multiple-outline'); ?></div>
+      <b><?php echo htmlspecialchars((string)$totalImages, ENT_QUOTES, 'UTF-8'); ?></b>
+      <div class="sub">全站托管图片</div>
     </div>
-    <div class="col-md-6 col-xl-3">
-      <div class="stat-card">
-        <div class="stat-icon green"><?php echo icon('check-circle-outline'); ?></div>
-        <div class="stat-info">
-          <div class="stat-label">已启用</div>
-          <div class="stat-value" id="statEnabled"><?php echo $enabledCount; ?></div>
-        </div>
-      </div>
+    <div class="kpi">
+      <div class="lab">用户总数 <?php echo icon('account-group-outline'); ?></div>
+      <b><?php echo htmlspecialchars((string)$totalUsers, ENT_QUOTES, 'UTF-8'); ?></b>
+      <div class="sub">已注册账号</div>
     </div>
-    <div class="col-md-6 col-xl-3">
-      <div class="stat-card">
-        <div class="stat-icon red"><?php echo icon('close-circle-outline'); ?></div>
-        <div class="stat-info">
-          <div class="stat-label">已关闭</div>
-          <div class="stat-value" id="statDisabled"><?php echo $disabledCount; ?></div>
-        </div>
-      </div>
+    <div class="kpi">
+      <div class="lab">启用用户 <?php echo icon('account-check-outline'); ?></div>
+      <b><?php echo htmlspecialchars((string)$activeUsers, ENT_QUOTES, 'UTF-8'); ?></b>
+      <div class="sub">状态正常的账号</div>
     </div>
-    <div class="col-md-6 col-xl-3">
-      <div class="stat-card">
-        <div class="stat-icon cyan"><?php echo icon('star-outline'); ?></div>
-        <div class="stat-info">
-          <div class="stat-label">默认图床</div>
-          <div class="stat-value"><?php echo $defaultName; ?></div>
-        </div>
-      </div>
+    <div class="kpi">
+      <div class="lab">存储用量 <?php echo icon('database-outline'); ?></div>
+      <b><?php echo htmlspecialchars((string)$totalSize, ENT_QUOTES, 'UTF-8'); ?></b>
+      <div class="sub">图片占用空间</div>
+    </div>
+  </div>
+
+  <!-- 接口概览 -->
+  <div class="kpis">
+    <div class="kpi">
+      <div class="lab">接口总数 <?php echo icon('power-plug-outline'); ?></div>
+      <b><?php echo htmlspecialchars((string)$totalCount, ENT_QUOTES, 'UTF-8'); ?></b>
+      <div class="sub">内置图床接口</div>
+    </div>
+    <div class="kpi">
+      <div class="lab">已启用 <?php echo icon('check-circle-outline'); ?></div>
+      <b id="statEnabled"><?php echo htmlspecialchars((string)$enabledCount, ENT_QUOTES, 'UTF-8'); ?></b>
+      <div class="sub">当前可用</div>
+    </div>
+    <div class="kpi">
+      <div class="lab">已关闭 <?php echo icon('close-circle-outline'); ?></div>
+      <b id="statDisabled"><?php echo htmlspecialchars((string)$disabledCount, ENT_QUOTES, 'UTF-8'); ?></b>
+      <div class="sub">暂不可用</div>
+    </div>
+    <div class="kpi">
+      <div class="lab">默认图床 <?php echo icon('star-outline'); ?></div>
+      <b style="font-size:17px"><?php echo htmlspecialchars((string)$defaultName, ENT_QUOTES, 'UTF-8'); ?></b>
+      <div class="sub">未指定接口时使用</div>
     </div>
   </div>
 
   <!-- 上传趋势 + 图床接口分布 -->
-  <div class="row g-3">
-    <!-- 上传趋势 -->
-    <div class="col-lg-7">
-      <div class="card trend-card">
-        <div class="card-head">
-          <div class="card-title"><?php echo icon('history'); ?> 上传趋势</div>
-          <div class="trend-segment" id="trendSegment">
-            <button type="button" class="active" data-range="week">本周</button>
-            <button type="button" data-range="month">本月</button>
-            <button type="button" data-range="year">全年</button>
-          </div>
+  <div class="grid2" style="align-items:start">
+    <div class="card">
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+        <h3 style="flex:1;margin:0"><?php echo icon('history'); ?> 上传趋势</h3>
+        <div class="seg" id="trendSegment">
+          <button type="button" class="on" data-range="week">本周</button>
+          <button type="button" data-range="month">本月</button>
+          <button type="button" data-range="year">全年</button>
         </div>
-        <div class="trend-body">
-          <div class="trend-legend">
-            <span><i class="trend-dot trend-dot-violet"></i>上传量</span>
-          </div>
-          <svg class="trend-chart" id="trendChart" viewBox="0 0 720 240" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="trendGrad" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stop-color="#f0a202" stop-opacity=".35"/>
-                <stop offset="1" stop-color="#f0a202" stop-opacity="0"/>
-              </linearGradient>
-            </defs>
-            <g class="trend-grid">
-              <line x1="0" x2="720" y1="60" y2="60"/>
-              <line x1="0" x2="720" y1="120" y2="120"/>
-              <line x1="0" x2="720" y1="180" y2="180"/>
-            </g>
-            <path id="trendArea" fill="url(#trendGrad)" d=""/>
-            <path id="trendLine" fill="none" stroke="#f0a202" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d=""/>
-            <g id="trendPoints"></g>
-          </svg>
-          <div class="trend-axis" id="trendAxis"></div>
-          <div class="trend-summary">
-            <div><strong id="trendTotal">0</strong><span>合计上传</span></div>
-            <div><strong id="trendPeak">0</strong><span>峰值</span></div>
-            <div><strong id="trendAvg">0</strong><span>日均</span></div>
-            <div><strong id="trendMin">0</strong><span>最低</span></div>
-          </div>
-        </div>
+      </div>
+      <svg id="trendChart" viewBox="0 0 720 240" preserveAspectRatio="none" style="width:100%;height:240px;display:block" role="img" aria-label="上传趋势折线图">
+        <defs>
+          <linearGradient id="trendGrad" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="#f0a202" stop-opacity=".22"/>
+            <stop offset="1" stop-color="#f0a202" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <g stroke="var(--line)" stroke-dasharray="3 5">
+          <line x1="0" x2="720" y1="60" y2="60"/>
+          <line x1="0" x2="720" y1="120" y2="120"/>
+          <line x1="0" x2="720" y1="180" y2="180"/>
+        </g>
+        <path id="trendArea" fill="url(#trendGrad)" d=""/>
+        <path id="trendLine" fill="none" stroke="#f0a202" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d=""/>
+        <g id="trendPoints"></g>
+      </svg>
+      <div id="trendAxis" style="display:flex;justify-content:space-between;font:700 10.5px var(--mono);color:var(--muted);margin-top:8px"></div>
+      <div class="legend" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+        <span>合计上传 <b class="mono" id="trendTotal">0</b></span>
+        <span>峰值 <b class="mono" id="trendPeak">0</b></span>
+        <span>日均 <b class="mono" id="trendAvg">0</b></span>
+        <span>最低 <b class="mono" id="trendMin">0</b></span>
       </div>
     </div>
 
-    <!-- 图床接口分布 -->
-    <div class="col-lg-5">
-      <div class="card dist-card">
-        <div class="card-head">
-          <div class="card-title"><?php echo icon('image-multiple-outline'); ?> 图床接口分布</div>
-        </div>
-        <div class="dist-body" id="distBody">
-          <?php if (empty($apiDistTop) || $apiDistTotal === 0): ?>
-            <div class="dist-empty"><?php echo icon('image-off-outline'); ?> 暂无上传记录</div>
-          <?php else: ?>
-            <svg class="dist-donut" viewBox="0 0 120 120" id="distDonut">
-              <circle cx="60" cy="60" r="46" style="stroke:var(--color-border)" stroke-width="14" fill="none"/>
-              <?php
-              // 环形图分段：周长 = 2πr ≈ 289
-              $circumference = 2 * M_PI * 46;
-              $offset = 0;
-              $distColors = ['#f0a202','#22c55e','#f59e0b','#ef4477','#0ea5e9','#a855f7','#14b8a6','#f43f5e','#94a3b8'];
-              foreach ($apiDistTop as $idx => $d):
-                  $pct = $apiDistTotal > 0 ? ($d['cnt'] / $apiDistTotal) : 0;
-                  $len = $circumference * $pct;
-                  $gap = $circumference - $len;
-                  $color = $distColors[$idx % count($distColors)];
-              ?>
-              <circle cx="60" cy="60" r="46" stroke="<?php echo htmlspecialchars($color, ENT_QUOTES, 'UTF-8'); ?>" stroke-width="14" fill="none"
-                      stroke-dasharray="<?php echo htmlspecialchars(number_format($len, 4, '.', ''), ENT_QUOTES, 'UTF-8'); ?> <?php echo htmlspecialchars(number_format($gap, 4, '.', ''), ENT_QUOTES, 'UTF-8'); ?>"
-                      stroke-dashoffset="<?php echo htmlspecialchars(number_format(-$offset, 4, '.', ''), ENT_QUOTES, 'UTF-8'); ?>"
-                      transform="rotate(-90 60 60)" stroke-linecap="butt"/>
-              <?php
-                  $offset += $len;
-              endforeach;
-              $topPct = $apiDistTotal > 0 ? round($apiDistTop[0]['cnt'] / $apiDistTotal * 100) : 0;
-              ?>
-              <text x="60" y="58" text-anchor="middle" class="dist-num"><?php echo (int)$topPct; ?>%</text>
-              <text x="60" y="76" text-anchor="middle" class="dist-lbl"><?php echo htmlspecialchars($apiDistTop[0]['name'], ENT_QUOTES, 'UTF-8'); ?></text>
-            </svg>
-            <ul class="dist-list">
+    <div class="card">
+      <h3>图床接口分布</h3>
+      <div id="distBody">
+        <?php if (empty($apiDistTop) || $apiDistTotal === 0): ?>
+          <div class="empty"><?php echo icon('image-off-outline'); ?><div>暂无上传记录</div></div>
+        <?php else: ?>
+          <?php
+          $distColors = ['#f0a202','#3ecf7a','#6ea8ff','#ff6b5e','#b18cff','#2dd4bf','#f59e0b','#94a3b8','#64748b'];
+          $acc = 0.0;
+          $stops = [];
+          foreach ($apiDistTop as $idx => $d) {
+              $from = $apiDistTotal > 0 ? $acc / $apiDistTotal * 360 : 0;
+              $acc += (int)$d['cnt'];
+              $to = $apiDistTotal > 0 ? $acc / $apiDistTotal * 360 : 0;
+              $stops[] = $distColors[$idx % count($distColors)] . ' ' . number_format($from, 1, '.', '') . 'deg ' . number_format($to, 1, '.', '') . 'deg';
+          }
+          $topPct = $apiDistTotal > 0 ? round($apiDistTop[0]['cnt'] / $apiDistTotal * 100) : 0;
+          ?>
+          <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:14px">
+            <div style="width:150px;height:150px;border-radius:50%;background:conic-gradient(<?php echo htmlspecialchars(implode(',', $stops), ENT_QUOTES, 'UTF-8'); ?>);display:grid;place-items:center;flex:none;margin:0 auto">
+              <div style="width:104px;height:104px;border-radius:50%;background:var(--surface);display:grid;place-items:center;text-align:center">
+                <div>
+                  <b class="mono" style="font-size:19px"><?php echo (int)$topPct; ?>%</b>
+                  <div class="small muted"><?php echo htmlspecialchars((string)$apiDistTop[0]['name'], ENT_QUOTES, 'UTF-8'); ?></div>
+                </div>
+              </div>
+            </div>
+            <div style="flex:1;min-width:190px;display:grid;gap:7px">
               <?php foreach ($apiDistTop as $idx => $d):
-                  $pct = $apiDistTotal > 0 ? round($d['cnt'] / $apiDistTotal * 100, 1) : 0;
+                  $pct = $apiDistTotal > 0 ? round($d['cnt'] / $apiDistTotal * 100) : 0;
                   $color = $distColors[$idx % count($distColors)];
               ?>
-              <li>
-                <i class="dist-dot" style="background:<?php echo htmlspecialchars($color, ENT_QUOTES, 'UTF-8'); ?>"></i>
-                <span class="dist-name"><?php echo htmlspecialchars($d['name'], ENT_QUOTES, 'UTF-8'); ?></span>
-                <span class="dist-cnt"><?php echo (int)$d['cnt']; ?></span>
-                <span class="dist-pct"><?php echo htmlspecialchars((string)$pct, ENT_QUOTES, 'UTF-8'); ?>%</span>
-              </li>
+              <div style="display:flex;gap:9px;align-items:center;font-size:13.5px">
+                <span class="dot" style="background:<?php echo htmlspecialchars($color, ENT_QUOTES, 'UTF-8'); ?>"></span>
+                <span style="flex:1"><?php echo htmlspecialchars((string)$d['name'], ENT_QUOTES, 'UTF-8'); ?></span>
+                <span class="mono muted"><?php echo (int)$d['cnt']; ?></span>
+                <span class="mono"><?php echo (int)$pct; ?>%</span>
+              </div>
               <?php endforeach; ?>
-            </ul>
-          <?php endif; ?>
-        </div>
+            </div>
+          </div>
+        <?php endif; ?>
       </div>
     </div>
   </div>
-
-</div>
+</main>
 
 <script src="style/js/jquery.min.js"></script>
 <script src="style/js/sweetalert2.min.js"></script>
@@ -529,8 +438,8 @@ document.getElementById('trendSegment').addEventListener('click', function(e) {
   if (!btn) return;
   var range = btn.dataset.range;
   if (!range || range === currentRange) return;
-  document.querySelectorAll('#trendSegment button').forEach(function(b) { b.classList.remove('active'); });
-  btn.classList.add('active');
+  document.querySelectorAll('#trendSegment button').forEach(function(b) { b.classList.remove('on'); });
+  btn.classList.add('on');
   currentRange = range;
   renderTrendChart();
 });

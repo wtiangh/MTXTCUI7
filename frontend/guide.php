@@ -96,7 +96,7 @@ $articleJsonLd = [
 $jsonLd = json_encode($articleJsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 ?>
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -119,120 +119,147 @@ $jsonLd = json_encode($articleJsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SL
 <meta name="twitter:image" content="<?php echo htmlspecialchars($ogImage, ENT_QUOTES, 'UTF-8');?>">
 <link rel="icon" type="image/x-icon" href="<?php echo htmlspecialchars(site_favicon_href(), ENT_QUOTES, 'UTF-8');?>">
 <script type="application/ld+json"><?php echo $jsonLd; ?></script>
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <link href="assets/css/ui3.css" rel="stylesheet">
-<link href="assets/css/ui3-legacy.css" rel="stylesheet">
 </head>
 <body>
-<header class="nav">
-  <div class="nav-inner">
-    <a class="logo" href="./" aria-label="<?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');?> 首页">
-      <span class="logo-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15.5l8-10 8 10"/><circle cx="12" cy="18" r="2.1" fill="#fff" stroke="none"/></svg>
-      </span>
-      <span><?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');?></span>
-    </a>
-    <nav class="nav-links" aria-label="页面导航">
+<header class="site">
+  <div class="wrap nav" id="siteNav">
+    <a class="logo" href="./"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3 3L16 12l3 3"/></svg></span><span><?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');?><em>聚合图床</em></span></a>
+    <button class="btn sm burger" type="button" aria-label="展开菜单" data-nav-toggle></button>
+    <nav>
       <a href="./">首页</a>
       <a href="./#providers">图床接口</a>
       <a href="api_doc.php">API 文档</a>
       <a href="guide.php" aria-current="page">使用指南</a>
+      <a href="./#pricing">套餐配额</a>
     </nav>
-    <button class="btn sm" type="button" data-theme-toggle aria-label="切换深色模式" title="深色 / 浅色"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg></button>
-    <a class="nav-cta" href="<?php echo $ctaUrl;?>"><?php echo $ctaText;?></a>
+    <span class="sp"></span>
+    <button class="btn sm" type="button" data-theme-toggle aria-label="切换深色模式" title="深色 / 浅色"></button>
+    <a class="btn sm primary" href="<?php echo $ctaUrl;?>"><?php echo $ctaText;?></a>
   </div>
 </header>
 
-<main class="wrap">
-  <section class="hero">
-    <span class="eyebrow">图床指南</span>
-    <h1>图床怎么选？一篇看懂选购、上传与 API 接入</h1>
-    <p class="lead">如果你刚开始写博客、做论坛或维护文档，图床是可以先把事情跑起来的基础设施。这篇指南不推荐某一家服务，而是讲清楚选择标准、上传流程和常见误区，最后再说明本站 <?php echo (int)$apiCount;?> 个接口的用法。</p>
-    <div class="meta">
-      <span>更新于 <time datetime="<?php echo $updatedAt;?>"><?php echo $updatedAt;?></time></span>
-      <span>约 8 分钟阅读</span>
-      <span>适用于网页上传与 API 上传</span>
-    </div>
-  </section>
-
-  <div class="layout">
-    <article class="article">
-      <h2 id="what">什么是图床？</h2>
-      <p>图床可以理解为「专门存放图片、并能直接对外提供链接的存储服务」。上传一张图片后，它会返回一个可访问的 URL，你可以把这个地址放进 Markdown、HTML、论坛帖子或文档里。和网盘相比，图床更关注外链稳定性与访问速度；和直接把图片放在项目仓库里相比，图床能减少仓库体积，也方便更换图片而不改代码。</p>
-      <p>常见的图床有三类：本地上传（图片存在自己的服务器）、第三方公共图床（接入简单，但受服务商策略影响）、对象存储 S3（可控性高，适合团队和长期项目）。本站把这三类放在同一套账号、套餐和图片记录里管理，但图片实际存放在你选择的那个服务上。</p>
-
-      <h2 id="choose">选择图床的 5 个指标</h2>
-      <div class="metric-grid">
-        <div class="metric"><b>1. 稳定性与限流</b><span>是否经常维护、是否有明确的限流策略。免费服务尤其要看这一点。</span></div>
-        <div class="metric"><b>2. 存储位置</b><span>图片在自己的服务器、对象存储还是第三方平台，决定了可控性与迁移成本。</span></div>
-        <div class="metric"><b>3. 配额与费用</b><span>存储空间、单文件上限、月流量。先按真实用量估算，不要只看“无限”。</span></div>
-        <div class="metric"><b>4. API 与鉴权</b><span>是否提供稳定的上传接口、密钥管理和错误返回，方便脚本与业务接入。</span></div>
-        <div class="metric"><b>5. 隐私与备份</b><span>图片是否公开、删除策略如何。重要图片一定要保留原图备份。</span></div>
-        <div class="metric"><b>6. 链接可迁移性</b><span>能否使用自定义域名或路径前缀，未来换服务时是否容易批量替换。</span></div>
-      </div>
-      <div class="callout"><strong>一个实用建议：</strong>把「临时配图」和「长期素材」分开。临时图可以用第三方图床，长期素材优先放本地上传或自有 S3，并保留原始文件。</div>
-
-      <h2 id="upload">上传与引用：三步跑通</h2>
-      <div class="steps">
-        <div class="step"><b>注册并登录。</b>注册后自动使用默认套餐（当前默认 <?php echo htmlspecialchars($defaultStorageText, ENT_QUOTES, 'UTF-8');?> 存储）。如果需要更高配额，可在用户中心查看套餐或使用兑换码。</div>
-        <div class="step"><b>选择接口并上传。</b>在用户中心选择默认接口或具体接口，拖拽、粘贴或选择图片。支持 JPG / PNG / GIF / WebP / BMP，具体大小限制以接口为准。</div>
-        <div class="step"><b>复制链接并使用。</b>上传完成后复制直链，粘贴到 Markdown、HTML 或论坛编辑器。建议同时在本地保留原图，避免服务商策略变化导致图片失效。</div>
-      </div>
-      <p>如果你在首页直接上传，系统会按当前默认接口处理；登录后上传的图片会进入用户中心，方便后续复制、删除和查看记录。第三方图床的图片删除记录不会自动删除服务商上的原图，这一点需要特别注意。</p>
-
-      <h2 id="api">用 API 自动化上传</h2>
-      <p>当图片来自脚本、编辑器插件或业务系统时，API 比手动上传更合适。先在用户中心创建 API 密钥，然后通过请求头完成鉴权。下面是一个最小示例（具体字段以 <a href="api_doc.php">API 文档</a> 为准）：</p>
-      <pre><code>curl -X POST "<?php echo htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8');?>/api/api_upload.php" \
-  -H "Authorization: Bearer 你的API密钥" \
-  -F "image=@./cover.png"</code></pre>
-      <p>接口会返回图片地址与上传结果。生产环境请把密钥放在服务端环境变量中，不要写进前端代码、公开仓库或截图。需要更换密钥时，在用户中心禁用旧密钥并重新生成即可。</p>
-      <div class="callout"><strong>安全提醒：</strong>API 密钥等同于账号的上传权限。一旦泄露，请立即禁用；不要把完整密钥发到群聊或工单里。</div>
-
-      <h2 id="faq">常见误区</h2>
-      <ul>
-        <li><b>“免费图床一定永久有效”。</b>没有任何服务能承诺永久。请保留原图，并定期检查重要图片是否可访问。</li>
-        <li><b>“图片放在图床就不用备份”。</b>图床只负责外链，不负责你的素材安全。重要图片至少保留一份本地或对象存储备份。</li>
-        <li><b>“所有图片都应该用同一种存储”。</b>临时配图、长期素材、团队资源可以用不同方案，按用途选择更划算。</li>
-      </ul>
-
-      <h2 id="faq-detail">常见问题</h2>
-      <?php foreach($faqItems as $i => $item): ?>
-      <details class="faq-item"<?php echo $i === 0 ? ' open' : '';?>>
-        <summary><?php echo htmlspecialchars($item['q'], ENT_QUOTES, 'UTF-8');?></summary>
-        <div class="faq-a"><?php echo htmlspecialchars($item['a'], ENT_QUOTES, 'UTF-8');?></div>
-      </details>
-      <?php endforeach; ?>
-
-      <div class="cta">
-        <h2>先把第一张图片传上去</h2>
-        <p>注册后即可使用默认套餐，网页上传和 API 上传共用同一套图片记录。</p>
-        <a href="<?php echo $ctaUrl;?>"><?php echo $ctaText;?> <span aria-hidden="true">→</span></a>
-      </div>
-    </article>
-
+<main>
+  <div class="wrap doc">
     <aside class="toc" aria-label="文章目录">
-      <h2>文章目录</h2>
-      <a href="#what">什么是图床</a>
-      <a href="#choose">选择图床的 5 个指标</a>
-      <a href="#upload">上传与引用</a>
-      <a href="#api">用 API 自动化上传</a>
-      <a href="#faq">常见误区</a>
-      <a href="#faq-detail">常见问题</a>
-      <div class="toc-cta">需要接口细节？<br><a href="api_doc.php">查看 API 文档 →</a></div>
+      <h5>文章目录</h5>
+      <a href="#g-what">什么是图床</a>
+      <a href="#g-choose">选择图床的 6 个指标</a>
+      <a href="#g-steps">上传与引用三步</a>
+      <a href="#g-api">用 API 自动化</a>
+      <a href="#g-mistakes">常见误区</a>
+      <a href="#g-faq">常见问题</a>
+      <a href="api_doc.php" style="color:var(--brand-text);font-weight:800">查看 API 文档 →</a>
     </aside>
+
+    <div>
+      <span class="eyebrow">图床指南</span>
+      <h1 style="font-size:34px;margin:10px 0 8px;letter-spacing:-.02em">图床怎么选？一篇看懂选购、上传与 API 接入</h1>
+      <p class="muted">如果你刚开始写博客、做论坛或维护文档，图床是可以先把事情跑起来的基础设施。这篇指南不推荐某一家服务，而是讲清楚选择标准、上传流程和常见误区，最后再说明本站 <?php echo (int)$apiCount;?> 个接口的用法。</p>
+      <p class="small muted">更新于 <time datetime="<?php echo $updatedAt;?>"><?php echo $updatedAt;?></time> · 阅读约 8 分钟 · 适用于网页上传与 API 上传</p>
+
+      <article class="doc-card" id="g-what" style="margin-top:20px">
+        <h2>什么是图床？</h2>
+        <p>图床可以理解为「专门存放图片、并能直接对外提供链接的存储服务」。上传一张图片后，它会返回一个可访问的 URL，你可以把这个地址放进 Markdown、HTML、论坛帖子或文档里。和网盘相比，图床更关注外链稳定性与访问速度；和直接把图片放在项目仓库里相比，图床能减少仓库体积，也方便更换图片而不改代码。</p>
+        <p>常见的图床有三类：本地上传（图片存在自己的服务器）、第三方公共图床（接入简单，但受服务商策略影响）、对象存储 S3（可控性高，适合团队和长期项目）。本站把这三类放在同一套账号、套餐和图片记录里管理，但图片实际存放在你选择的那个服务上。</p>
+      </article>
+
+      <article class="doc-card" id="g-choose">
+        <h2>选择图床的 6 个指标</h2>
+        <div class="grid2">
+          <div class="card" style="padding:16px"><h3 style="font-size:15px">1. 稳定性与限流</h3><p class="small muted" style="margin:0">是否经常维护、是否有明确的限流策略。免费服务尤其要看这一点。</p></div>
+          <div class="card" style="padding:16px"><h3 style="font-size:15px">2. 存储位置</h3><p class="small muted" style="margin:0">图片在自己的服务器、对象存储还是第三方平台，决定了可控性与迁移成本。</p></div>
+          <div class="card" style="padding:16px"><h3 style="font-size:15px">3. 配额与费用</h3><p class="small muted" style="margin:0">存储空间、单文件上限、月流量。先按真实用量估算，不要只看「无限」。</p></div>
+          <div class="card" style="padding:16px"><h3 style="font-size:15px">4. API 与鉴权</h3><p class="small muted" style="margin:0">是否提供稳定的上传接口、密钥管理和错误返回，方便脚本与业务接入。</p></div>
+          <div class="card" style="padding:16px"><h3 style="font-size:15px">5. 隐私与备份</h3><p class="small muted" style="margin:0">图片是否公开、删除策略如何。重要图片一定要保留原图备份。</p></div>
+          <div class="card" style="padding:16px"><h3 style="font-size:15px">6. 链接可迁移性</h3><p class="small muted" style="margin:0">能否使用自定义域名或路径前缀，未来换服务时是否容易批量替换。</p></div>
+        </div>
+        <div class="note"><strong>一个实用建议：</strong>把「临时配图」和「长期素材」分开。临时图可以用第三方图床，长期素材优先放本地上传或自有 S3，并保留原始文件。</div>
+      </article>
+
+      <article class="doc-card" id="g-steps">
+        <h2>上传与引用：三步跑通</h2>
+        <ol>
+          <li><b>注册并登录。</b>注册后自动使用默认套餐（当前默认 <?php echo htmlspecialchars($defaultStorageText, ENT_QUOTES, 'UTF-8');?> 存储）。如果需要更高配额，可在用户中心查看套餐或使用兑换码。</li>
+          <li><b>选择接口并上传。</b>在用户中心选择默认接口或具体接口，拖拽、粘贴或选择图片。支持 JPG / PNG / GIF / WebP / BMP，具体大小限制以接口为准。</li>
+          <li><b>复制链接并使用。</b>上传完成后复制直链，粘贴到 Markdown、HTML 或论坛编辑器。建议同时在本地保留原图，避免服务商策略变化导致图片失效。</li>
+        </ol>
+        <p>如果你在首页直接上传，系统会按当前默认接口处理；登录后上传的图片会进入用户中心，方便后续复制、删除和查看记录。第三方图床的图片删除记录不会自动删除服务商上的原图，这一点需要特别注意。</p>
+      </article>
+
+      <article class="doc-card" id="g-api">
+        <h2>用 API 自动化上传</h2>
+        <p>当图片来自脚本、编辑器插件或业务系统时，API 比手动上传更合适。先在用户中心创建 API 密钥，然后通过请求头完成鉴权。下面是一个最小示例（具体字段以 <a href="api_doc.php" style="color:var(--brand-text);font-weight:700">API 文档</a> 为准）：</p>
+        <div class="codebox">
+          <button class="btn sm copybtn" type="button" data-copy-code>复制</button>
+          <code class="blk">curl -X POST "<?php echo htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8');?>/api/api_upload.php" \
+  -H "Authorization: Bearer 你的API密钥" \
+  -F "image=@./cover.png"</code>
+        </div>
+        <p>接口会返回图片地址与上传结果。生产环境请把密钥放在服务端环境变量中，不要写进前端代码、公开仓库或截图。需要更换密钥时，在用户中心禁用旧密钥并重新生成即可。</p>
+        <div class="warnbox"><strong>安全提醒：</strong>API 密钥等同于账号的上传权限。一旦泄露，请立即禁用；不要把完整密钥发到群聊或工单里。</div>
+      </article>
+
+      <article class="doc-card" id="g-mistakes">
+        <h2>常见误区</h2>
+        <ul>
+          <li><b>「免费图床一定永久有效」。</b>没有任何服务能承诺永久。请保留原图，并定期检查重要图片是否可访问。</li>
+          <li><b>「图片放在图床就不用备份」。</b>图床只负责外链，不负责你的素材安全。重要图片至少保留一份本地或对象存储备份。</li>
+          <li><b>「所有图片都应该用同一种存储」。</b>临时配图、长期素材、团队资源可以用不同方案，按用途选择更划算。</li>
+        </ul>
+      </article>
+
+      <article class="doc-card" id="g-faq">
+        <h2>常见问题</h2>
+        <?php foreach($faqItems as $i => $item): ?>
+        <details class="faq"<?php echo $i === 0 ? ' open' : '';?>>
+          <summary><?php echo htmlspecialchars($item['q'], ENT_QUOTES, 'UTF-8');?><span class="faq-plus">+</span></summary>
+          <p><?php echo htmlspecialchars($item['a'], ENT_QUOTES, 'UTF-8');?></p>
+        </details>
+        <?php endforeach; ?>
+        <div class="cta-banner" style="margin-top:22px;padding:28px">
+          <h2 style="font-size:23px">先把第一张图片传上去</h2>
+          <p>注册后即可使用默认套餐，网页上传和 API 上传共用同一套图片记录。</p>
+          <a class="btn primary" href="<?php echo $ctaUrl;?>"><?php echo $ctaText;?></a>
+        </div>
+      </article>
+    </div>
   </div>
 </main>
 
-<footer>
-  <div class="wrap footer-inner">
-    <span>&copy; <?php echo date('Y');?> <?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');?></span>
-    <div class="footer-links">
-      <a href="./">首页</a>
-      <a href="api_doc.php">API 文档</a>
-      <a href="guide.php">使用指南</a>
-      <a href="<?php echo $loginUrl;?>">登录</a>
+<footer class="site">
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="logo" href="./"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3 3L16 12l3 3"/></svg></span><span><?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');?><em>聚合图床</em></span></a>
+        <p class="muted small" style="max-width:300px"><?php echo htmlspecialchars($metaDescription, ENT_QUOTES, 'UTF-8');?></p>
+      </div>
+      <div><h5>产品</h5><a href="./">首页</a><a href="./#features">产品功能</a><a href="./#pricing">套餐配额</a><a href="./#faq">常见问题</a></div>
+      <div><h5>开发者</h5><a href="api_doc.php">API 文档</a><a href="guide.php">使用指南</a></div>
+      <div><h5>账户</h5><a href="<?php echo $loginUrl;?>">用户登录</a><a href="<?php echo $registerUrl;?>">免费注册</a><a href="user/">个人中心</a></div>
+      <div><h5>联系</h5><a href="install/index.php">安装向导</a><a href="404.php">404 页</a></div>
+    </div>
+    <div style="border-top:1px solid var(--film-line);margin-top:28px;padding-top:18px;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between" class="small muted">
+      <span>© <?php echo date('Y');?> <?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');?></span>
     </div>
   </div>
 </footer>
+
 <script src="assets/js/ui3.js"></script>
+<script>
+(function(){
+  var nav = document.getElementById('siteNav');
+  var burger = document.querySelector('[data-nav-toggle]');
+  if(burger && nav){ burger.addEventListener('click', function(){ nav.classList.toggle('open'); }); }
+  document.querySelectorAll('[data-copy-code]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var box = btn.closest('.codebox');
+      var panel = box ? box.querySelector('code') : null;
+      if(panel && window.UI3) UI3.copy(panel.textContent, '命令已复制');
+    });
+  });
+})();
+</script>
 </body>
 </html>

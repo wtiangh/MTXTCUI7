@@ -189,136 +189,79 @@ if(isset($_POST['action'])) {
 <script>(function(){try{var t=localStorage.getItem('admin_theme')||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>图片管理 - <?php echo $lang->admin->title;?></title>
-<link rel="stylesheet" href="style/css/admin.css?v=20261214ui3">
-<style>
-html,body{height:100%;margin:0}body{overflow:auto}.admin-content{padding:16px 28px!important}
-.img-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
-.img-card{background:var(--color-surface);border-radius:var(--radius-xl);overflow:hidden;box-shadow:var(--shadow-sm);transition:all .25s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column}
-.img-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-xl)}
-.img-thumb{width:100%;height:130px;background:var(--color-bg-tertiary);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
-.img-thumb img{width:100%;height:100%;object-fit:cover}
-.img-thumb .img-thumb-placeholder{font-size:44px;color:var(--color-text-muted)}
-.img-info{padding:12px 14px 10px;flex:1;display:flex;flex-direction:column;gap:6px}
-.img-info .img-name{font-size:14px;font-weight:600;color:var(--color-text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.img-info .img-meta{font-size:12.5px;color:var(--color-text-muted);display:flex;flex-wrap:wrap;gap:3px 12px}
-.img-info .img-meta span{display:inline-flex;align-items:center;gap:4px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.img-info .img-meta svg,.img-info .img-meta .icon{width:14px;height:14px;flex:none}
-.img-actions{padding:9px 14px;border-top:1px solid var(--color-border);display:flex;gap:6px}
-.img-actions .btn{flex:1;padding:7px;font-size:13px}
-.api-badge{position:absolute;top:8px;left:8px;background:rgba(30,41,59,.8);color:#fff;font-size:11px;padding:2px 8px;border-radius:4px;backdrop-filter:blur(4px)}
-.img-check{position:absolute;top:8px;right:8px;width:20px;height:20px;cursor:pointer;z-index:2;accent-color:var(--color-primary)}
-.img-card.selected{outline:3px solid var(--color-primary);outline-offset:-3px}
-</style>
+<link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261214d">
 </head>
 <body>
 <?php echo icon_sprite(); ?>
-<div class="admin-content">
-
-  <div class="page-title">
-    <?php echo icon('image-multiple-outline'); ?> 图片管理
+<main class="main">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Admin</span>
+      <h2>图片管理</h2>
+    </div>
+    <span class="sp"></span>
   </div>
 
-  <!-- 统计卡片 -->
-  <div class="row g-2 mb-2">
-    <div class="col-md-6 col-xl-3">
-      <div class="stat-card">
-        <div class="stat-icon blue"><?php echo icon('image-multiple'); ?></div>
-        <div class="stat-info">
-          <div class="stat-label">图片总数</div>
-          <div class="stat-value" id="statTotal">0</div>
-        </div>
-      </div>
+  <!-- 统计 -->
+  <div class="kpis">
+    <div class="kpi">
+      <div class="lab">图片总数 <?php echo icon('image-multiple-outline'); ?></div>
+      <b id="statTotal">0</b>
+      <div class="sub">全站托管图片</div>
     </div>
-    <div class="col-md-6 col-xl-3">
-      <div class="stat-card">
-        <div class="stat-icon cyan"><?php echo icon('filter'); ?></div>
-        <div class="stat-info">
-          <div class="stat-label">筛选结果</div>
-          <div class="stat-value" id="statFiltered">0</div>
-        </div>
-      </div>
+    <div class="kpi">
+      <div class="lab">筛选结果 <?php echo icon('filter'); ?></div>
+      <b id="statFiltered">0</b>
+      <div class="sub">当前条件命中</div>
     </div>
-    <div class="col-md-6 col-xl-3">
-      <div class="stat-card">
-        <div class="stat-icon green"><?php echo icon('account-multiple'); ?></div>
-        <div class="stat-info">
-          <div class="stat-label">有上传记录的用户</div>
-          <div class="stat-value" id="statUsers">0</div>
-        </div>
-      </div>
+    <div class="kpi">
+      <div class="lab">有上传记录用户 <?php echo icon('account-multiple'); ?></div>
+      <b id="statUsers">0</b>
+      <div class="sub">去重上传账号</div>
     </div>
-    <div class="col-md-6 col-xl-3">
-      <div class="stat-card">
-        <div class="stat-icon orange"><?php echo icon('database'); ?></div>
-        <div class="stat-info">
-          <div class="stat-label">总占用空间</div>
-          <div class="stat-value" id="statTotalSize" style="font-size:18px;">0 B</div>
-        </div>
-      </div>
+    <div class="kpi">
+      <div class="lab">总占用空间 <?php echo icon('database'); ?></div>
+      <b id="statTotalSize" style="font-size:19px">0 B</b>
+      <div class="sub">图片占用磁盘</div>
     </div>
   </div>
 
-  <!-- 筛选栏 -->
-  <div class="card">
-    <div class="card-body">
-      <div class="row g-2 align-items-end">
-        <div class="col-md-3">
-          <label class="form-label">用户</label>
-          <select class="form-select" id="userFilter">
-            <option value="0">全部用户</option>
-          </select>
-        </div>
-        <div class="col-md-3">
-          <label class="form-label">搜索文件名</label>
-          <input type="text" class="form-control" id="searchInput" placeholder="输入文件名搜索" onkeydown="if(event.key==='Enter')loadImages(1)">
-        </div>
-        <div class="col-md-2">
-          <label class="form-label">开始日期</label>
-          <input type="date" class="form-control" id="dateFrom">
-        </div>
-        <div class="col-md-2">
-          <label class="form-label">结束日期</label>
-          <input type="date" class="form-control" id="dateTo">
-        </div>
-        <div class="col-md-1">
-          <label class="form-label">&nbsp;</label>
-          <button type="button" class="btn btn-primary w-100" onclick="loadImages(1, this)"><?php echo icon('magnify'); ?></button>
-        </div>
-        <div class="col-md-1">
-          <label class="form-label">&nbsp;</label>
-          <button type="button" class="btn btn-outline-secondary w-100" id="resetFilterBtn" onclick="resetFilter(this)"><?php echo icon('refresh'); ?></button>
-        </div>
-      </div>
+  <!-- 筛选 -->
+  <div class="toolbar">
+    <select id="userFilter" aria-label="用户" onchange="loadImages(1)">
+      <option value="0">全部用户</option>
+    </select>
+    <div class="grow">
+      <input type="search" id="searchInput" placeholder="文件名…" onkeydown="if(event.key==='Enter')loadImages(1)">
     </div>
+    <input type="date" id="dateFrom" aria-label="开始日期" onchange="loadImages(1)">
+    <input type="date" id="dateTo" aria-label="结束日期" onchange="loadImages(1)">
+    <button type="button" class="btn primary" onclick="loadImages(1, this)"><?php echo icon('magnify'); ?> 查询</button>
+    <button type="button" class="btn" id="resetFilterBtn" onclick="resetFilter(this)"><?php echo icon('refresh'); ?> 重置</button>
   </div>
 
-  <!-- 图片网格 -->
-  <div class="card">
-    <div class="card-header">
-      <div class="card-title"><?php echo icon('image-multiple-outline'); ?> 图片列表</div>
-      <div class="d-flex align-items-center gap-2">
-        <div class="form-check" style="margin:0;">
-          <input class="form-check-input" type="checkbox" id="checkAll" onclick="toggleAll(this)" title="全选当前页">
-          <label class="form-check-label" for="checkAll" style="font-size:13px;">全选</label>
-        </div>
-        <div id="batchBar" class="batch-toolbar" style="display:none;">
-          <span class="batch-info">已选 <strong id="selectedCount">0</strong> 项</span>
-          <button type="button" class="btn btn-danger btn-sm" onclick="batchDeleteSelected()"><?php echo icon('delete-sweep'); ?> 批量删除</button>
-          <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearSelection()"><?php echo icon('close'); ?></button>
-        </div>
-      </div>
+  <!-- 批量操作 -->
+  <div class="toolbar">
+    <label class="small" style="display:flex;gap:8px;align-items:center">
+      <input type="checkbox" class="cb" id="checkAll" onclick="toggleAll(this)" title="全选当前页"> 全选本页
+    </label>
+    <div id="batchBar" style="display:none;align-items:center;gap:10px;flex-wrap:wrap">
+      <span class="tag">已选 <strong id="selectedCount">0</strong> 项</span>
+      <button type="button" class="btn sm danger" onclick="batchDeleteSelected()"><?php echo icon('delete-sweep'); ?> 批量删除</button>
+      <button type="button" class="btn sm" onclick="clearSelection()"><?php echo icon('close'); ?> 取消选择</button>
     </div>
-    <div class="card-body">
-      <div id="imgGrid" class="img-grid">
-        <div class="text-center text-muted py-5" style="grid-column:1/-1;"><span style="font-size:32px;"><?php echo icon('loading', 'icon-spin'); ?></span><div class="mt-2">加载中...</div></div>
-      </div>
-      <div id="imgPagination" class="d-flex justify-content-center py-3"></div>
-    </div>
+    <span class="small muted">批量上限 500 张；删除联动本地文件与用户上传数。</span>
   </div>
 
-</div>
+  <!-- 图片列表 -->
+  <div id="imgGrid" class="imggrid">
+    <div class="card empty" style="grid-column:1/-1"><?php echo icon('loading'); ?><div>加载中…</div></div>
+  </div>
+  <div id="imgPagination" class="pager"></div>
+</main>
 
 <script src="style/js/jquery.min.js"></script>
 <script src="style/js/sweetalert2.min.js"></script>
@@ -477,51 +420,44 @@ function renderGrid(data){
     var grid = $('#imgGrid');
     grid.empty();
     if(!data.images || data.images.length === 0){
-        grid.append('<div class="text-center text-muted py-5" style="grid-column:1/-1;"><span style="font-size:64px;display:block;margin-bottom:8px;">'+eeIcon('image-off-outline')+'</span>暂无图片数据</div>');
+        grid.append('<div class="card empty" style="grid-column:1/-1">'+eeIcon('image-off-outline')+'<div>暂无图片数据</div></div>');
         syncCheckAll();
         return;
     }
+    var phStyle = 'display:grid;place-items:center;height:100%;color:var(--muted)';
     $.each(data.images, function(i, img){
         var thumb = safeUrl(img.thumb_url ? img.thumb_url : img.url);
         var thumbHtml = thumb
-            ? '<img class="img-thumb-img" src="'+escHtml(thumb)+'" loading="lazy">'
-            : '<span class="img-thumb-placeholder">'+eeIcon('image-outline')+'</span>';
+            ? '<img class="thumb-img" src="'+escHtml(thumb)+'" loading="lazy">'
+            : '<div style="'+phStyle+'">'+eeIcon('image-outline')+'</div>';
 
         var isChecked = _selectedIds.has(img.id);
         var checkedAttr = isChecked ? ' checked' : '';
-        var selectedClass = isChecked ? ' selected' : '';
         // 移除内联 onchange，改用 data-id + 事件委托
-        var checkHtml = '<input type="checkbox" class="img-check" value="'+img.id+'"'+checkedAttr+' data-id="'+img.id+'" title="选择">';
+        var checkHtml = '<input type="checkbox" class="cb pick img-check" value="'+img.id+'"'+checkedAttr+' data-id="'+img.id+'" title="选择">';
 
         // 移除内联 onclick，改用 data 属性 + 事件委托，避免字符串拼接导致 XSS
-        var card = '<div class="img-card'+selectedClass+'">' +
-            '<div class="img-thumb">' +
+        var card = '<div class="imgcard">' +
+            '<div class="thumb">' +
                 thumbHtml +
-                '<span class="api-badge">'+escHtml(img.api_type || 'unknown')+'</span>' +
+                '<span class="tag st">'+escHtml(img.api_type || 'unknown')+'</span>' +
                 checkHtml +
-            '</div>' +
-            '<div class="img-info">' +
-                '<div class="img-name" title="'+escHtml(img.filename)+'">'+escHtml(img.filename)+'</div>' +
-                '<div class="img-meta">' +
-                    '<span title="'+escHtml(img.username || '游客')+'">'+eeIcon('account')+escHtml(img.username || '游客')+'</span>' +
-                    '<span>'+eeIcon('file')+formatSize(img.size)+'</span>' +
-                '</div>' +
-                '<div class="img-meta">' +
-                    '<span>'+eeIcon('clock-outline')+escHtml(img.created_at)+'</span>' +
-                    '<span>'+eeIcon('ip')+escHtml(img.ip || '-')+'</span>' +
+                '<div class="veil">' +
+                    '<a href="'+escHtml(safeUrl(img.url))+'" target="_blank" rel="noopener" title="查看" aria-label="查看" style="width:38px;height:38px;border-radius:7px;border:1px solid rgba(255,255,255,.5);background:rgba(6,8,11,.6);color:#fff;display:grid;place-items:center">'+eeIcon('eye-outline')+'</a>' +
+                    '<button type="button" class="act-copy-url" data-url="'+escHtml(img.url)+'" title="复制链接">'+eeIcon('content-copy')+'</button>' +
+                    '<button type="button" class="act-delete-img" data-id="'+img.id+'" data-filename="'+escHtml(img.filename)+'" title="删除">'+eeIcon('delete')+'</button>' +
                 '</div>' +
             '</div>' +
-            '<div class="img-actions">' +
-                '<a href="'+escHtml(safeUrl(img.url))+'" target="_blank" rel="noopener" class="btn btn-outline-primary" title="查看">'+eeIcon('eye-outline')+'</a>' +
-                '<button type="button" class="btn btn-outline-info act-copy-url" data-url="'+escHtml(img.url)+'" title="复制链接">'+eeIcon('content-copy')+'</button>' +
-                '<button type="button" class="btn btn-outline-danger act-delete-img" data-id="'+img.id+'" data-filename="'+escHtml(img.filename)+'" title="删除">'+eeIcon('delete')+'</button>' +
+            '<div class="meta">' +
+                '<div class="name" title="'+escHtml(img.filename)+'">'+escHtml(img.filename)+'</div>' +
+                '<div class="small muted">'+formatSize(img.size)+' · '+escHtml(img.created_at)+'<br>'+escHtml(img.username || '游客')+' · IP '+escHtml(img.ip || '-')+'</div>' +
             '</div>' +
         '</div>';
         grid.append(card);
     });
     // 绑定图片加载失败处理
-    grid.find('img.img-thumb-img').on('error', function(){
-        $(this).replaceWith('<span class="img-thumb-placeholder">'+eeIcon('image-broken')+'</span>');
+    grid.find('img.thumb-img').on('error', function(){
+        $(this).replaceWith('<div style="'+phStyle+'">'+eeIcon('image-broken')+'</div>');
     });
     syncCheckAll();
 }
@@ -535,12 +471,6 @@ function toggleRow(id, checked){
     } else {
         _selectedIds.delete(id);
     }
-    // 同步卡片选中样式
-    $('.img-check').each(function(){
-        if(parseInt($(this).val(), 10) === id){
-            $(this).closest('.img-card').toggleClass('selected', checked);
-        }
-    });
     updateBatchBar();
 }
 
@@ -552,11 +482,9 @@ function toggleAll(master){
         if(checked){
             _selectedIds.add(id);
             this.checked = true;
-            $(this).closest('.img-card').addClass('selected');
         } else {
             _selectedIds.delete(id);
             this.checked = false;
-            $(this).closest('.img-card').removeClass('selected');
         }
     });
     updateBatchBar();
@@ -581,13 +509,12 @@ function syncCheckAll(){
 function updateBatchBar(){
     var count = _selectedIds.size;
     $('#selectedCount').text(count);
-    $('#batchBar').toggle(count > 0);
+    $('#batchBar').css('display', count > 0 ? 'flex' : 'none');
 }
 
 function clearSelection(){
     _selectedIds.clear();
     $('.img-check').prop('checked', false);
-    $('.img-card').removeClass('selected');
     $('#checkAll').prop('checked', false).prop('indeterminate', false);
     updateBatchBar();
 }
@@ -597,7 +524,7 @@ function batchDeleteSelected(){
     var ids = Array.from(_selectedIds);
     Swal.fire({
         title:'确认批量删除',
-        html:'确定要删除选中的 <strong style="color:#ef4444;">'+ids.length+'</strong> 张图片吗？<br><span class="text-muted" style="font-size:13px;">该操作仅删除数据库记录，不可恢复！</span>',
+        html:'确定要删除选中的 <strong style="color:#ef4444;">'+ids.length+'</strong> 张图片吗？<br><span style="color:var(--muted);font-size:13px;">该操作仅删除数据库记录，不可恢复！</span>',
         icon:'warning',
         showCancelButton:true,
         confirmButtonText:'确认删除',
@@ -630,25 +557,25 @@ function renderPagination(data){
     var box = $('#imgPagination');
     box.empty();
     if(data.totalPages <= 1) return;
-    var nav = $('<nav><ul class="pagination mb-0"></ul></nav>');
-    var ul = nav.find('ul');
     // 移除内联 onclick，改用 data-page + 事件委托
-    ul.append('<li class="page-item '+(data.page<=1?'disabled':'')+'"><a class="page-link" href="javascript:void(0)" data-page="'+(data.page-1)+'">上一页</a></li>');
+    var prev = '<button type="button" class="btn sm page-link" data-page="'+(data.page-1)+'"'+(data.page<=1?' disabled':'')+'>上一页</button>';
+    var next = '<button type="button" class="btn sm page-link" data-page="'+(data.page+1)+'"'+(data.page>=data.totalPages?' disabled':'')+'>下一页</button>';
+    var nums = '';
     var start = Math.max(1, data.page - 2);
     var end = Math.min(data.totalPages, data.page + 2);
     if(start > 1){
-        ul.append('<li class="page-item"><a class="page-link" href="javascript:void(0)" data-page="1">1</a></li>');
-        if(start > 2) ul.append('<li class="page-item disabled"><span class="page-link">...</span></li>');
+        nums += '<button type="button" class="btn sm page-link" data-page="1">1</button>';
+        if(start > 2) nums += '<span class="small muted">…</span>';
     }
     for(var p = start; p <= end; p++){
-        ul.append('<li class="page-item '+(p===data.page?'active':'')+'"><a class="page-link" href="javascript:void(0)" data-page="'+p+'">'+p+'</a></li>');
+        nums += '<button type="button" class="btn sm page-link'+(p===data.page?' primary':'')+'" data-page="'+p+'"'+(p===data.page?' aria-current="page"':'')+'>'+p+'</button>';
     }
     if(end < data.totalPages){
-        if(end < data.totalPages - 1) ul.append('<li class="page-item disabled"><span class="page-link">...</span></li>');
-        ul.append('<li class="page-item"><a class="page-link" href="javascript:void(0)" data-page="'+data.totalPages+'">'+data.totalPages+'</a></li>');
+        if(end < data.totalPages - 1) nums += '<span class="small muted">…</span>';
+        nums += '<button type="button" class="btn sm page-link" data-page="'+data.totalPages+'">'+data.totalPages+'</button>';
     }
-    ul.append('<li class="page-item '+(data.page>=data.totalPages?'disabled':'')+'"><a class="page-link" href="javascript:void(0)" data-page="'+(data.page+1)+'">下一页</a></li>');
-    box.append(nav);
+    var info = '<span class="small muted">第 '+data.page+' / '+data.totalPages+' 页 · 每页 '+data.perPage+'</span>';
+    box.append(prev + nums + info + next);
 }
 
 function resetFilter(triggerBtn){

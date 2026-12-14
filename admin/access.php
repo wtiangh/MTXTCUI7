@@ -104,172 +104,121 @@ unset($g);
 <script>(function(){try{var t=localStorage.getItem('admin_theme')||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>访问控制 - <?php echo $lang->admin->title;?></title>
-<link rel="stylesheet" href="style/css/admin.css?v=20261214ui3">
-<style>html,body{height:100%;margin:0}body{overflow:auto}.admin-content{padding:16px 28px!important}</style>
+<link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261214d">
 </head>
 <body>
 <?php echo icon_sprite(); ?>
-<div class="admin-content">
+<main class="main">
 
-  <div class="page-title">
-    <?php echo icon('shield-lock-outline'); ?> 访问控制
-  </div>
-
-  <div class="row">
-    <div class="col-12">
-      <!-- 当前配置状态 -->
-      <div class="card mb-4">
-        <div class="card-header">
-          <div class="card-title"><?php echo icon('shield-check-outline'); ?> 当前配置状态</div>
-        </div>
-        <div class="card-body">
-          <div class="row">
-            <div class="col-md-6 mb-3">
-              <div class="d-flex align-items-center" style="gap:14px;padding:14px;border-radius:10px;background:#f8fafc;border:1px solid var(--color-border);">
-                <div style="width:44px;height:44px;border-radius:10px;background:#eff6ff;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                  <span style="font-size:22px;color:#3b82f6;"><?php echo icon('format-list-group'); ?></span>
-                </div>
-                <div>
-                  <div style="font-size:12px;color:var(--color-text-muted);">访客可用接口分组</div>
-                  <div style="font-size:15px;font-weight:600;color:var(--color-text-primary);margin-top:2px;" id="statusGroupName">
-                    <?php if($guestGroupId > 0): ?>
-                      <?php
-                        $grpName = '';
-                        foreach($groups as $g){ if((int)$g['id']===$guestGroupId){ $grpName = $g['name']; break; } }
-                      ?>
-                      <?php echo $grpName ? htmlspecialchars($grpName) : '分组(ID:'.$guestGroupId.')'; ?>
-                    <?php else: ?>
-                      不限制（跟随系统启用接口）
-                    <?php endif; ?>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="col-md-6 mb-3">
-              <div class="d-flex align-items-center" style="gap:14px;padding:14px;border-radius:10px;background:#f8fafc;border:1px solid var(--color-border);">
-                <div style="width:44px;height:44px;border-radius:10px;background:<?php echo $guestHideLocalChecked?'#fef2f2':'#f0fdf4';?>;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                  <span style="font-size:22px;color:<?php echo $guestHideLocalChecked?'#ef4444':'#10b981';?>;"><?php echo icon($guestHideLocalChecked?'cloud-off-outline':'cloud-upload-outline'); ?></span>
-                </div>
-                <div>
-                  <div style="font-size:12px;color:var(--color-text-muted);">访客本地上传</div>
-                  <div style="font-size:15px;font-weight:600;color:var(--color-text-primary);margin-top:2px;" id="statusHideLocal">
-                    <?php echo $guestHideLocalChecked ? '已强制隐藏' : '允许显示'; ?>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 配置表单 -->
-      <div class="card mb-4">
-        <div class="card-header">
-          <div class="card-title"><?php echo icon('cog-outline'); ?> 访问控制配置</div>
-        </div>
-        <div class="card-body">
-          <form id="accessConfigForm">
-            <!-- 接口分组选择 -->
-            <div class="d-flex align-items-center justify-content-between py-3 border-bottom">
-              <div class="d-flex align-items-start" style="gap:14px;">
-                <div style="width:44px;height:44px;border-radius:10px;background:#eff6ff;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                  <span style="font-size:22px;color:#3b82f6;"><?php echo icon('format-list-group'); ?></span>
-                </div>
-                <div>
-                  <div style="font-size:15px;font-weight:600;color:#1e293b;">访客可用接口分组</div>
-                  <div style="font-size:13px;color:#64748b;margin-top:2px;">选择未登录用户可使用的接口分组。选择「不限制」时访客可使用后台所有已启用的接口。</div>
-                </div>
-              </div>
-              <div style="min-width:220px;">
-                <select class="form-select" name="guest_group_id" id="selectGuestGroup" style="font-size:14px;">
-                  <option value="0" <?php echo $guestGroupId===0?'selected':'';?>>不限制（跟随系统）</option>
-                  <?php foreach($groups as $g): ?>
-                    <option value="<?php echo (int)$g['id'];?>" <?php echo $guestGroupId===(int)$g['id']?'selected':'';?>><?php echo htmlspecialchars($g['name']);?>（<?php echo (int)$g['items_count'];?>个接口）</option>
-                  <?php endforeach; ?>
-                </select>
-              </div>
-            </div>
-
-            <!-- 本地上传隐藏开关 -->
-            <div class="d-flex align-items-center justify-content-between py-3">
-              <div class="d-flex align-items-start" style="gap:14px;">
-                <div style="width:44px;height:44px;border-radius:10px;background:#fffbeb;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                  <span style="font-size:22px;color:#f59e0b;"><?php echo icon('cloud-off-outline'); ?></span>
-                </div>
-                <div>
-                  <div style="font-size:15px;font-weight:600;color:#1e293b;">强制隐藏访客本地上传</div>
-                  <div style="font-size:13px;color:#64748b;margin-top:2px;">开启后未登录用户将无法使用本地上传接口，即使该接口在所选分组中已启用。建议开启以节省服务器存储空间。</div>
-                </div>
-              </div>
-              <div class="form-check form-switch" style="margin-bottom:0;">
-                <input class="form-check-input" type="checkbox" name="guest_hide_local" value="1" id="switchGuestHideLocal" <?php echo $guestHideLocalChecked?'checked':'';?>>
-                <label class="form-check-label" for="switchGuestHideLocal"></label>
-              </div>
-            </div>
-
-            <!-- 保存按钮 -->
-            <div class="mt-3 d-flex gap-2 align-items-center">
-              <button type="button" class="btn btn-primary" id="accessSaveBtn" onclick="saveConfig()"><?php echo icon('content-save'); ?> 保存配置</button>
-            </div>
-            <input type="hidden" name="action" value="save">
-          </form>
-        </div>
-      </div>
-
-      <!-- 接口分组列表 -->
-      <div class="card mb-4">
-        <div class="card-header">
-          <div class="card-title"><?php echo icon('folder-multiple-outline'); ?> 接口分组列表（共 <?php echo count($groups);?> 个）</div>
-        </div>
-        <div class="card-body" style="padding:0;">
-          <?php if(empty($groups)): ?>
-          <div class="empty-state">
-            <?php echo icon('folder-off-outline'); ?>
-            <p>暂无接口分组</p>
-            <p style="font-size:13px;">请先在「接口分组管理」中创建分组</p>
-          </div>
-          <?php else: ?>
-          <div class="table-responsive">
-            <table class="table align-middle" style="margin-bottom:0;">
-              <thead>
-                <tr style="background:#f8fafc;">
-                  <th style="font-size:13px;font-weight:600;color:var(--color-text-muted);padding:10px 16px;width:60px;">ID</th>
-                  <th style="font-size:13px;font-weight:600;color:var(--color-text-muted);padding:10px 16px;">分组名称</th>
-                  <th style="font-size:13px;font-weight:600;color:var(--color-text-muted);padding:10px 16px;">描述</th>
-                  <th style="font-size:13px;font-weight:600;color:var(--color-text-muted);padding:10px 16px;width:120px;">接口数量</th>
-                  <th style="font-size:13px;font-weight:600;color:var(--color-text-muted);padding:10px 16px;width:110px;">当前状态</th>
-                </tr>
-              </thead>
-              <tbody>
-                <?php foreach($groups as $g): ?>
-                <tr>
-                  <td style="padding:10px 16px;font-size:13px;color:var(--color-text-muted);"><?php echo (int)$g['id'];?></td>
-                  <td style="padding:10px 16px;font-size:14px;font-weight:600;color:var(--color-text-primary);"><?php echo htmlspecialchars($g['name']);?></td>
-                  <td style="padding:10px 16px;font-size:13px;color:var(--color-text-muted);"><?php echo $g['description']?htmlspecialchars($g['description']):'<span class="text-muted">-</span>';?></td>
-                  <td style="padding:10px 16px;">
-                    <span class="badge bg-primary-subtle text-primary" style="font-size:12px;padding:4px 10px;border-radius:8px;"><?php echo icon('power-plug', 'me-1'); ?><?php echo (int)$g['items_count'];?> 个</span>
-                  </td>
-                  <td style="padding:10px 16px;">
-                    <?php if($guestGroupId===(int)$g['id']): ?>
-                      <span class="badge bg-success-subtle text-success" style="font-size:12px;padding:4px 10px;border-radius:8px;"><?php echo icon('check-circle', 'me-1'); ?>已选用</span>
-                    <?php else: ?>
-                      <span class="text-muted" style="font-size:12px;">-</span>
-                    <?php endif; ?>
-                  </td>
-                </tr>
-                <?php endforeach; ?>
-              </tbody>
-            </table>
-          </div>
-          <?php endif; ?>
-        </div>
-      </div>
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Admin · Access</span>
+      <h2>访问控制</h2>
     </div>
   </div>
 
-</div>
+  <!-- 当前配置状态 -->
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="small muted" style="font-weight:800">当前配置状态 · 访客可用接口分组</div>
+      <div style="font:800 22px var(--mono);margin-top:6px" id="statusGroupName">
+        <?php if($guestGroupId > 0): ?>
+          <?php
+            $grpName = '';
+            foreach($groups as $g){ if((int)$g['id']===$guestGroupId){ $grpName = $g['name']; break; } }
+          ?>
+          <?php echo $grpName ? htmlspecialchars($grpName) : '分组(ID:'.$guestGroupId.')'; ?>
+        <?php else: ?>
+          不限制（跟随系统启用接口）
+        <?php endif; ?>
+      </div>
+    </div>
+    <div class="card">
+      <div class="small muted" style="font-weight:800">当前配置状态 · 访客本地上传</div>
+      <div style="font:800 22px var(--mono);margin-top:6px" id="statusHideLocal"><?php echo $guestHideLocalChecked ? '已强制隐藏' : '允许显示'; ?></div>
+    </div>
+  </div>
+
+  <!-- 配置表单 -->
+  <div class="card" style="margin-bottom:16px">
+    <h3><?php echo icon('cog-outline'); ?> 访问控制配置</h3>
+    <form id="accessConfigForm">
+      <!-- 接口分组选择 -->
+      <div class="field">
+        <label class="fl">访客可用接口分组</label>
+        <select name="guest_group_id" id="selectGuestGroup">
+          <option value="0" <?php echo $guestGroupId===0?'selected':'';?>>不限制（跟随系统）</option>
+          <?php foreach($groups as $g): ?>
+            <option value="<?php echo (int)$g['id'];?>" <?php echo $guestGroupId===(int)$g['id']?'selected':'';?>><?php echo htmlspecialchars($g['name']);?>（<?php echo (int)$g['items_count'];?>个接口）</option>
+          <?php endforeach; ?>
+        </select>
+        <div class="hint">选择未登录用户可使用的接口分组。选择「不限制」时访客可使用后台所有已启用的接口。</div>
+      </div>
+
+      <!-- 本地上传隐藏开关 -->
+      <div class="setrow">
+        <div class="grow">
+          <h4>强制隐藏访客本地上传</h4>
+          <p>开启后未登录用户将无法使用本地上传接口，即使该接口在所选分组中已启用。建议开启以节省服务器存储空间。</p>
+        </div>
+        <label class="switch"><input type="checkbox" name="guest_hide_local" value="1" id="switchGuestHideLocal" <?php echo $guestHideLocalChecked?'checked':'';?>><i></i></label>
+      </div>
+
+      <!-- 保存按钮 -->
+      <div style="margin-top:14px">
+        <button type="button" class="btn primary" id="accessSaveBtn" onclick="saveConfig()"><?php echo icon('content-save'); ?> 保存配置</button>
+      </div>
+      <input type="hidden" name="action" value="save">
+    </form>
+  </div>
+
+  <!-- 接口分组列表 -->
+  <h3 style="margin:0 0 14px"><?php echo icon('folder-multiple-outline'); ?> 接口分组列表（共 <?php echo count($groups);?> 个）</h3>
+  <?php if(empty($groups)): ?>
+  <div class="card empty">
+    <?php echo icon('folder-off-outline'); ?>
+    <div>暂无接口分组</div>
+    <div class="small muted">请先在「接口分组管理」中创建分组</div>
+  </div>
+  <?php else: ?>
+  <div class="listcard">
+    <div class="table-scroll">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>分组名称</th>
+            <th>描述</th>
+            <th>接口数量</th>
+            <th>当前状态</th>
+          </tr>
+        </thead>
+        <tbody>
+          <?php foreach($groups as $g): ?>
+          <tr>
+            <td data-l="ID"><span class="mono muted"><?php echo (int)$g['id'];?></span></td>
+            <td data-l="分组名称"><b><?php echo htmlspecialchars($g['name']);?></b></td>
+            <td data-l="描述"><?php echo $g['description']?htmlspecialchars($g['description']):'<span class="muted">-</span>';?></td>
+            <td data-l="接口数量"><span class="tag blue"><?php echo icon('power-plug'); ?><?php echo (int)$g['items_count'];?> 个</span></td>
+            <td data-l="当前状态">
+              <?php if($guestGroupId===(int)$g['id']): ?>
+                <span class="tag ok"><?php echo icon('check-circle'); ?>已选用</span>
+              <?php else: ?>
+                <span class="muted">-</span>
+              <?php endif; ?>
+            </td>
+          </tr>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <?php endif; ?>
+
+</main>
 
 <script src="style/js/jquery.min.js"></script>
 <script src="style/js/sweetalert2.min.js"></script>
@@ -314,7 +263,7 @@ function saveConfig(){
         var btnHtml = btn ? btn.innerHTML : '';
         if(btn) {
             btn.disabled = true;
-            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>保存中...';
+            btn.innerHTML = '保存中…';
         }
         var restoreBtn = function(){
             if(btn) { btn.disabled = false; btn.innerHTML = btnHtml; }
@@ -356,18 +305,6 @@ function updateStatusDisplay(){
     var hideLocal = document.getElementById('switchGuestHideLocal').checked;
     var statusEl = document.getElementById('statusHideLocal');
     statusEl.textContent = hideLocal ? '已强制隐藏' : '允许显示';
-    // 更新图标容器颜色
-    var iconBox = statusEl.closest('.d-flex').querySelector('div[style*="border-radius:10px"]');
-    var iconSpan = iconBox.querySelector('span');
-    if(hideLocal){
-        iconBox.style.background = '#fef2f2';
-        iconSpan.style.color = '#ef4444';
-        iconSpan.innerHTML = eeIcon('cloud-off-outline');
-    } else {
-        iconBox.style.background = '#f0fdf4';
-        iconSpan.style.color = '#10b981';
-        iconSpan.innerHTML = eeIcon('cloud-upload-outline');
-    }
 }
 </script>
 </body>

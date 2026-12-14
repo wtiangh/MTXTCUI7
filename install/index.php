@@ -60,54 +60,43 @@ function install_version() {
 function envCheck($label, $required, $current, $ok, $desc='', $level='info'){
 	// level: ok|fail|warn
 	if($ok){
-		$cls = 'env-ok';
-		$icon = 'mdi-check-circle';
+		$cls = 'ok';
 		$statusText = '通过';
 	} elseif($required){
-		$cls = 'env-fail';
-		$icon = 'mdi-close-circle';
+		$cls = 'bad';
 		$statusText = '不通过';
 	} else {
-		$cls = 'env-warn';
-		$icon = 'mdi-alert-circle';
+		$cls = 'warn';
 		$statusText = '建议开启';
 	}
 	return [
 		'label' => $label, 'required' => $required, 'current' => $current,
-		'ok' => $ok, 'desc' => $desc, 'cls' => $cls, 'icon' => $icon, 'statusText' => $statusText,
+		'ok' => $ok, 'desc' => $desc, 'cls' => $cls, 'statusText' => $statusText,
 	];
 }
 
 function checkfunc($f,$m = false) {
 	if (function_exists($f)) {
-		return '<span class="text-success"><i class="mdi mdi-check-circle"></i> 支持</span>';
+		return '支持';
 	} else {
-		if ($m == false) {
-			return '<span class="text-warning"><i class="mdi mdi-alert-circle"></i> 不支持</span>';
-		} else {
-			return '<span class="text-danger"><i class="mdi mdi-close-circle"></i> 不支持</span>';
-		}
+		return '不支持';
 	}
 }
 
 function checkclass($f,$m = false) {
 	if (class_exists($f)) {
-		return '<span class="text-success"><i class="mdi mdi-check-circle"></i> 支持</span>';
+		return '支持';
 	} else {
-		if ($m == false) {
-			return '<span class="text-warning"><i class="mdi mdi-alert-circle"></i> 不支持</span>';
-		} else {
-			return '<span class="text-danger"><i class="mdi mdi-close-circle"></i> 不支持</span>';
-		}
+		return '不支持';
 	}
 }
 
 function checkext($ext, $required=true){
 	$loaded = extension_loaded($ext);
 	if($loaded){
-		return envCheck(ucfirst($ext).' 扩展', $required, '<span class="text-success">已安装</span>', true, 'PHP '.$ext.' 扩展');
+		return envCheck(ucfirst($ext).' 扩展', $required, '已安装', true, 'PHP '.$ext.' 扩展');
 	} else {
-		return envCheck(ucfirst($ext).' 扩展', $required, '<span class="text-danger">未安装</span>', false, 'PHP '.$ext.' 扩展');
+		return envCheck(ucfirst($ext).' 扩展', $required, '未安装', false, 'PHP '.$ext.' 扩展');
 	}
 }
 
@@ -125,9 +114,7 @@ $stepPercent = isset($stepPercents[$currentStep-1]) ? $stepPercents[$currentStep
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>安装向导 - 图床系统</title>
 <link rel="stylesheet" href="../admin/style/css/sweetalert2.min.css">
-<link href="../assets/css/ui3-icons.css" rel="stylesheet">
 <link href="../assets/css/ui3.css" rel="stylesheet">
-<link href="../assets/css/ui3-legacy.css" rel="stylesheet">
 </head>
 <body>
 <header class="site">
@@ -140,68 +127,44 @@ $stepPercent = isset($stepPercents[$currentStep-1]) ? $stepPercents[$currentStep
   </div>
 </header>
 
-<div class="install-wrapper">
+<div class="install">
 
-	<!-- 头部 -->
-	<div class="install-header">
-		<div class="logo-icon"><i class="mdi mdi-cloud-upload"></i></div>
-		<h1>图床系统安装向导</h1>
-		<p>PHP + MySQL 驱动的现代化图床管理系统</p>
+	<!-- 页内 logo + 标题 + 步骤说明 -->
+	<a class="logo" href="../index.php"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3 3L16 12l3 3"/></svg></span><span>图床系统<em>安装向导</em></span></a>
+	<h1 style="font-size:28px;margin:18px 0 4px">安装向导</h1>
+	<p class="muted small" style="margin:0">第 <?php echo $currentStep; ?> / <?php echo count($stepLabels); ?> 步 · <?php echo $stepLabels[$currentStep-1]; ?> · 进度 <?php echo $stepPercent; ?>%</p>
+
+	<!-- 步进条 -->
+	<div class="stepbar">
+		<?php for($si=0; $si<6; $si++): ?><i class="<?php echo $currentStep>=$si+1?'done':''; ?>"></i><?php endfor; ?>
+	</div>
+	<div class="stepnames">
+		<?php for($si=0; $si<6; $si++): ?><span class="<?php echo $currentStep==$si+1?'on':''; ?>"><?php echo ($si+1).'. '.$stepLabels[$si]; ?></span><?php endfor; ?>
 	</div>
 
-	<!-- 步进器 -->
-	<div class="stepper">
-		<?php for($si=0; $si<6; $si++): ?>
-		<div class="step-item <?php echo $currentStep>$si+1?'done':''; ?> <?php echo $currentStep==$si+1?'active':''; ?>">
-			<div class="step-circle">
-				<?php if($currentStep>$si+1): ?><i class="mdi mdi-check"></i><?php else: echo $si+1; endif; ?>
-			</div>
-			<span class="step-label"><?php echo $stepLabels[$si]; ?></span>
-		</div>
-		<?php if($si<5): ?>
-		<div class="step-line <?php echo $currentStep>$si+1?'done':''; ?>"></div>
-		<?php endif; ?>
-		<?php endfor; ?>
-	</div>
-	<div class="step-meta">第 <?php echo $currentStep; ?>/<?php echo count($stepLabels); ?> 步 · 进度 <?php echo $stepPercent; ?>%</div>
-
-	<!-- 卡片 -->
-	<div class="install-card">
-		<div class="card-progress-bar"><div class="bar-fill" style="width:<?php echo $stepPercent; ?>%"></div></div>
+	<!-- 内容卡 -->
+	<div class="card">
 
 <?php if($do=='0'){ ?>
 		<!-- 步骤1: 协议说明 -->
-		<div class="card-header-custom">
-			<i class="mdi mdi-file-document-outline"></i>
-			<h3>安装协议与说明</h3>
+		<h3>安装协议与说明</h3>
+		<?php if(isset($installed) && $installed): ?>
+		<div class="result-bad">系统已安装。如需重新安装，请先删除 <code>install/install.lock</code> 文件！</div>
+		<?php endif; ?>
+
+		<div class="note">欢迎使用图床系统！本系统采用 PHP + MySQL 开发，支持 46+ 图床接口、S3 存储、用户中心和邮件验证。请按向导逐步完成安装。</div>
+
+		<div class="doc-card" style="margin:16px 0;max-height:220px;overflow-y:auto">
+			<p><strong>授权声明：</strong>本系统是免费可商用的建站系统。您出于自愿而使用本系统，必须了解使用的风险，系统不提供任何形式的使用担保，也不承担任何因使用而产生问题的相关责任。</p>
+			<p><strong>注意事项：</strong></p>
+			<p>1. 本系统采用伪静态，若主机不支持伪静态请勿使用<br>
+			2. Apache 服务器只需开启伪静态功能，系统已配置好<br>
+			3. Nginx 服务器需按 readme.txt 中的规则配置伪静态</p>
 		</div>
-		<div class="card-body-custom">
-			<?php if(isset($installed) && $installed): ?>
-			<div class="alert-install alert-install-danger">
-				<i class="mdi mdi-alert-circle"></i>
-				<div>系统已安装。如需重新安装，请先删除 <code>install/install.lock</code> 文件！</div>
-			</div>
-			<?php endif; ?>
 
-			<div class="alert-install alert-install-info">
-				<i class="mdi mdi-information-outline"></i>
-				<div>欢迎使用图床系统！本系统采用 PHP + MySQL 开发，支持 46+ 图床接口、S3 存储、用户中心和邮件验证。请按向导逐步完成安装。</div>
-			</div>
-
-			<div style="background:var(--surface2); border:1px solid var(--line); border-radius:10px; padding:16px; max-height:200px; overflow-y:auto; font-size:13px; color:var(--muted); line-height:1.7; margin-bottom:20px;">
-				<strong>授权声明：</strong>本系统是免费可商用的建站系统。您出于自愿而使用本系统，必须了解使用的风险，系统不提供任何形式的使用担保，也不承担任何因使用而产生问题的相关责任。<br><br>
-				<strong>注意事项：</strong><br>
-				1. 本系统采用伪静态，若主机不支持伪静态请勿使用<br>
-				2. Apache 服务器只需开启伪静态功能，系统已配置好<br>
-				3. Nginx 服务器需按 readme.txt 中的规则配置伪静态
-			</div>
-
-			<div class="nav-btns">
-				<span></span>
-				<a class="btn-install btn-install-primary" href="index.php?do=1">
-					开始安装 <i class="mdi mdi-arrow-right"></i>
-				</a>
-			</div>
+		<div style="display:flex;gap:10px;margin-top:24px;flex-wrap:wrap">
+			<span style="flex:1"></span>
+			<a class="btn primary" href="index.php?do=1">开始安装 →</a>
 		</div>
 
 <?php } elseif($do=='1'){
@@ -395,187 +358,163 @@ $envAllOk = $phpVerOk && $permAllOk;
 foreach($extChecks as $c){ if($c['required'] && !$c['ok']) $envAllOk = false; }
 foreach($funcChecks as $c){ if($c['required'] && !$c['ok']) $envAllOk = false; }
 ?>
-		<div class="card-header-custom">
-			<i class="mdi mdi-clipboard-check-outline"></i>
-			<h3>环境检测</h3>
-		</div>
-		<div class="card-body-custom">
+		<h3>环境检测</h3>
 
-			<!-- PHP 版本 -->
-			<div class="env-section-title"><i class="mdi mdi-language-php"></i> PHP 版本</div>
-			<table class="env-table">
-				<thead><tr><th style="width:30%">检测项</th><th style="width:15%">需求</th><th style="width:15%">当前</th><th style="width:40%">说明</th></tr></thead>
+		<!-- PHP 版本 -->
+		<h4 style="margin:18px 0 10px">PHP 版本</h4>
+		<div class="table-scroll" style="overflow-x:auto">
+			<table class="tbl">
+				<thead><tr><th>检测项</th><th>需求</th><th>当前</th><th>结果</th></tr></thead>
 				<tbody>
 					<tr>
-							<td>PHP 版本</td>
-							<td><span class="env-fail">≥ 8.5 必须</span></td>
-							<td class="<?php echo $phpVerOk?'env-ok':'env-fail'; ?>"><?php echo $phpVer; ?></td>
-							<td><?php echo $phpVerOk ? '版本符合规范要求' : 'PHP 版本过低，请升级到 8.5+'; ?></td>
-						</tr>
+						<td data-l="检测项">PHP 版本<div class="small muted"><?php echo $phpVerOk ? '版本符合规范要求' : 'PHP 版本过低，请升级到 8.5+'; ?></div></td>
+						<td data-l="需求">≥ 8.5 必须</td>
+						<td data-l="当前" class="mono"><?php echo $phpVer; ?></td>
+						<td data-l="结果"><span class="tag <?php echo $phpVerOk?'ok':'bad'; ?>"><?php echo $phpVerOk?'通过':'不通过'; ?></span></td>
+					</tr>
 				</tbody>
 			</table>
+		</div>
 
-			<div style="height:16px"></div>
-
-			<!-- PHP 扩展 -->
-			<div class="env-section-title"><i class="mdi mdi-package-variant-closed"></i> PHP 扩展检测</div>
-			<table class="env-table">
-				<thead><tr><th style="width:30%">扩展</th><th style="width:15%">需求</th><th style="width:15%">状态</th><th style="width:40%">用途</th></tr></thead>
+		<!-- PHP 扩展 -->
+		<h4 style="margin:18px 0 10px">PHP 扩展</h4>
+		<div class="table-scroll" style="overflow-x:auto">
+			<table class="tbl">
+				<thead><tr><th>检测项</th><th>需求</th><th>当前</th><th>结果</th></tr></thead>
 				<tbody>
 					<?php foreach($extChecks as $c): ?>
 					<tr>
-						<td><?php echo $c['label']; ?></td>
-						<td><?php echo $c['required']?'<span class="env-fail">必须</span>':'<span class="env-warn">建议</span>'; ?></td>
-						<td class="<?php echo $c['cls']; ?>"><?php echo $c['current']; ?></td>
-						<td><?php echo $c['desc']; ?></td>
+						<td data-l="检测项"><?php echo $c['label']; ?><div class="small muted"><?php echo $c['desc']; ?></div></td>
+						<td data-l="需求"><?php echo $c['required']?'必须':'建议'; ?></td>
+						<td data-l="当前" class="mono"><?php echo $c['current']; ?></td>
+						<td data-l="结果"><span class="tag <?php echo $c['cls']; ?>"><?php echo $c['statusText']; ?></span></td>
 					</tr>
 					<?php endforeach; ?>
 				</tbody>
 			</table>
+		</div>
 
-			<div style="height:16px"></div>
-
-			<!-- PHP 函数 -->
-			<div class="env-section-title"><i class="mdi mdi-function"></i> PHP 函数检测</div>
-			<table class="env-table">
-				<thead><tr><th style="width:30%">函数</th><th style="width:15%">需求</th><th style="width:15%">状态</th><th style="width:40%">用途</th></tr></thead>
+		<!-- PHP 函数 -->
+		<h4 style="margin:18px 0 10px">PHP 函数</h4>
+		<div class="table-scroll" style="overflow-x:auto">
+			<table class="tbl">
+				<thead><tr><th>检测项</th><th>需求</th><th>当前</th><th>结果</th></tr></thead>
 				<tbody>
 					<?php foreach($funcChecks as $c): ?>
 					<tr>
-						<td><code><?php echo $c['label']; ?></code></td>
-						<td><?php echo $c['required']?'<span class="env-fail">必须</span>':'<span class="env-warn">建议</span>'; ?></td>
-						<td class="<?php echo $c['cls']; ?>"><?php echo $c['current']; ?></td>
-						<td><?php echo $c['desc']; ?></td>
+						<td data-l="检测项"><code><?php echo $c['label']; ?></code><div class="small muted"><?php echo $c['desc']; ?></div></td>
+						<td data-l="需求"><?php echo $c['required']?'必须':'建议'; ?></td>
+						<td data-l="当前" class="mono"><?php echo $c['current']; ?></td>
+						<td data-l="结果"><span class="tag <?php echo $c['cls']; ?>"><?php echo $c['statusText']; ?></span></td>
 					</tr>
 					<?php endforeach; ?>
 				</tbody>
 			</table>
+		</div>
 
-			<div style="height:16px"></div>
-
-			<!-- PHP 配置项 -->
-			<div class="env-section-title"><i class="mdi mdi-tune"></i> PHP 配置项</div>
-			<table class="env-table">
-				<thead><tr><th style="width:30%">配置项</th><th style="width:15%">需求</th><th style="width:15%">当前值</th><th style="width:40%">说明</th></tr></thead>
+		<!-- PHP 配置项 -->
+		<h4 style="margin:18px 0 10px">PHP 配置项</h4>
+		<div class="table-scroll" style="overflow-x:auto">
+			<table class="tbl">
+				<thead><tr><th>检测项</th><th>需求</th><th>当前</th><th>结果</th></tr></thead>
 				<tbody>
 					<?php foreach($cfgChecks as $c): ?>
 					<tr>
-						<td><code><?php echo $c['label']; ?></code></td>
-						<td><span class="env-warn">建议</span></td>
-						<td class="<?php echo $c['cls']; ?>"><?php echo $c['current']; ?></td>
-						<td><?php echo $c['desc']; ?></td>
+						<td data-l="检测项"><code><?php echo $c['label']; ?></code><div class="small muted"><?php echo $c['desc']; ?></div></td>
+						<td data-l="需求">建议</td>
+						<td data-l="当前" class="mono"><?php echo $c['current']; ?></td>
+						<td data-l="结果"><span class="tag <?php echo $c['cls']; ?>"><?php echo $c['statusText']; ?></span></td>
 					</tr>
 					<?php endforeach; ?>
 				</tbody>
 			</table>
+		</div>
 
-			<div style="height:16px"></div>
-
-			<!-- 目录权限 -->
-			<div class="env-section-title"><i class="mdi mdi-folder-lock-outline"></i> 目录权限检测</div>
-			<table class="env-table">
-				<thead><tr><th style="width:35%">路径</th><th style="width:15%">需求</th><th style="width:15%">状态</th><th style="width:35%">说明</th></tr></thead>
+		<!-- 目录权限 -->
+		<h4 style="margin:18px 0 10px">目录权限</h4>
+		<div class="table-scroll" style="overflow-x:auto">
+			<table class="tbl">
+				<thead><tr><th>检测项</th><th>需求</th><th>当前</th><th>结果</th></tr></thead>
 				<tbody>
 					<?php foreach($permResults as $pc): ?>
 					<tr>
-						<td><?php echo htmlspecialchars($pc['label']); ?></td>
-						<td><?php echo $pc['required']?'<span class="env-fail">必须</span>':'<span class="env-warn">建议</span>'; ?></td>
-						<td class="<?php echo $pc['ok']?'env-ok':'env-fail'; ?>"><?php echo $pc['ok']?'可写':'不可写'; ?></td>
-						<td><?php echo $pc['ok']?'权限正常':($pc['required']?'请 chmod 755 赋予写权限':'不影响安装，上传功能不可用'); ?></td>
+						<td data-l="检测项"><?php echo htmlspecialchars($pc['label']); ?><div class="small muted"><?php echo $pc['ok']?'权限正常':($pc['required']?'请 chmod 755 赋予写权限':'不影响安装，上传功能不可用'); ?></div></td>
+						<td data-l="需求"><?php echo $pc['required']?'必须':'建议'; ?></td>
+						<td data-l="当前" class="mono"><?php echo $pc['ok']?'可写':'不可写'; ?></td>
+						<td data-l="结果"><span class="tag <?php echo $pc['ok']?'ok':'bad'; ?>"><?php echo $pc['ok']?'通过':'不通过'; ?></span></td>
 					</tr>
 					<?php endforeach; ?>
 				</tbody>
 			</table>
+		</div>
 
-			<?php if(!$envAllOk): ?>
-			<div class="alert-install alert-install-danger" style="margin-top:16px;">
-				<i class="mdi mdi-alert-circle-outline"></i>
-				<div>
-					<strong>部分必须项未通过，无法继续安装！</strong><br>
-					请解决上述标记为「必须」的红色项后刷新此页面。<br>
-					<code style="font-size:12px;">chmod 755 . && chmod 755 ../ && chmod -R 777 ../api/upload/</code>
-				</div>
-			</div>
+		<?php if(!$envAllOk): ?>
+		<div class="result-bad" style="margin-top:16px">
+			<strong>部分必须项未通过，无法继续安装！</strong><br>
+			请解决上述标记为「必须」的项后刷新此页面。<br>
+			<code style="font-size:12px;">chmod 755 . &amp;&amp; chmod 755 ../ &amp;&amp; chmod -R 777 ../api/upload/</code>
+		</div>
+		<?php endif; ?>
+
+		<p class="small muted">必须项全部通过后「下一步」可用；建议项未达标不阻断安装。</p>
+
+		<div style="display:flex;gap:10px;margin-top:24px;flex-wrap:wrap">
+			<a class="btn" href="index.php?do=0">← 上一步</a>
+			<span style="flex:1"></span>
+			<?php if($envAllOk): ?>
+			<a class="btn primary" href="index.php?do=2">下一步 →</a>
+			<?php else: ?>
+			<button class="btn" disabled>环境不达标</button>
 			<?php endif; ?>
-
-			<div class="nav-btns">
-				<a class="btn-install btn-install-secondary" href="index.php?do=0"><i class="mdi mdi-arrow-left"></i> 上一步</a>
-				<?php if($envAllOk): ?>
-				<a class="btn-install btn-install-success" href="index.php?do=2">下一步 <i class="mdi mdi-arrow-right"></i></a>
-				<?php else: ?>
-				<button class="btn-install btn-install-secondary" disabled>环境不达标</button>
-				<?php endif; ?>
-			</div>
 		</div>
 
 <?php } elseif($do=='2'){ ?>
 		<!-- 步骤3: 数据库配置 -->
-		<div class="card-header-custom">
-			<i class="mdi mdi-database-plus-outline"></i>
-			<h3>数据库配置</h3>
+		<h3>数据库配置</h3>
+		<?php if(defined("SAE_ACCESSKEY")): ?>
+		<div class="note">检测到您使用的是 SAE 空间，支持一键安装。</div>
+		<div style="display:flex;gap:10px;margin-top:24px;flex-wrap:wrap">
+			<span style="flex:1"></span>
+			<a class="btn primary" href="?do=3">下一步 →</a>
 		</div>
-		<div class="card-body-custom">
-			<?php if(defined("SAE_ACCESSKEY")): ?>
-			<div class="alert-install alert-install-info">
-				<i class="mdi mdi-information-outline"></i>
-				<div>检测到您使用的是 SAE 空间，支持一键安装。</div>
-			</div>
-			<a class="btn-install btn-install-primary" href="?do=3">下一步 <i class="mdi mdi-arrow-right"></i></a>
-			<?php else: ?>
-			<div class="alert-install alert-install-info">
-				<i class="mdi mdi-database-outline"></i>
-				<div>请填写数据库连接信息。如果已手动配置好 <code>config.php</code>，可<a href="?do=3&jump=1" style="color:var(--brand);font-weight:600;">点击此处跳过</a>。</div>
-			</div>
-			<form action="?do=3" method="post">
+		<?php else: ?>
+		<div class="note">请填写数据库连接信息。如果已手动配置好 <code>config.php</code>，可<a href="?do=3&jump=1" style="color:var(--brand-text);font-weight:600">点击此处跳过</a>。</div>
+		<form action="?do=3" method="post">
 			<input type="hidden" name="csrf_token" value="<?php echo install_csrf_token();?>">
-			<div class="row">
-					<div class="col-md-8">
-						<div class="form-group-install">
-							<label>数据库地址</label>
-							<input type="text" class="form-control" name="db_host" value="localhost" placeholder="通常为 localhost 或 127.0.0.1">
-						</div>
-					</div>
-					<div class="col-md-4">
-						<div class="form-group-install">
-							<label>端口</label>
-							<input type="text" class="form-control" name="db_port" value="3306" placeholder="3306">
-						</div>
-					</div>
+			<div class="formgrid">
+				<div class="field">
+					<label class="fl" for="db_host">数据库地址</label>
+					<input id="db_host" type="text" name="db_host" value="localhost" placeholder="通常为 localhost 或 127.0.0.1">
 				</div>
-				<div class="row">
-					<div class="col-md-6">
-						<div class="form-group-install">
-							<label>数据库用户名</label>
-							<input type="text" class="form-control" name="db_user" placeholder="数据库用户名">
-						</div>
-					</div>
-					<div class="col-md-6">
-						<div class="form-group-install">
-							<label>数据库密码</label>
-							<input type="password" class="form-control" name="db_pwd" placeholder="数据库密码">
-						</div>
-					</div>
+				<div class="field">
+					<label class="fl" for="db_port">端口</label>
+					<input id="db_port" type="text" name="db_port" value="3306" placeholder="3306">
 				</div>
-				<div class="form-group-install">
-					<label>数据库名</label>
-					<input type="text" class="form-control" name="db_name" placeholder="数据库名称">
-					<div class="form-hint">请确保数据库已创建，且用户有访问权限</div>
+				<div class="field">
+					<label class="fl" for="db_user">数据库用户名</label>
+					<input id="db_user" type="text" name="db_user" placeholder="数据库用户名">
 				</div>
-				<div class="nav-btns">
-					<a class="btn-install btn-install-secondary" href="index.php?do=1"><i class="mdi mdi-arrow-left"></i> 上一步</a>
-					<button type="submit" class="btn-install btn-install-primary">保存配置 <i class="mdi mdi-content-save"></i></button>
+				<div class="field">
+					<label class="fl" for="db_pwd">数据库密码</label>
+					<input id="db_pwd" type="password" name="db_pwd" placeholder="数据库密码">
 				</div>
-			</form>
-			<?php endif; ?>
-		</div>
+				<div class="field full">
+					<label class="fl" for="db_name">数据库名</label>
+					<input id="db_name" type="text" name="db_name" placeholder="数据库名称">
+					<div class="hint">请确保数据库已创建，且用户有访问权限</div>
+				</div>
+			</div>
+			<div style="display:flex;gap:10px;margin-top:24px;flex-wrap:wrap">
+				<a class="btn" href="index.php?do=1">← 上一步</a>
+				<span style="flex:1"></span>
+				<button type="submit" class="btn primary">保存配置</button>
+			</div>
+		</form>
+		<?php endif; ?>
 
 <?php } elseif($do=='3'){ ?>
 		<!-- 步骤3: 保存数据库 -->
-		<div class="card-header-custom">
-			<i class="mdi mdi-database-check-outline"></i>
-			<h3>数据库连接</h3>
-		</div>
-		<div class="card-body-custom">
+		<h3>数据库连接</h3>
 <?php
 require __DIR__ . '/db.class.php';
 $jump = isset($_GET['jump']) ? $_GET['jump'] : '';
@@ -583,8 +522,8 @@ if(defined("SAE_ACCESSKEY") || $jump=='1'){
 	if(defined("SAE_ACCESSKEY"))include_once dirname(__DIR__) . '/inc/core/sae.php';
 	else include_once dirname(__DIR__) . '/config.php';
 	if(empty($dbconfig['user'])||!isset($dbconfig['pwd'])||empty($dbconfig['dbname'])) {
-		echo '<div class="alert-install alert-install-danger"><i class="mdi mdi-alert-circle"></i><div>请先填写好数据库并保存后再安装！</div></div>';
-		echo '<a class="btn-install btn-install-secondary" href="index.php?do=2"><i class="mdi mdi-arrow-left"></i> 返回</a>';
+		echo '<div class="result-bad">请先填写好数据库并保存后再安装！</div>';
+		echo '<a class="btn" href="index.php?do=2">← 返回</a>';
 	} else {
 		$con=DB::connect($dbconfig['host'],$dbconfig['user'],$dbconfig['pwd'],$dbconfig['dbname'],$dbconfig['port']);
 		if(!$con){
@@ -595,27 +534,27 @@ if(defined("SAE_ACCESSKEY") || $jump=='1'){
 			elseif($errNo==1045) $tip='数据库用户名或密码填写错误';
 			elseif($errNo==1049) $tip='数据库名不存在';
 			else $tip='['.$errNo.']'.$errMsg;
-			echo '<div class="alert-install alert-install-danger"><i class="mdi mdi-close-circle"></i><div><strong>连接数据库失败</strong><br>'.$tip.'</div></div>';
-			echo '<a class="btn-install btn-install-secondary" href="index.php?do=2"><i class="mdi mdi-arrow-left"></i> 返回修改</a>';
+			echo '<div class="result-bad"><strong>连接数据库失败</strong><br>'.$tip.'</div>';
+			echo '<a class="btn" style="margin-top:12px" href="index.php?do=2">← 返回修改</a>';
 		}else{
 			mysqli_query($con, "set names utf8mb4");
-			echo '<div class="alert-install alert-install-success"><i class="mdi mdi-check-circle"></i><div>数据库连接成功！配置文件已保存。</div></div>';
+			echo '<div class="result-ok">数据库连接成功！配置文件已保存。</div>';
 			$check_result = DB::get_row("SHOW TABLES LIKE 'eecms_config'");
 			if(empty($check_result)){
-				echo '<div class="nav-btns"><span></span><a class="btn-install btn-install-primary" href="?do=4">创建数据表 <i class="mdi mdi-arrow-right"></i></a></div>';
+				echo '<div style="display:flex;gap:10px;margin-top:24px;flex-wrap:wrap"><span style="flex:1"></span><a class="btn primary" href="?do=4">创建数据表 →</a></div>';
 			} else {
-				echo '<div class="alert-install alert-install-warning"><i class="mdi mdi-alert"></i><div>系统检测到数据库中已有数据表。</div></div>';
-				echo '<div style="display:flex;gap:10px;justify-content:flex-end;">';
-				echo '<a href="?do=6" class="btn-install btn-install-success"><i class="mdi mdi-skip-next"></i> 跳过安装</a>';
-				echo '<a href="javascript:void(0)" onclick="confirmFreshInstall()" class="btn-install btn-install-secondary"><i class="mdi mdi-refresh"></i> 强制全新安装</a>';
+				echo '<div class="warnbox">系统检测到数据库中已有数据表。</div>';
+				echo '<div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">';
+				echo '<a href="?do=6" class="btn primary">跳过安装</a>';
+				echo '<a href="javascript:void(0)" onclick="confirmFreshInstall()" class="btn danger">强制全新安装</a>';
 				echo '</div>';
 			}
 		}
 	}
 } else {
 	if(!install_csrf_verify()) {
-		echo '<div class="alert-install alert-install-danger"><i class="mdi mdi-alert-circle"></i><div>安全校验失败，请刷新页面后重试！</div></div>';
-		echo '<a class="btn-install btn-install-secondary" href="index.php?do=2"><i class="mdi mdi-arrow-left"></i> 返回</a>';
+		echo '<div class="result-bad">安全校验失败，请刷新页面后重试！</div>';
+		echo '<a class="btn" style="margin-top:12px" href="index.php?do=2">← 返回</a>';
 	} else {
 	$db_host=isset($_POST['db_host'])?$_POST['db_host']:null;
 	$db_port=isset($_POST['db_port'])?$_POST['db_port']:null;
@@ -624,8 +563,8 @@ if(defined("SAE_ACCESSKEY") || $jump=='1'){
 	$db_name=isset($_POST['db_name'])?$_POST['db_name']:null;
 
 	if($db_host===null || $db_port===null || $db_user===null || $db_name===null || $db_host==='' || $db_port==='' || $db_user==='' || $db_name===''){
-		echo '<div class="alert-install alert-install-danger"><i class="mdi mdi-alert-circle"></i><div>保存错误，请确保每项都不为空</div></div>';
-		echo '<a class="btn-install btn-install-secondary" href="index.php?do=2"><i class="mdi mdi-arrow-left"></i> 返回修改</a>';
+		echo '<div class="result-bad">保存错误，请确保每项都不为空</div>';
+		echo '<a class="btn" style="margin-top:12px" href="index.php?do=2">← 返回修改</a>';
 	} else {
 		$db_port = (int)$db_port;
 		// 使用 var_export() 生成合法 PHP 字面量，确保含任意特殊字符的数据库凭据都能正确回读
@@ -647,52 +586,47 @@ if(defined("SAE_ACCESSKEY") || $jump=='1'){
 			elseif($errNo==1045) $tip='数据库用户名或密码填写错误';
 			elseif($errNo==1049) $tip='数据库名不存在';
 			else $tip='['.$errNo.']'.DB::connect_error();
-			echo '<div class="alert-install alert-install-danger"><i class="mdi mdi-close-circle"></i><div><strong>连接数据库失败</strong><br>'.$tip.'</div></div>';
-			echo '<a class="btn-install btn-install-secondary" href="index.php?do=2"><i class="mdi mdi-arrow-left"></i> 返回修改</a>';
+			echo '<div class="result-bad"><strong>连接数据库失败</strong><br>'.$tip.'</div>';
+			echo '<a class="btn" style="margin-top:12px" href="index.php?do=2">← 返回修改</a>';
 		} elseif(@file_put_contents(dirname(__DIR__) . '/config.php',$config)){
 			mysqli_query($con, "set names utf8mb4");
-			echo '<div class="alert-install alert-install-success"><i class="mdi mdi-check-circle"></i><div>数据库连接成功！配置文件已保存到 config.php。</div></div>';
+			echo '<div class="result-ok">数据库连接成功！配置文件已保存到 config.php。</div>';
 			$check_result = DB::get_row("SHOW TABLES LIKE 'eecms_config'");
 			if(empty($check_result))
-				echo '<div class="nav-btns"><span></span><a class="btn-install btn-install-primary" href="?do=4">创建数据表 <i class="mdi mdi-arrow-right"></i></a></div>';
+				echo '<div style="display:flex;gap:10px;margin-top:24px;flex-wrap:wrap"><span style="flex:1"></span><a class="btn primary" href="?do=4">创建数据表 →</a></div>';
 			else {
-				echo '<div class="alert-install alert-install-warning"><i class="mdi mdi-alert"></i><div>系统检测到数据库中已有数据表。</div></div>';
-				echo '<div style="display:flex;gap:10px;justify-content:flex-end;">';
-				echo '<a href="?do=6" class="btn-install btn-install-success"><i class="mdi mdi-skip-next"></i> 跳过安装</a>';
-				echo '<a href="javascript:void(0)" onclick="confirmFreshInstall()" class="btn-install btn-install-secondary"><i class="mdi mdi-refresh"></i> 强制全新安装</a>';
+				echo '<div class="warnbox">系统检测到数据库中已有数据表。</div>';
+				echo '<div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">';
+				echo '<a href="?do=6" class="btn primary">跳过安装</a>';
+				echo '<a href="javascript:void(0)" onclick="confirmFreshInstall()" class="btn danger">强制全新安装</a>';
 				echo '</div>';
 			}
 		} else {
-			echo '<div class="alert-install alert-install-danger"><i class="mdi mdi-alert-circle"></i><div>配置文件写入失败，请赋予网站根目录写入权限（chmod 755）后重试。</div></div>';
-			echo '<a class="btn-install btn-install-secondary" href="index.php?do=2"><i class="mdi mdi-arrow-left"></i> 返回修改</a>';
+			echo '<div class="result-bad">配置文件写入失败，请赋予网站根目录写入权限（chmod 755）后重试。</div>';
+			echo '<a class="btn" style="margin-top:12px" href="index.php?do=2">← 返回修改</a>';
 		}
 	}
 	}
 }
 ?>
-		</div>
 
 <?php } elseif($do=='4'){ ?>
 		<!-- 步骤4: 创建数据表 -->
-		<div class="card-header-custom">
-			<i class="mdi mdi-database-edit-outline"></i>
-			<h3>创建数据表</h3>
-		</div>
-		<div class="card-body-custom">
+		<h3>创建数据表</h3>
 <?php
 if(defined("SAE_ACCESSKEY"))include_once dirname(__DIR__) . '/inc/core/sae.php';
 else include_once dirname(__DIR__) . '/config.php';
 if(empty($dbconfig['user'])||!isset($dbconfig['pwd'])||empty($dbconfig['dbname'])) {
-	echo '<div class="alert-install alert-install-danger"><i class="mdi mdi-alert-circle"></i><div>请先填写好数据库并保存后再安装！</div></div>';
-	echo '<a class="btn-install btn-install-secondary" href="index.php?do=2"><i class="mdi mdi-arrow-left"></i> 返回</a>';
+	echo '<div class="result-bad">请先填写好数据库并保存后再安装！</div>';
+	echo '<a class="btn" style="margin-top:12px" href="index.php?do=2">← 返回</a>';
 } else {
 	require __DIR__ . '/db.class.php';
 	// 用 __DIR__ 绝对路径：Nginx/Apache 下工作目录是站点根，相对路径会找不到 install/ 内的文件
 	$sqlFile = __DIR__ . '/install.sql';
 	$sql = is_file($sqlFile) ? file_get_contents($sqlFile) : false;
 	if($sql === false || trim((string)$sql) === '') {
-		echo '<div class="alert-install alert-install-danger"><i class="mdi mdi-close-circle"></i><div>无法读取 install/install.sql，请确认该文件存在且可读</div></div>';
-		echo '<a class="btn-install btn-install-secondary" href="index.php?do=2"><i class="mdi mdi-arrow-left"></i> 返回</a>';
+		echo '<div class="result-bad">无法读取 install/install.sql，请确认该文件存在且可读</div>';
+		echo '<a class="btn" style="margin-top:12px" href="index.php?do=2">← 返回</a>';
 	} else {
 	// 逐行剔除注释后再按分号切分：
 	// 不能对「切分后的整块」判断是否以 -- 开头，因为 "-- 注释\nDROP TABLE ..." 这类块
@@ -705,8 +639,8 @@ if(empty($dbconfig['user'])||!isset($dbconfig['pwd'])||empty($dbconfig['dbname']
 	$sql = explode(';', implode("\n", $sqlLines));
 	$cn = DB::connect($dbconfig['host'],$dbconfig['user'],$dbconfig['pwd'],$dbconfig['dbname'],$dbconfig['port']);
 	if (!$cn){
-		echo '<div class="alert-install alert-install-danger"><i class="mdi mdi-close-circle"></i><div>数据库连接失败，请检查 config.php 配置是否正确</div></div>';
-		echo '<a class="btn-install btn-install-secondary" href="index.php?do=2"><i class="mdi mdi-arrow-left"></i> 返回</a>';
+		echo '<div class="result-bad">数据库连接失败，请检查 config.php 配置是否正确</div>';
+		echo '<a class="btn" style="margin-top:12px" href="index.php?do=2">← 返回</a>';
 	} else {
 		mysqli_query($cn, "set sql_mode = ''");
 		mysqli_query($cn, "set names utf8mb4");
@@ -751,18 +685,17 @@ if(empty($dbconfig['user'])||!isset($dbconfig['pwd'])||empty($dbconfig['dbname']
 				mysqli_stmt_execute($stmtKey);
 				mysqli_stmt_close($stmtKey);
 			}
-			echo '<div class="alert-install alert-install-success"><i class="mdi mdi-check-circle"></i><div><strong>数据表创建成功！</strong><br>SQL 执行：成功 '.$t.' 句 / 失败 '.$e.' 句</div></div>';
-			echo '<div class="nav-btns"><span></span><a class="btn-install btn-install-success" href="index.php?do=5">完成安装 <i class="mdi mdi-arrow-right"></i></a></div>';
+			echo '<div class="result-ok"><strong>数据表创建成功！</strong><br>SQL 执行：成功 '.$t.' 句 / 失败 '.$e.' 句</div>';
+			echo '<div style="display:flex;gap:10px;margin-top:24px;flex-wrap:wrap"><span style="flex:1"></span><a class="btn primary" href="index.php?do=5">完成安装 →</a></div>';
 		} else {
 			error_log('Install SQL error: ' . $error);
-			echo '<div class="alert-install alert-install-danger"><i class="mdi mdi-close-circle"></i><div><strong>安装过程中出现错误</strong><br>SQL 执行：成功 '.$t.' 句 / 失败 '.$e.' 句<br>错误详情已记录，请联系管理员或检查数据库配置</div></div>';
-			echo '<div class="nav-btns"><span></span><a class="btn-install btn-install-primary" href="index.php?do=4"><i class="mdi mdi-refresh"></i> 重试</a></div>';
+			echo '<div class="result-bad"><strong>安装过程中出现错误</strong><br>SQL 执行：成功 '.$t.' 句 / 失败 '.$e.' 句<br>错误详情已记录，请联系管理员或检查数据库配置</div>';
+			echo '<div style="display:flex;gap:10px;margin-top:24px;flex-wrap:wrap"><span style="flex:1"></span><a class="btn primary" href="index.php?do=4">重试</a></div>';
 		}
 	}
 	}
 }
 ?>
-		</div>
 
 <?php } elseif($do=='5'){
 // ========== 步骤5: 管理员账户设置（H1+H2：废除默认 admin/123456，用户设置强密码，password_hash 存储）==========
@@ -838,100 +771,93 @@ if($showComplete) {
     // 显示安装完成页（不显示密码明文，符合规范 § 8.4.3）
 ?>
 		<!-- 步骤6: 安装完成 -->
-		<div class="card-body-custom" style="text-align:center; padding:48px 28px;">
-			<div class="complete-icon"><i class="mdi mdi-check"></i></div>
-			<h2 style="font-size:22px; font-weight:700; color:var(--text); margin:0 0 8px;">安装完成！</h2>
-			<p style="font-size:14px; color:var(--text-muted); margin:0 0 24px;">系统已成功安装，可以开始使用了</p>
-			<div class="alert-install alert-install-success" style="text-align:left;">
-				<i class="mdi mdi-account-check"></i>
-				<div>
-					<strong>管理员账号：</strong><?php echo htmlspecialchars($completedUser, ENT_QUOTES, 'UTF-8'); ?><br>
-					<span style="color:var(--ok);font-size:12px;margin-top:4px;display:block;"><i class="mdi mdi-check-circle"></i> 密码已使用 bcrypt 安全哈希存储，请用刚才设置的密码登录</span>
-				</div>
+		<div style="text-align:center;padding:14px 0">
+			<span class="success-ring"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.8 12.6 9.6 17.4 19.2 6.8"/></svg></span>
+			<h3 style="font-size:24px;margin:16px 0 8px">安装完成！</h3>
+			<p class="muted">系统已成功安装，可以开始使用了</p>
+			<div class="result-ok" style="text-align:left">
+				<strong>管理员账号：</strong><span class="mono"><?php echo htmlspecialchars($completedUser, ENT_QUOTES, 'UTF-8'); ?></span><br>
+				<span class="small muted">密码已使用 bcrypt 安全哈希存储，请用刚才设置的密码登录</span>
 			</div>
-			<div class="alert-install alert-install-warning" style="text-align:left;">
-				<i class="mdi mdi-shield-alert"></i>
-				<div>为安全起见，请删除 <code>install/</code> 目录或确认 <code>install.lock</code> 文件已创建。</div>
-			</div>
-			<div style="display:flex; gap:12px; justify-content:center; margin-top:24px;">
-				<a href="../" class="btn-install btn-install-secondary"><i class="mdi mdi-home"></i> 网站首页</a>
-				<a href="../admin/" class="btn-install btn-install-primary"><i class="mdi mdi-cog"></i> 后台管理</a>
+			<div class="warnbox" style="text-align:left">为安全起见，请删除 <code>install/</code> 目录或确认 <code>install.lock</code> 文件已创建。</div>
+			<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px">
+				<a href="../" class="btn primary">网站首页</a>
+				<a href="../admin/" class="btn">后台管理</a>
 			</div>
 		</div>
 <?php } else { ?>
 		<!-- 步骤5: 管理员账户设置 -->
-		<div class="card-header-custom">
-			<i class="mdi mdi-account-plus-outline"></i>
-			<h3>管理员账户设置</h3>
-		</div>
-		<div class="card-body-custom">
+		<h3>管理员账户设置</h3>
 		<?php if($adminErr): ?>
-			<div class="alert-install alert-install-danger"><i class="mdi mdi-alert-circle"></i><div><?php echo htmlspecialchars($adminErr, ENT_QUOTES, 'UTF-8'); ?></div></div>
+		<div class="result-bad"><?php echo htmlspecialchars($adminErr, ENT_QUOTES, 'UTF-8'); ?></div>
 		<?php else: ?>
-			<div class="alert-install alert-install-info"><i class="mdi mdi-shield-account-outline"></i><div>请设置后台管理员账户和密码。密码将使用 bcrypt 哈希安全存储（规范 § 8.2.3），不再使用默认弱密码。</div></div>
+		<div class="note">请设置后台管理员账户和密码。密码将使用 bcrypt 哈希安全存储（规范 § 8.2.3），不再使用默认弱密码。</div>
 		<?php endif; ?>
-			<form action="?do=5" method="post">
+		<form action="?do=5" method="post">
 			<input type="hidden" name="csrf_token" value="<?php echo install_csrf_token();?>">
-				<div class="form-group-install">
-					<label>管理员用户名</label>
-					<input type="text" class="form-control" name="admin_user" value="admin" maxlength="64" required autocomplete="username">
-					<div class="form-hint">后台登录用户名，建议修改为非默认值</div>
+			<div class="formgrid">
+				<div class="field">
+					<label class="fl" for="admin_user">管理员用户名</label>
+					<input id="admin_user" type="text" name="admin_user" value="admin" maxlength="64" required autocomplete="username">
+					<div class="hint">后台登录用户名，建议修改为非默认值</div>
 				</div>
-				<div class="row">
-					<div class="col-md-6">
-						<div class="form-group-install">
-							<label>登录密码</label>
-							<input type="password" class="form-control" name="admin_pwd" required autocomplete="new-password">
-							<div class="form-hint">至少 8 位，含大小写字母+数字+特殊字符</div>
-						</div>
-					</div>
-					<div class="col-md-6">
-						<div class="form-group-install">
-							<label>确认密码</label>
-							<input type="password" class="form-control" name="admin_pwd_confirm" required autocomplete="new-password">
-						</div>
-					</div>
+				<div class="field">
+					<label class="fl" for="admin_email">管理员邮箱（可选）</label>
+					<input id="admin_email" type="email" name="admin_email" placeholder="用于密码找回">
 				</div>
-				<div class="form-group-install">
-					<label>管理员邮箱（可选）</label>
-					<input type="email" class="form-control" name="admin_email" placeholder="用于密码找回">
+				<div class="field">
+					<label class="fl" for="admin_pwd">登录密码</label>
+					<input id="admin_pwd" type="password" name="admin_pwd" required autocomplete="new-password">
+					<div class="hint">至少 8 位，含大小写字母+数字+特殊字符</div>
 				</div>
-				<div class="nav-btns">
-					<a class="btn-install btn-install-secondary" href="index.php?do=4"><i class="mdi mdi-arrow-left"></i> 上一步</a>
-					<button type="submit" class="btn-install btn-install-primary">完成安装 <i class="mdi mdi-check"></i></button>
+				<div class="field">
+					<label class="fl" for="admin_pwd_confirm">确认密码</label>
+					<input id="admin_pwd_confirm" type="password" name="admin_pwd_confirm" required autocomplete="new-password">
 				</div>
-			</form>
-		</div>
+			</div>
+			<p class="small muted">密码以 bcrypt 存储；完成后写入 <code>install.lock</code> 并生成安装密钥上报远端。</p>
+			<div style="display:flex;gap:10px;margin-top:24px;flex-wrap:wrap">
+				<a class="btn" href="index.php?do=4">← 上一步</a>
+				<span style="flex:1"></span>
+				<button type="submit" class="btn primary">完成安装</button>
+			</div>
+		</form>
 <?php } ?>
 
 <?php } elseif($do=='6'){ ?>
 		<!-- 步骤5: 跳过安装完成 -->
-		<div class="card-body-custom" style="text-align:center; padding:48px 28px;">
-			<div class="complete-icon" style="color:#1c1300;"><i class="mdi mdi-skip-forward"></i></div>
-			<h2 style="font-size:22px; font-weight:700; color:var(--text); margin:0 0 8px;">跳过安装完成</h2>
-			<p style="font-size:14px; color:var(--text-muted); margin:0 0 24px;">数据库数据保持不变</p>
+		<div style="text-align:center;padding:14px 0">
+			<span class="success-ring"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.8 12.6 9.6 17.4 19.2 6.8"/></svg></span>
+			<h3 style="font-size:24px;margin:16px 0 8px">跳过安装完成</h3>
+			<p class="muted">数据库数据保持不变</p>
 <?php
 	@file_put_contents(__DIR__ . '/install.lock','安装锁');
 ?>
-			<div class="alert-install alert-install-success" style="text-align:left;">
-				<i class="mdi mdi-check-circle"></i>
-				<div>已跳过安装，数据库数据保持不变。如需重新安装，请删除 <code>install/install.lock</code> 文件后再访问此页面。</div>
-			</div>
-			<div style="display:flex; gap:12px; justify-content:center; margin-top:24px;">
-				<a href="../" class="btn-install btn-install-secondary"><i class="mdi mdi-home"></i> 网站首页</a>
-				<a href="../admin/" class="btn-install btn-install-primary"><i class="mdi mdi-cog"></i> 后台管理</a>
+			<div class="result-ok" style="text-align:left">已跳过安装，数据库数据保持不变。如需重新安装，请删除 <code>install/install.lock</code> 文件后再访问此页面。</div>
+			<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px">
+				<a href="../" class="btn primary">网站首页</a>
+				<a href="../admin/" class="btn">后台管理</a>
 			</div>
 		</div>
 
 <?php } ?>
 
-	</div><!-- /.install-card -->
+	</div><!-- /.card -->
 
-	<div style="text-align:center; margin-top:20px; color:var(--muted); font-size:12.5px;">
-		图床系统 V<?php echo install_version(); ?> &middot; 基于 PHP + MySQL
+	<p class="small muted" style="text-align:center;margin-top:20px">
+		图床系统 V<?php echo install_version(); ?> · 基于 PHP + MySQL
+	</p>
+
+</div><!-- /.install -->
+
+<footer class="site">
+	<div class="wrap">
+		<div style="border-top:1px solid var(--film-line);padding-top:18px;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between" class="small muted">
+			<span>图床系统 V<?php echo install_version(); ?> · PHP + MySQL</span>
+			<span>安装向导 · 第 <?php echo $currentStep; ?>/<?php echo count($stepLabels); ?> 步</span>
+		</div>
 	</div>
-
-</div><!-- /.install-wrapper -->
+</footer>
 
 <!-- H3 修复：用 SweetAlert2 替代浏览器原生 confirm()，符合规范 § 3.2 / § 4.2 -->
 <script src="../admin/style/js/sweetalert2.min.js"></script>

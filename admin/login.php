@@ -118,36 +118,43 @@ elseif(isset($islogin) && $islogin == 1) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
 <title><?php echo $lang->admin->login;?> - <?php echo $lang->admin->title;?></title>
 <link rel="shortcut icon" type="image/x-icon" href="<?php echo htmlspecialchars(site_favicon_href('../'), ENT_QUOTES, 'UTF-8');?>">
+<link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
-<link rel="stylesheet" href="style/css/admin.css?v=20261214ui3">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261214d">
 </head>
 <body>
-<div class="login-page">
-  <div class="login-card">
-    <div class="login-logo">
-      <a href="index.php" aria-label="<?php echo htmlspecialchars($conf['name'] ?? '首页', ENT_QUOTES, 'UTF-8');?>"><?php echo icon('image-multiple-outline'); ?></a>
+<div class="auth">
+  <div class="box">
+    <div class="brandrow">
+      <a class="logo" href="index.php" aria-label="<?php echo htmlspecialchars($conf['name'] ?? '首页', ENT_QUOTES, 'UTF-8');?>">
+        <span class="mark"><?php echo icon('image-multiple-outline'); ?></span>
+        <span><?php echo htmlspecialchars($conf['name'] ?? '图床系统', ENT_QUOTES, 'UTF-8');?><em>管理台</em></span>
+      </a>
     </div>
-    <div class="login-title">欢迎回来</div>
-    <div class="login-subtitle">请使用您的管理员账号登录系统</div>
+    <h2 style="margin:0 0 6px;font-size:24px">欢迎回来</h2>
+    <p class="muted small" style="margin:0 0 20px">请使用您的管理员账号登录系统（独立于用户中心账号）。</p>
 
-    <form method="post" id="loginForm">
-      <div class="login-input-wrap">
-        <?php echo icon('account-outline'); ?>
-        <input type="text" class="form-control" id="user" name="user" placeholder="请输入用户名" required autofocus>
+    <form method="post" id="loginForm" autocomplete="off">
+      <div class="field">
+        <label class="fl" for="user">用户名</label>
+        <input type="text" id="user" name="user" placeholder="请输入用户名" required autofocus autocomplete="username">
       </div>
-      <div class="login-input-wrap">
-        <?php echo icon('lock-outline'); ?>
-        <input type="password" class="form-control has-toggle" id="pass" name="pass" placeholder="请输入密码" required>
-        <button type="button" class="login-pwd-toggle" id="pwdToggle" title="显示/隐藏密码" aria-label="显示/隐藏密码">
-          <?php echo icon('eye-outline'); ?>
-        </button>
+      <div class="field">
+        <label class="fl" for="pass">密码</label>
+        <div class="code-row">
+          <input type="password" id="pass" name="pass" placeholder="请输入密码" required autocomplete="current-password">
+          <button type="button" class="btn" id="pwdToggle" title="显示/隐藏密码" aria-label="显示/隐藏密码">
+            <?php echo icon('eye-outline'); ?>
+          </button>
+        </div>
+        <div class="hint">真实系统连续失败 5 次将锁定 10 分钟。</div>
       </div>
-      <button class="btn-login" type="submit">
-        <?php echo icon('login-variant', 'me-1'); ?> 登录系统
+      <button class="btn primary" type="submit" style="width:100%;padding:11px">
+        <?php echo icon('login-variant'); ?> 登录系统
       </button>
     </form>
-    <div class="login-footer"><?php echo htmlspecialchars($conf['name'] ?? '图床系统', ENT_QUOTES, 'UTF-8'); ?>. All Rights Reserved.</div>
+    <p class="small muted" style="text-align:center;margin:20px 0 0"><?php echo htmlspecialchars($conf['name'] ?? '图床系统', ENT_QUOTES, 'UTF-8'); ?>. All Rights Reserved.</p>
   </div>
 </div>
 

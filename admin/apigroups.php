@@ -360,130 +360,68 @@ if(isset($_POST['action'])) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>接口分组管理 - <?php echo $lang->admin->title;?></title>
-<link rel="stylesheet" href="style/css/admin.css?v=20261214ui3">
-<style>
-html,body{height:100%;margin:0}body{overflow:auto}.admin-content{padding:16px 28px!important}
-
-/* 顶部工具条 */
-.group-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
-.group-toolbar .group-stat{font-size:13px;color:var(--color-text-muted)}
-.group-toolbar .group-stat strong{color:var(--color-primary);font-size:15px}
-
-/* 分组卡片网格 */
-.group-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
-.group-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:16px;display:flex;flex-direction:column;box-shadow:var(--shadow-lg);transition:box-shadow .2s,transform .2s}
-.group-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
-.group-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
-.group-card-name{font-size:16px;font-weight:600;color:var(--color-text-primary);word-break:break-all;line-height:1.4}
-.group-card-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap;background:rgba(99,102,241,0.08);color:var(--color-primary)}
-.group-card-desc{font-size:13px;color:var(--color-text-muted);min-height:20px;flex:1;margin-bottom:10px;word-break:break-all;line-height:1.6}
-.group-card-meta{font-size:12px;color:var(--color-text-secondary);margin-bottom:12px;display:flex;align-items:center;gap:4px}
-.group-card-actions{display:flex;gap:6px;flex-wrap:wrap}
-
-/* 接口绑定弹窗 */
-.items-modal-wrap{max-height:62vh;overflow-y:auto;padding-right:6px;text-align:left}
-.items-section{margin-bottom:20px}
-.items-section:last-child{margin-bottom:0}
-.items-section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;border-bottom:1px solid var(--color-border);padding-bottom:8px}
-.items-section-title{font-weight:600;font-size:14px;color:var(--color-text-primary);display:flex;align-items:center;gap:6px}
-.items-section-title svg{color:var(--color-primary);font-size:18px}
-.items-toolbar{display:flex;gap:2px}
-.items-toolbar .btn{padding:2px 8px;font-size:12px}
-.items-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
-.items-grid-s3{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
-.item-check{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--color-border);border-radius:var(--radius-sm);cursor:pointer;font-size:13px;transition:all .15s;background:var(--color-surface);user-select:none}
-.item-check:hover{border-color:var(--color-primary);background:rgba(99,102,241,0.06)}
-.item-check input{margin:0;cursor:pointer;accent-color:var(--color-primary);width:15px;height:15px;flex-shrink:0}
-.item-check span{flex:1;word-break:break-all}
-.item-check-disabled{opacity:.55;cursor:not-allowed;background:var(--color-bg-tertiary)}
-.item-check-disabled:hover{border-color:var(--color-border);background:var(--color-bg-tertiary)}
-.item-check-disabled input{cursor:not-allowed}
-.item-tag{font-size:11px;color:var(--color-text-muted);background:var(--color-surface);padding:1px 6px;border-radius:4px;white-space:nowrap}
-.items-stat{font-size:12px;color:var(--color-text-muted);margin-top:10px;text-align:right}
-.items-empty{text-align:center;padding:24px 12px;color:var(--color-text-muted);font-size:13px;border:1px dashed var(--color-border);border-radius:var(--radius-sm)}
-.items-empty svg{font-size:28px;display:block;margin-bottom:8px;color:var(--color-text-muted)}
-</style>
+<link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261214d">
 </head>
 <body>
 <?php echo icon_sprite(); ?>
 <span id="iconAlertCircleOutline" style="display:none"><?php echo icon('alert-circle-outline'); ?></span>
-<div class="admin-content">
+<main class="main">
 
-  <div class="page-title">
-    <?php echo icon('folder-multiple-outline'); ?> 接口分组
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Admin</span>
+      <h2>接口分组</h2>
+    </div>
+    <span class="sp"></span>
+    <button type="button" class="btn primary" onclick="openGroupModal(0)"><?php echo icon('plus'); ?> 新增分组</button>
   </div>
 
-  <div class="card">
-    <div class="card-header">
-      <div class="card-title"><?php echo icon('format-list-group'); ?> 接口分组列表</div>
-      <button type="button" class="btn btn-primary btn-sm" onclick="openGroupModal(0)"><?php echo icon('plus'); ?> 新增分组</button>
-    </div>
-    <div class="card-body" style="padding:20px;">
-      <div class="group-toolbar">
-        <div class="group-stat">共 <strong id="groupTotal">0</strong> 个分组 · 套餐通过分组决定用户可用的图床接口</div>
-      </div>
-      <div id="groupsContainer">
-        <div class="empty-state">
-          <?php echo icon('loading', 'icon-spin'); ?>
-          <p>加载中...</p>
-        </div>
-      </div>
-    </div>
+  <div class="toolbar">
+    <span class="muted small grow">共 <b id="groupTotal">0</b> 个分组 · 套餐通过分组决定用户可用的图床接口</span>
   </div>
 
-</div>
+  <div id="groupsContainer">
+    <div class="card empty"><?php echo icon('loading'); ?><div>加载中…</div></div>
+  </div>
 
-<!-- 新增/编辑分组 Modal（与其他页面保持一致的 Bootstrap Modal） -->
-<div class="modal fade" id="groupModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="groupModalTitle"><?php echo icon('folder-plus-outline'); ?> 新增分组</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+</main>
+
+<!-- 新增/编辑分组 Modal -->
+<div class="modal-bg" id="groupModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="groupModalTitle">
+    <h3 id="groupModalTitle"><?php echo icon('folder-plus-outline'); ?> 新增分组</h3>
+    <p class="small muted">分组把图床接口打包，套餐绑定分组后决定用户可用的上传通道。</p>
+    <form id="groupForm">
+      <input type="hidden" id="groupId">
+      <div class="field">
+        <label class="fl" for="groupName">分组名称</label>
+        <input type="text" id="groupName" placeholder="如：免费用户可用接口" maxlength="64" required>
       </div>
-      <div class="modal-body">
-        <form id="groupForm">
-          <input type="hidden" id="groupId">
-          <div class="mb-3">
-            <label class="form-label">分组名称</label>
-            <input type="text" class="form-control" id="groupName" placeholder="如：免费用户可用接口" maxlength="64" required>
-          </div>
-          <div class="mb-0">
-            <label class="form-label">分组描述（可选）</label>
-            <textarea class="form-control" id="groupDesc" placeholder="描述该分组的用途，便于区分" maxlength="255" rows="3"></textarea>
-          </div>
-        </form>
+      <div class="field">
+        <label class="fl" for="groupDesc">分组描述（可选）</label>
+        <textarea id="groupDesc" placeholder="描述该分组的用途，便于区分" maxlength="255" rows="3"></textarea>
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
-        <button type="button" class="btn btn-primary" onclick="saveGroup()"><?php echo icon('content-save'); ?> 保存</button>
+      <div class="mfoot">
+        <button type="button" class="btn" data-bs-dismiss="modal">取消</button>
+        <button type="button" class="btn primary" onclick="saveGroup()"><?php echo icon('content-save'); ?> 保存</button>
       </div>
-    </div>
+    </form>
   </div>
 </div>
 
-<!-- 管理接口弹窗（绑定图床接口 + S3 存储，改为 Bootstrap Modal 避免依赖 SweetAlert2 高级 API） -->
-<div class="modal fade" id="itemsModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-lg">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="itemsModalTitle"><?php echo icon('format-list-bulleted'); ?> 管理接口</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
-      </div>
-      <div class="modal-body">
-        <div id="itemsBody">
-          <div style="text-align:center;padding:32px 12px;">
-            <span style="font-size:28px;color:#3b82f6;"><?php echo icon('loading', 'icon-spin'); ?></span>
-            <p style="margin-top:10px;color:#94a3b8;font-size:13px;">正在获取接口状态...</p>
-          </div>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
-        <button type="button" class="btn btn-primary" onclick="saveItems()"><?php echo icon('content-save'); ?> 保存绑定</button>
-      </div>
+<!-- 管理接口弹窗（绑定图床接口 + S3 存储，cmodal 垫片负责显隐） -->
+<div class="modal-bg" id="itemsModal">
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="itemsModalTitle">
+    <h3 id="itemsModalTitle"><?php echo icon('format-list-bulleted'); ?> 管理接口</h3>
+    <div id="itemsBody">
+      <div class="empty"><?php echo icon('loading'); ?><div>正在获取接口状态…</div></div>
+    </div>
+    <div class="mfoot">
+      <button type="button" class="btn" data-bs-dismiss="modal">取消</button>
+      <button type="button" class="btn primary" onclick="saveItems()"><?php echo icon('content-save'); ?> 保存绑定</button>
     </div>
   </div>
 </div>
@@ -511,48 +449,41 @@ function buildItemsHtml(data){
     var enabledCount = 0;
     apis.forEach(function(a){ if(a.enabled) enabledCount++; });
 
-    var html = '<div class="items-modal-wrap">';
+    var html = '<div style="max-height:58vh;overflow:auto;padding-right:4px;text-align:left">';
     // 图床接口区
-    html += '<div class="items-section">';
-    html += '<div class="items-section-head">';
-    html += '<span class="items-section-title">'+eeIcon('power-plug-outline')+' 图床接口（共 '+apis.length+' 个，仅已启用的可选）</span>';
-    html += '<span class="items-toolbar">';
-    html += '<button type="button" class="btn btn-link btn-sm" onclick="itemsToggleAll(true)">全选已启用</button>';
-    html += '<button type="button" class="btn btn-link btn-sm" onclick="itemsToggleAll(false)">取消全选</button>';
-    html += '</span>';
+    html += '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">';
+    html += '<h4 style="margin:0;flex:1">'+eeIcon('power-plug-outline')+' 图床接口（共 '+apis.length+' 个，仅已启用的可选）</h4>';
+    html += '<button type="button" class="btn sm" onclick="itemsToggleAll(true)">全选已启用</button>';
+    html += '<button type="button" class="btn sm" onclick="itemsToggleAll(false)">取消全选</button>';
     html += '</div>';
-    html += '<div class="items-grid">';
+    html += '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:320px;overflow:auto;padding-right:4px">';
     apis.forEach(function(a){
-        html += '<label class="item-check'+(a.enabled ? '' : ' item-check-disabled')+'" title="'+escapeHtml(a.key)+'">';
-        html += '<input type="checkbox" class="api-check" value="'+escapeHtml(a.key)+'"'+(a.enabled ? '' : ' disabled')+'>';
-        html += '<span>'+escapeHtml(a.name)+'</span>';
+        html += '<label class="small" style="display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:8px 10px;'+(a.enabled ? '' : 'opacity:.5')+'" title="'+escapeHtml(a.key)+'">';
+        html += '<input type="checkbox" class="cb api-check" value="'+escapeHtml(a.key)+'"'+(a.enabled ? '' : ' disabled')+'>';
+        html += '<span style="flex:1;word-break:break-all">'+escapeHtml(a.name)+'</span>';
         if(!a.enabled){
-            html += '<small class="item-tag">未启用</small>';
+            html += '<span class="tag bad">未启用</span>';
         }
         html += '</label>';
     });
     html += '</div>';
-    html += '<div class="items-stat">已启用 <strong>'+enabledCount+'</strong> / '+apis.length+' 个图床接口</div>';
-    html += '</div>';
+    html += '<div class="small muted" style="margin-top:10px;text-align:right">已启用 <b>'+enabledCount+'</b> / '+apis.length+' 个图床接口</div>';
     // S3 存储区
-    html += '<div class="items-section">';
-    html += '<div class="items-section-head">';
-    html += '<span class="items-section-title">'+eeIcon('cloud-outline')+' S3 存储配置</span>';
-    html += '</div>';
+    html += '<h4 style="margin:18px 0 10px">'+eeIcon('cloud-outline')+' S3 存储配置</h4>';
     if(s3List.length === 0){
-        html += '<div class="items-empty">'+eeIcon('cloud-off-outline')+' 暂无可用的 S3 存储配置（可在「S3 存储设置」中添加并启用）</div>';
+        html += '<div class="empty">'+eeIcon('cloud-off-outline')+'<div>暂无可用的 S3 存储配置（可在「S3 存储设置」中添加并启用）</div></div>';
     } else {
-        html += '<div class="items-grid items-grid-s3">';
+        html += '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">';
         s3List.forEach(function(s){
-            html += '<label class="item-check">';
-            html += '<input type="checkbox" class="s3-check" value="'+s.id+'">';
-            html += '<span>'+escapeHtml(s.name)+'</span>';
-            html += '<small class="item-tag">'+escapeHtml(s.bucket)+'</small>';
+            html += '<label class="small" style="display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:8px 10px">';
+            html += '<input type="checkbox" class="cb s3-check" value="'+s.id+'">';
+            html += '<span style="flex:1;word-break:break-all">'+escapeHtml(s.name)+'</span>';
+            html += '<span class="tag mono">'+escapeHtml(s.bucket)+'</span>';
             html += '</label>';
         });
         html += '</div>';
     }
-    html += '</div>';
+    html += '<p class="small muted">禁用接口的旧绑定会自动保留，重新启用即恢复。</p>';
     html += '</div>';
     return html;
 }
@@ -582,11 +513,11 @@ function loadGroups(){
                 $('#groupTotal').text(groupsData.length);
                 renderGroups(groupsData);
             } else {
-                $('#groupsContainer').html('<div class="empty-state">'+document.getElementById('iconAlertCircleOutline').innerHTML+'<p>'+escapeHtml(resp.msg)+'</p></div>');
+                $('#groupsContainer').html('<div class="card empty">'+document.getElementById('iconAlertCircleOutline').innerHTML+'<div>'+escapeHtml(resp.msg)+'</div></div>');
             }
         },
         error:function(){
-            $('#groupsContainer').html('<div class="empty-state">'+document.getElementById('iconAlertCircleOutline').innerHTML+'<p>加载失败，请刷新页面重试</p></div>');
+            $('#groupsContainer').html('<div class="card empty">'+document.getElementById('iconAlertCircleOutline').innerHTML+'<div>加载失败，请刷新页面重试</div></div>');
         }
     });
 }
@@ -595,28 +526,34 @@ function loadGroups(){
 function renderGroups(list){
     if(!list.length){
         $('#groupsContainer').html(
-            '<div class="empty-state">'+
+            '<div class="card empty">'+
             eeIcon('folder-off-outline')+
-            '<p>暂无接口分组</p>'+
-            '<p style="font-size:13px;">点击右上角「新增分组」创建第一个接口分组</p>'+
+            '<div>暂无接口分组</div>'+
+            '<div class="small muted" style="margin-top:6px">点击右上角「新增分组」创建第一个接口分组</div>'+
             '</div>'
         );
         return;
     }
-    var html = '<div class="group-grid">';
+    var html = '<div class="grid3">';
     list.forEach(function(g){
-        var desc = g.description ? escapeHtml(g.description) : '<span class="text-muted">暂无描述</span>';
-        html += '<div class="group-card">'+
-            '<div class="group-card-head">'+
-                '<div class="group-card-name">'+escapeHtml(g.name)+'</div>'+
-                '<span class="group-card-badge">'+eeIcon('power-plug')+' '+(g.items_count||0)+' 个接口</span>'+
+        var desc = g.description ? escapeHtml(g.description) : '<span class="muted">暂无描述</span>';
+        var chips = '<div class="chiprow"><span>'+eeIcon('power-plug')+' 已启用 '+(g.items_count||0)+' 个接口</span>';
+        if((g.items_total||0) > (g.items_count||0)){
+            chips += '<span>共 '+(g.items_total||0)+' 个绑定</span>';
+        }
+        chips += '</div>';
+        html += '<div class="card">'+
+            '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'+
+                '<h3 style="flex:1;margin:0">'+escapeHtml(g.name)+'</h3>'+
+                '<span class="tag blue">'+(g.items_count||0)+' 个接口</span>'+
             '</div>'+
-            '<div class="group-card-desc">'+desc+'</div>'+
-            '<div class="group-card-meta">'+eeIcon('clock-outline')+' 创建于 '+escapeHtml(g.created_at)+'</div>'+
-            '<div class="group-card-actions">'+
-                '<button type="button" class="btn btn-primary btn-sm" onclick="openItemsModal('+g.id+')">'+eeIcon('format-list-bulleted')+' 管理接口</button>'+
-                '<button type="button" class="btn btn-info btn-sm" onclick="openGroupModal('+g.id+')" title="编辑">'+eeIcon('pencil')+'</button>'+
-                '<button type="button" class="btn btn-danger btn-sm" onclick="deleteGroup('+g.id+')" title="删除">'+eeIcon('delete')+'</button>'+
+            '<p class="muted small">'+desc+'</p>'+
+            chips+
+            '<div class="small muted" style="margin-top:10px">'+eeIcon('clock-outline')+' 创建于 '+escapeHtml(g.created_at)+'</div>'+
+            '<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">'+
+                '<button type="button" class="btn sm primary" onclick="openItemsModal('+g.id+')">'+eeIcon('format-list-bulleted')+' 管理接口</button>'+
+                '<button type="button" class="btn sm" onclick="openGroupModal('+g.id+')" title="编辑">'+eeIcon('pencil')+' 编辑</button>'+
+                '<button type="button" class="btn sm danger" onclick="deleteGroup('+g.id+')" title="删除">'+eeIcon('delete')+' 删除</button>'+
             '</div>'+
         '</div>';
     });
@@ -688,9 +625,7 @@ function openItemsModal(id){
     $('#itemsModalTitle').html(eeIcon('format-list-bulleted')+' 管理接口 - '+escapeHtml(g.name));
     // 重置为加载态
     $('#itemsBody').html(
-        '<div style="text-align:center;padding:32px 12px;">'+
-        '<span style="font-size:28px;color:#3b82f6;">'+eeIcon('loading','icon-spin')+'</span>'+
-        '<p style="margin-top:10px;color:#94a3b8;font-size:13px;">正在获取接口状态...</p></div>'
+        '<div class="empty">'+eeIcon('loading')+'<div>正在获取接口状态…</div></div>'
     );
     itemsModal.show();
 
@@ -702,9 +637,7 @@ function openItemsModal(id){
         success:function(resp){
             if(resp.code !== 0){
                 $('#itemsBody').html(
-                    '<div style="text-align:center;padding:32px 12px;color:#ef4444;">'+
-                    '<span style="font-size:28px;">'+eeIcon('alert-circle-outline')+'</span>'+
-                    '<p style="margin-top:8px;font-size:13px;">'+escapeHtml(resp.msg || '加载接口失败')+'</p></div>'
+                    '<div class="empty">'+eeIcon('alert-circle-outline')+'<div>'+escapeHtml(resp.msg || '加载接口失败')+'</div></div>'
                 );
                 return;
             }
@@ -722,9 +655,7 @@ function openItemsModal(id){
         },
         error:function(){
             $('#itemsBody').html(
-                '<div style="text-align:center;padding:32px 12px;color:#ef4444;">'+
-                '<span style="font-size:28px;">'+eeIcon('alert-circle-outline')+'</span>'+
-                '<p style="margin-top:8px;font-size:13px;">网络错误，请关闭后重试</p></div>'
+                '<div class="empty">'+eeIcon('alert-circle-outline')+'<div>网络错误，请关闭后重试</div></div>'
             );
         }
     });

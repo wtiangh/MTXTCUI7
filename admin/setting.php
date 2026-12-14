@@ -54,49 +54,71 @@ if(isset($_POST['action'])) {
 <script>(function(){try{var t=localStorage.getItem('admin_theme')||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>网站设置 - <?php echo $lang->admin->title;?></title>
-<link rel="stylesheet" href="style/css/admin.css?v=20261214ui3">
-<style>html,body{height:100%;margin:0}body{overflow:auto}.admin-content{padding:16px 28px!important}</style>
+<link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261214d">
 </head>
 <body>
 <?php echo icon_sprite(); ?>
-<div class="admin-content">
+<main class="main">
 
-  <div class="page-title">
-    <?php echo icon('cog-outline'); ?> <?php echo $lang->admin->setting;?>
-  </div>
-
-  <div class="row">
-    <div class="col-lg-12">
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title"><?php echo icon('cog-outline'); ?> <?php echo $lang->admin->setting;?></div>
-        </div>
-        <div class="card-body">
-          <form id="mainForm" method="post">
-            <div class="row g-3">
-              <div class="col-md-6"><label class="form-label">网站名称</label><input value="<?php echo htmlspecialchars($conf['name'], ENT_QUOTES);?>" type="text" class="form-control" name="name"></div>
-              <div class="col-md-6"><label class="form-label">网站标题</label><input value="<?php echo htmlspecialchars($conf['title'], ENT_QUOTES);?>" type="text" class="form-control" name="title"></div>
-              <div class="col-md-6"><label class="form-label">联系邮箱</label><input value="<?php echo htmlspecialchars($conf['email'], ENT_QUOTES);?>" type="text" class="form-control" name="email" placeholder="选填，显示在前端快速指南卡片里"></div>
-              <div class="col-md-6"><label class="form-label">ICP备案号</label><input value="<?php echo htmlspecialchars($conf['icp'], ENT_QUOTES);?>" type="text" class="form-control" name="icp"></div>
-              <div class="col-md-6"><label class="form-label">警告</label><input value="<?php echo htmlspecialchars($conf['Copyright'], ENT_QUOTES);?>" type="text" class="form-control" name="Copyright" placeholder="以固定横幅显示在前端页面顶部，留空则不显示"></div>
-              <div class="col-md-6"><label class="form-label">建站时间</label><input value="<?php echo htmlspecialchars($conf['time'], ENT_QUOTES);?>" type="date" class="form-control" name="time"></div>
-              <div class="col-md-6"><label class="form-label">网站关键词</label><textarea rows="2" class="form-control" name="keywords"><?php echo htmlspecialchars($conf['keywords'], ENT_QUOTES, 'UTF-8');?></textarea></div>
-              <div class="col-md-6"><label class="form-label">网站描述</label><textarea rows="2" class="form-control" name="description"><?php echo htmlspecialchars($conf['description'], ENT_QUOTES, 'UTF-8');?></textarea></div>
-              <div class="col-12"><label class="form-label">弹窗通知</label><textarea rows="2" class="form-control" name="jieshao" placeholder="内容为空时前端不显示；有内容时用户首次打开网站弹出，关闭后不再弹出，直到内容修改后重新弹出"><?php echo htmlspecialchars($conf['jieshao'], ENT_QUOTES, 'UTF-8');?></textarea></div>
-            </div>
-            <div class="mt-4">
-              <button type="button" class="btn btn-primary" id="saveBtn" onclick="doSave()"><?php echo icon('content-save'); ?> 保存设置</button>
-            </div>
-            <input type="hidden" name="action" value="1">
-          </form>
-        </div>
-      </div>
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Admin · Setting</span>
+      <h2><?php echo $lang->admin->setting;?></h2>
     </div>
   </div>
 
-</div>
+  <div class="card">
+    <form id="mainForm" method="post">
+      <div class="formgrid">
+        <div class="field">
+          <label class="fl">网站名称</label>
+          <input value="<?php echo htmlspecialchars($conf['name'], ENT_QUOTES);?>" type="text" name="name">
+        </div>
+        <div class="field">
+          <label class="fl">网站标题</label>
+          <input value="<?php echo htmlspecialchars($conf['title'], ENT_QUOTES);?>" type="text" name="title">
+        </div>
+        <div class="field">
+          <label class="fl">联系邮箱</label>
+          <input value="<?php echo htmlspecialchars($conf['email'], ENT_QUOTES);?>" type="text" name="email" placeholder="选填，显示在前端快速指南卡片里">
+        </div>
+        <div class="field">
+          <label class="fl">ICP备案号</label>
+          <input value="<?php echo htmlspecialchars($conf['icp'], ENT_QUOTES);?>" type="text" name="icp">
+        </div>
+        <div class="field full">
+          <label class="fl">警告</label>
+          <input value="<?php echo htmlspecialchars($conf['Copyright'], ENT_QUOTES);?>" type="text" name="Copyright" placeholder="以固定横幅显示在前端页面顶部，留空则不显示">
+        </div>
+        <div class="field">
+          <label class="fl">建站时间</label>
+          <input value="<?php echo htmlspecialchars($conf['time'], ENT_QUOTES);?>" type="date" name="time">
+        </div>
+        <div class="field">
+          <label class="fl">网站关键词</label>
+          <textarea rows="2" name="keywords"><?php echo htmlspecialchars($conf['keywords'], ENT_QUOTES, 'UTF-8');?></textarea>
+        </div>
+        <div class="field full">
+          <label class="fl">网站描述</label>
+          <textarea rows="2" name="description"><?php echo htmlspecialchars($conf['description'], ENT_QUOTES, 'UTF-8');?></textarea>
+        </div>
+        <div class="field full">
+          <label class="fl">弹窗通知</label>
+          <textarea rows="2" name="jieshao" placeholder="内容为空时前端不显示；有内容时用户首次打开网站弹出，关闭后不再弹出，直到内容修改后重新弹出"><?php echo htmlspecialchars($conf['jieshao'], ENT_QUOTES, 'UTF-8');?></textarea>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <button type="button" class="btn primary" id="saveBtn" onclick="doSave()"><?php echo icon('content-save'); ?> 保存设置</button>
+        <span class="small muted">保存后同步官网导航、页脚与用户中心横幅。</span>
+      </div>
+      <input type="hidden" name="action" value="1">
+    </form>
+  </div>
+
+</main>
 
 <script src="style/js/sweetalert2.min.js"></script>
 <script src="style/js/ui3-dialog.js"></script>
@@ -132,7 +154,7 @@ function doSave(){
             var btn = document.getElementById('saveBtn');
             var btnHtml = btn.innerHTML;
             btn.disabled = true;
-            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>保存中...';
+            btn.innerHTML = '保存中…';
             fetch('setting.php', {
                 method: 'POST',
                 headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-Token': '<?php echo csrf_token();?>' },

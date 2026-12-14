@@ -566,336 +566,287 @@ if(isset($_POST['action'])) {
 }
 ?>
 <!DOCTYPE html>
-<html lang="zh" data-theme="light">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="utf-8">
 <script>(function(){try{var t=localStorage.getItem('admin_theme')||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>用户管理 - <?php echo $lang->admin->title;?></title>
-<link rel="stylesheet" href="style/css/admin.css?v=20261214ui3">
-<style>html,body{height:100%;margin:0}body{overflow:auto}.admin-content{padding:16px 28px!important}
-#usersTableBody .btn-group{flex-wrap:nowrap}
-/* 用户名单元格：名称 + 验证图标 + 当前账号标签，同一行不重叠 */
-.user-name-cell{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0}
-.user-name-cell strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.user-name-cell .user-verified{display:inline-flex;align-items:center;color:var(--emerald);flex:none}
-.user-name-cell .user-verified svg,.user-name-cell .user-verified .icon{width:14px;height:14px}
-.user-name-cell .user-self-tag{flex:none;display:inline-flex;align-items:center;padding:1px 7px;font-size:11px;font-weight:600;line-height:1.6;color:var(--sky);background:rgba(14,165,233,.12);border-radius:var(--radius-full);white-space:nowrap}</style>
+<link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261214d">
+<style>
+/* 用户表为 12 列，固定列宽保证桌面端一屏内完整可见；移动端由设计稿堆叠规则接管 */
+.users-tbl{font-size:12.5px;table-layout:fixed}
+.users-tbl th,.users-tbl td{padding:8px 7px;overflow:hidden;text-overflow:ellipsis}
+.users-tbl td{white-space:nowrap}
+.users-tbl .mono{font-size:11.5px}
+.users-tbl .ops{flex-wrap:nowrap;gap:5px}
+.users-tbl .ops .btn{padding:4px 7px;min-height:28px}
+.users-tbl .ops .btn svg{width:14px;height:14px}
+.users-tbl .user-name-cell{display:flex;align-items:center;gap:5px;min-width:0}
+.users-tbl .user-name-cell strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.users-tbl .user-verified{display:inline-flex;color:var(--ok);flex:none}
+.users-tbl .user-verified svg{width:13px;height:13px}
+.users-tbl .user-self-tag{flex:none;display:inline-flex;align-items:center;padding:1px 6px;font:700 10.5px var(--mono);color:var(--brand-text);border:1px solid color-mix(in srgb,var(--brand) 55%,transparent);border-radius:3px;white-space:nowrap}
+.users-tbl .row-check{width:16px;height:16px;accent-color:var(--brand)}
+@media(max-width:680px){
+  .users-tbl{table-layout:auto}
+  .users-tbl td{white-space:normal;overflow:visible}
+  .users-tbl .ops{flex-wrap:wrap}
+}
+</style>
 </head>
 <body>
-<?php echo icon_sprite(); ?>
-<div class="admin-content">
-
-  <div class="page-title">
-    <?php echo icon('account-group-outline'); ?> 用户管理
+<main class="main">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Users</span>
+      <h2>用户管理</h2>
+    </div>
+    <span class="sp"></span>
+    <button type="button" class="btn" onclick="resetFilter()"><?php echo icon('refresh'); ?> 重置</button>
+    <button type="button" class="btn primary" onclick="openCreateUser()"><?php echo icon('account-plus-outline'); ?> 新增用户</button>
   </div>
 
-  <!-- 统计卡片 -->
-  <div class="row g-2 mb-2">
-    <div class="col-md-6 col-xl-3">
-      <div class="stat-card">
-        <div class="stat-icon blue"><?php echo icon('account-group'); ?></div>
-        <div class="stat-info">
-          <div class="stat-label">用户总数</div>
-          <div class="stat-value" id="statTotal">0</div>
-        </div>
-      </div>
+  <!-- 统计 -->
+  <div class="kpis">
+    <div class="kpi">
+      <div class="lab">用户总数 <?php echo icon('account-group'); ?></div>
+      <b id="statTotal">0</b>
+      <div class="sub">已注册账号</div>
     </div>
-    <div class="col-md-6 col-xl-3">
-      <div class="stat-card">
-        <div class="stat-icon green"><?php echo icon('check-circle-outline'); ?></div>
-        <div class="stat-info">
-          <div class="stat-label">启用用户</div>
-          <div class="stat-value" id="statActive">0</div>
-        </div>
-      </div>
+    <div class="kpi">
+      <div class="lab">启用用户 <?php echo icon('check-circle-outline'); ?></div>
+      <b id="statActive">0</b>
+      <div class="sub">状态正常</div>
     </div>
-    <div class="col-md-6 col-xl-3">
-      <div class="stat-card">
-        <div class="stat-icon purple"><?php echo icon('shield-account-outline'); ?></div>
-        <div class="stat-info">
-          <div class="stat-label">超级管理员</div>
-          <div class="stat-value" id="statAdmins">0</div>
-        </div>
-      </div>
+    <div class="kpi">
+      <div class="lab">超级管理员 <?php echo icon('shield-account-outline'); ?></div>
+      <b id="statAdmins">0</b>
+      <div class="sub">用户中心角色</div>
     </div>
-    <div class="col-md-6 col-xl-3">
-      <div class="stat-card">
-        <div class="stat-icon cyan"><?php echo icon('image-multiple'); ?></div>
-        <div class="stat-info">
-          <div class="stat-label">当前筛选结果</div>
-          <div class="stat-value" id="statFiltered">0</div>
-        </div>
-      </div>
+    <div class="kpi">
+      <div class="lab">当前筛选结果 <?php echo icon('magnify'); ?></div>
+      <b id="statFiltered">0</b>
+      <div class="sub">符合筛选条件</div>
     </div>
   </div>
 
-  <!-- 筛选栏 -->
   <div class="card">
-    <div class="card-body">
-      <div class="row g-2 align-items-center">
-        <div class="col-md-4">
-          <label class="form-label">搜索用户名</label>
-          <input type="text" class="form-control" id="searchInput" placeholder="输入用户名搜索" onkeydown="if(event.key==='Enter')loadUsers(1)">
-        </div>
-        <div class="col-md-2">
-          <label class="form-label">角色</label>
-          <select class="form-select" id="roleFilter">
-            <option value="all">全部角色</option>
-            <option value="super_admin">超级管理员</option>
-            <option value="user">普通用户</option>
-          </select>
-        </div>
-        <div class="col-md-2">
-          <label class="form-label">状态</label>
-          <select class="form-select" id="statusFilter">
-            <option value="all">全部状态</option>
-            <option value="active">启用</option>
-            <option value="disabled">禁用</option>
-          </select>
-        </div>
-        <div class="col-md-2">
-          <label class="form-label">&nbsp;</label>
-          <button type="button" class="btn btn-primary w-100" onclick="loadUsers(1)"><?php echo icon('magnify'); ?> 搜索</button>
-        </div>
-        <div class="col-md-2">
-          <label class="form-label">&nbsp;</label>
-          <button type="button" class="btn btn-outline-secondary w-100" onclick="resetFilter()"><?php echo icon('refresh'); ?> 重置</button>
-        </div>
+    <!-- 筛选 -->
+    <div class="toolbar">
+      <div class="grow">
+        <input type="search" id="searchInput" placeholder="搜索用户名 / 邮箱…" onkeydown="if(event.key==='Enter')loadUsers(1)">
       </div>
+      <select id="roleFilter" aria-label="角色筛选">
+        <option value="all">全部角色</option>
+        <option value="super_admin">超级管理员</option>
+        <option value="user">普通用户</option>
+      </select>
+      <select id="statusFilter" aria-label="状态筛选">
+        <option value="all">全部状态</option>
+        <option value="active">启用</option>
+        <option value="disabled">禁用</option>
+      </select>
+      <button type="button" class="btn primary" onclick="loadUsers(1)"><?php echo icon('magnify'); ?> 搜索</button>
     </div>
-  </div>
 
-  <!-- 用户列表 -->
-  <div class="card">
-    <div class="card-header">
-      <div class="card-title"><?php echo icon('account-group-outline'); ?> 用户列表</div>
-      <div class="d-flex align-items-center gap-2 ms-auto flex-wrap">
-        <button type="button" class="btn btn-primary btn-sm" onclick="openCreateUser()"><?php echo icon('account-plus-outline'); ?> 新增用户</button>
-        <div id="batchBar" class="batch-toolbar" style="display:none;">
-          <span class="batch-info"><?php echo icon('checkbox-multiple-marked-outline'); ?> 已选择 <strong id="selectedCount">0</strong> 项</span>
-          <button type="button" class="btn btn-success btn-sm" onclick="batchSetStatus(1)"><?php echo icon('account-check'); ?> 批量启用</button>
-          <button type="button" class="btn btn-warning btn-sm" onclick="batchSetStatus(0)"><?php echo icon('account-cancel'); ?> 批量封禁</button>
-          <button type="button" class="btn btn-danger btn-sm" onclick="batchDeleteSelected()"><?php echo icon('delete-sweep'); ?> 批量删除</button>
-          <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearSelection()"><?php echo icon('close'); ?> 取消选择</button>
-        </div>
-      </div>
+    <!-- 批量操作 -->
+    <div class="toolbar" id="batchBar" style="display:none;">
+      <span class="tag"><?php echo icon('checkbox-multiple-marked-outline'); ?> 已选 <b id="selectedCount">0</b> 项</span>
+      <button type="button" class="btn sm primary" onclick="batchSetStatus(1)"><?php echo icon('account-check'); ?> 批量启用</button>
+      <button type="button" class="btn sm" style="color:var(--warn)" onclick="batchSetStatus(0)"><?php echo icon('account-cancel'); ?> 批量封禁</button>
+      <button type="button" class="btn sm danger" onclick="batchDeleteSelected()"><?php echo icon('delete-sweep'); ?> 批量删除</button>
+      <button type="button" class="btn sm" onclick="clearSelection()"><?php echo icon('close'); ?> 取消选择</button>
     </div>
-    <div class="card-body p-0">
-      <div class="table-responsive users-scroll">
-        <table class="table table-hover users-table">
-          <colgroup>
-            <col style="width:3%"><col style="width:3.5%"><col style="width:10%"><col style="width:14%">
-            <col style="width:7.5%"><col style="width:5.5%"><col style="width:4.5%"><col style="width:4.5%">
-            <col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:11.5%">
-          </colgroup>
-          <thead>
-            <tr>
-              <th><input type="checkbox" id="checkAll" onclick="toggleAll(this)" title="全选当前页"></th>
-              <th>ID</th>
-              <th>用户名</th>
-              <th>邮箱</th>
-              <th>角色</th>
-              <th>状态</th>
-              <th>上传数</th>
-              <th>API密钥</th>
-              <th>套餐</th>
-              <th>注册时间</th>
-              <th>最后登录</th>
-              <th>操作</th>
-            </tr>
-          </thead>
-          <tbody id="usersTableBody">
-            <tr><td colspan="12" class="text-center text-muted py-5"><?php echo icon('loading', 'icon-spin'); ?> 加载中...</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div id="usersPagination" class="d-flex justify-content-center py-3"></div>
-    </div>
-  </div>
 
-</div>
+    <!-- 用户表 -->
+    <div class="table-scroll users-scroll">
+      <table class="tbl users-tbl">
+        <colgroup>
+          <col style="width:4%"><col style="width:3%"><col style="width:12%"><col style="width:14%">
+          <col style="width:8%"><col style="width:6%"><col style="width:5%"><col style="width:6%">
+          <col style="width:10%"><col style="width:7%"><col style="width:12%"><col style="width:13%">
+        </colgroup>
+        <thead>
+          <tr>
+            <th><input type="checkbox" id="checkAll" onclick="toggleAll(this)" title="全选当前页"></th>
+            <th>ID</th>
+            <th>用户名</th>
+            <th>邮箱</th>
+            <th>角色</th>
+            <th>状态</th>
+            <th>上传数</th>
+            <th>API密钥</th>
+            <th>套餐</th>
+            <th>注册时间</th>
+            <th>最后登录</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="usersTableBody">
+          <tr><td colspan="12" class="empty"><?php echo icon('loading', 'icon-spin'); ?> 加载中…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="usersPagination" class="pager"></div>
+  </div>
+</main>
 
 <!-- 编辑用户 Modal -->
-<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-lg">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title"><?php echo icon('account-edit-outline'); ?> 编辑用户</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+<div class="modal-bg" id="editModal">
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <h3 id="editModalTitle"><?php echo icon('account-edit-outline'); ?> 编辑用户</h3>
+    <form id="editForm">
+      <div class="formgrid">
+        <div class="field">
+          <label class="fl">用户名</label>
+          <input type="text" id="editUsername" required>
+        </div>
+        <div class="field">
+          <label class="fl">邮箱</label>
+          <input type="email" id="editEmail" placeholder="选填">
+        </div>
+        <div class="field">
+          <label class="fl">用户中心角色</label>
+          <select id="editRole">
+            <option value="user">普通用户</option>
+            <option value="super_admin">超级管理员</option>
+          </select>
+          <div class="hint">仅影响用户中心权限，<b>不等于后台登录权限</b>。</div>
+        </div>
+        <div class="field">
+          <label class="fl">状态</label>
+          <select id="editStatus">
+            <option value="1">启用</option>
+            <option value="0">禁用</option>
+          </select>
+        </div>
       </div>
-      <div class="modal-body">
-        <form id="editForm">
-          <div class="mb-3">
-            <label class="form-label">用户名</label>
-            <input type="text" class="form-control" id="editUsername" required>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">邮箱</label>
-            <input type="email" class="form-control" id="editEmail" placeholder="选填">
-          </div>
-          <div class="row g-2">
-            <div class="col-md-6 mb-3">
-              <label class="form-label">用户中心角色</label>
-              <select class="form-select" id="editRole">
-                <option value="user">普通用户</option>
-                <option value="super_admin">超级管理员</option>
-              </select>
-              <small class="text-muted d-block mt-1">仅影响用户中心权限，<b>不等于后台登录权限</b>。</small>
-            </div>
-            <div class="col-md-6 mb-3">
-              <label class="form-label">状态</label>
-              <select class="form-select" id="editStatus">
-                <option value="1">启用</option>
-                <option value="0">禁用</option>
-              </select>
-            </div>
-          </div>
-          <input type="hidden" id="editId">
+      <input type="hidden" id="editId">
 
-          <hr>
-          <h6 class="text-primary mb-3"><?php echo icon('package-variant-closed'); ?> 套餐与存储</h6>
-          <div class="user-sub-info">
-            <div>
-              <span class="usi-label">当前套餐</span>
-              <span class="usi-value" id="subPackageName">-</span>
-            </div>
-            <div>
-              <span class="usi-label">到期时间</span>
-              <span class="usi-value" id="subExpireTime">-</span>
-            </div>
-            <div>
-              <span class="usi-label">有效存储</span>
-              <span class="usi-value" id="subStorageLimit">-</span>
-            </div>
-            <div>
-              <span class="usi-label">状态</span>
-              <span class="usi-value" id="subStatus">-</span>
-            </div>
-          </div>
-          <div class="mb-2">
-            <label class="form-label">切换套餐</label>
-            <select class="form-select" id="subPackageSelect">
-              <option value="0">-- 请选择套餐 --</option>
-            </select>
-          </div>
-          <div class="form-check mb-2">
-            <input class="form-check-input" type="checkbox" id="subForceSwitch">
-            <label class="form-check-label" for="subForceSwitch">强制切换（跳过降级拦截，用于管理员强制操作）</label>
-          </div>
-          <div class="mb-3">
-            <button type="button" class="btn btn-outline-primary btn-sm" onclick="switchPackage()"><?php echo icon('swap-horizontal'); ?> 切换套餐</button>
-          </div>
-          <hr>
-          <div class="mb-2">
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" id="customStorageSwitch">
-              <label class="form-check-label" for="customStorageSwitch">自定义存储配额（关闭则跟随套餐默认值）</label>
-            </div>
-          </div>
-          <div class="mb-3" id="customStorageValueBox" style="display:none;">
-            <label class="form-label">存储大小（MB）</label>
-            <input type="number" class="form-control" id="customStorageValue" min="1" placeholder="如 1024 表示 1GB">
-          </div>
-          <div class="mb-3">
-            <button type="button" class="btn btn-outline-success btn-sm" onclick="saveCustomStorage()"><?php echo icon('content-save'); ?> 保存存储设置</button>
-          </div>
-        </form>
+      <h4 style="margin:18px 0 10px"><?php echo icon('package-variant-closed'); ?> 套餐与存储</h4>
+      <div class="grid4" style="gap:10px;margin-bottom:14px;text-align:center">
+        <div class="card" style="padding:12px">
+          <div class="small muted">当前套餐</div><b id="subPackageName">-</b>
+        </div>
+        <div class="card" style="padding:12px">
+          <div class="small muted">到期时间</div><b id="subExpireTime">-</b>
+        </div>
+        <div class="card" style="padding:12px">
+          <div class="small muted">有效存储</div><b id="subStorageLimit">-</b>
+        </div>
+        <div class="card" style="padding:12px">
+          <div class="small muted">状态</div><b id="subStatus">-</b>
+        </div>
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
-        <button type="button" class="btn btn-primary" onclick="saveEdit()"><?php echo icon('content-save'); ?> 保存</button>
+      <div class="field">
+        <label class="fl">切换套餐</label>
+        <select id="subPackageSelect">
+          <option value="0">-- 请选择套餐 --</option>
+        </select>
       </div>
+      <label class="small" style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
+        <input type="checkbox" class="cb" id="subForceSwitch">强制切换（跳过降级拦截，用于管理员强制操作）
+      </label>
+      <button type="button" class="btn sm" onclick="switchPackage()"><?php echo icon('swap-horizontal'); ?> 切换套餐</button>
+
+      <div class="setrow" style="margin-top:16px">
+        <div class="grow">
+          <h4>自定义存储配额</h4>
+          <p>关闭则跟随套餐默认值</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="customStorageSwitch">
+          <i></i>
+        </label>
+      </div>
+      <div class="field" id="customStorageValueBox" style="display:none">
+        <label class="fl">存储大小（MB）</label>
+        <input type="number" id="customStorageValue" min="1" placeholder="如 1024 表示 1GB">
+      </div>
+      <button type="button" class="btn sm" onclick="saveCustomStorage()"><?php echo icon('content-save'); ?> 保存存储设置</button>
+    </form>
+    <div class="mfoot">
+      <button type="button" class="btn" data-bs-dismiss="modal">取消</button>
+      <button type="button" class="btn primary" onclick="saveEdit()"><?php echo icon('content-save'); ?> 保存</button>
     </div>
   </div>
 </div>
 
 <!-- 新增用户 Modal -->
-<div class="modal fade" id="createUserModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title"><?php echo icon('account-plus-outline'); ?> 新增用户</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+<div class="modal-bg" id="createUserModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="createUserTitle">
+    <h3 id="createUserTitle"><?php echo icon('account-plus-outline'); ?> 新增用户</h3>
+    <form id="createUserForm" onsubmit="saveCreateUser(); return false;">
+      <div class="field">
+        <label class="fl">用户名 <span style="color:var(--bad)">*</span></label>
+        <input type="text" id="newUsername" maxlength="32" placeholder="3-32 个字符，支持字母、数字、下划线、中文">
       </div>
-      <div class="modal-body">
-        <form id="createUserForm" onsubmit="saveCreateUser(); return false;">
-          <div class="mb-3">
-            <label class="form-label">用户名 <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" id="newUsername" maxlength="32" placeholder="3-32 个字符，支持字母、数字、下划线、中文">
-          </div>
-          <div class="mb-3">
-            <label class="form-label">邮箱</label>
-            <input type="email" class="form-control" id="newEmail" placeholder="选填，用于邮箱验证与找回密码">
-          </div>
-          <div class="mb-3">
-            <label class="form-label">密码 <span class="text-danger">*</span></label>
-            <input type="password" class="form-control" id="newPassword" maxlength="64" autocomplete="new-password" placeholder="6-64 位，需同时包含字母和数字">
-          </div>
-          <div class="mb-3">
-            <label class="form-label">确认密码 <span class="text-danger">*</span></label>
-            <input type="password" class="form-control" id="newPasswordConfirm" maxlength="64" autocomplete="new-password" placeholder="再次输入密码">
-          </div>
-          <div class="row g-2">
-            <div class="col-md-6 mb-3">
-              <label class="form-label">用户中心角色</label>
-              <select class="form-select" id="newRole">
-                <option value="user">普通用户</option>
-                <option value="super_admin">超级管理员</option>
-              </select>
-              <small class="text-muted d-block mt-1">仅影响用户中心权限，<b>不等于后台登录权限</b>。</small>
-            </div>
-            <div class="col-md-6 mb-3">
-              <label class="form-label">状态</label>
-              <select class="form-select" id="newStatus">
-                <option value="1">启用</option>
-                <option value="0">禁用</option>
-              </select>
-            </div>
-          </div>
-          <div class="form-check mb-3">
-            <input class="form-check-input" type="checkbox" id="newVerified" checked>
-            <label class="form-check-label" for="newVerified">标记邮箱已验证（后台手动创建建议勾选）</label>
-          </div>
-          <div class="alert alert-info py-2 mb-0" style="font-size:13px;">
-            创建后用户即可使用该账号登录用户中心；套餐默认按系统默认套餐分配，可在创建后通过「编辑」调整。
-          </div>
-        </form>
+      <div class="field">
+        <label class="fl">邮箱</label>
+        <input type="email" id="newEmail" placeholder="选填，用于邮箱验证与找回密码">
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
-        <button type="button" class="btn btn-primary" id="createUserSubmit" onclick="saveCreateUser()"><?php echo icon('account-plus'); ?> 创建用户</button>
+      <div class="field">
+        <label class="fl">密码 <span style="color:var(--bad)">*</span></label>
+        <input type="password" id="newPassword" maxlength="64" autocomplete="new-password" placeholder="6-64 位，需同时包含字母和数字">
       </div>
+      <div class="field">
+        <label class="fl">确认密码 <span style="color:var(--bad)">*</span></label>
+        <input type="password" id="newPasswordConfirm" maxlength="64" autocomplete="new-password" placeholder="再次输入密码">
+      </div>
+      <div class="formgrid">
+        <div class="field">
+          <label class="fl">用户中心角色</label>
+          <select id="newRole">
+            <option value="user">普通用户</option>
+            <option value="super_admin">超级管理员</option>
+          </select>
+          <div class="hint">仅影响用户中心权限，<b>不等于后台登录权限</b>。</div>
+        </div>
+        <div class="field">
+          <label class="fl">状态</label>
+          <select id="newStatus">
+            <option value="1">启用</option>
+            <option value="0">禁用</option>
+          </select>
+        </div>
+      </div>
+      <label class="small" style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
+        <input type="checkbox" class="cb" id="newVerified" checked>标记邮箱已验证（后台手动创建建议勾选）
+      </label>
+      <div class="note" style="margin:0">
+        创建后用户即可使用该账号登录用户中心；套餐默认按系统默认套餐分配，可在创建后通过「编辑」调整。
+      </div>
+    </form>
+    <div class="mfoot">
+      <button type="button" class="btn" data-bs-dismiss="modal">取消</button>
+      <button type="button" class="btn primary" id="createUserSubmit" onclick="saveCreateUser()"><?php echo icon('account-plus'); ?> 创建用户</button>
     </div>
   </div>
 </div>
 
 <!-- 重置密码 Modal -->
-<div class="modal fade" id="resetPwdModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title"><?php echo icon('lock-reset'); ?> 重置密码</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
-      </div>
-      <div class="modal-body">
-        <div class="alert alert-warning"><?php echo icon('alert-outline'); ?> 将为用户 <strong id="resetPwdUsername"></strong> 设置新的密码，原密码将失效。</div>
-        <div class="mb-3">
-          <label class="form-label">新密码</label>
-          <input type="password" class="form-control" id="resetPwdPassword" placeholder="至少6位" autocomplete="new-password">
-        </div>
-        <div class="mb-3">
-          <label class="form-label">确认密码</label>
-          <input type="password" class="form-control" id="resetPwdConfirm" placeholder="再次输入新密码" autocomplete="new-password">
-        </div>
-        <input type="hidden" id="resetPwdId">
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
-        <button type="button" class="btn btn-warning" onclick="saveResetPwd()"><?php echo icon('lock-reset'); ?> 确认重置</button>
-      </div>
+<div class="modal-bg" id="resetPwdModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="resetPwdTitle">
+    <h3 id="resetPwdTitle"><?php echo icon('lock-reset'); ?> 重置密码</h3>
+    <div class="warnbox">
+      <?php echo icon('alert-outline'); ?> 将为用户 <strong id="resetPwdUsername"></strong> 设置新的密码，原密码将失效。
+    </div>
+    <div class="field">
+      <label class="fl">新密码</label>
+      <input type="password" id="resetPwdPassword" placeholder="至少 6 位" autocomplete="new-password">
+    </div>
+    <div class="field">
+      <label class="fl">确认密码</label>
+      <input type="password" id="resetPwdConfirm" placeholder="再次输入新密码" autocomplete="new-password">
+    </div>
+    <input type="hidden" id="resetPwdId">
+    <div class="mfoot">
+      <button type="button" class="btn" data-bs-dismiss="modal">取消</button>
+      <button type="button" class="btn primary" onclick="saveResetPwd()"><?php echo icon('lock-reset'); ?> 确认重置</button>
     </div>
   </div>
 </div>
@@ -1006,32 +957,32 @@ function renderTable(data){
     var tbody = $('#usersTableBody');
     tbody.empty();
     if(!data.users || data.users.length === 0){
-        tbody.append('<tr><td colspan="12" class="text-center text-muted py-5"><span style="font-size:48px;display:block;margin-bottom:8px;">'+eeIcon('account-off-outline')+'</span>暂无用户数据</td></tr>');
+        tbody.append('<tr><td colspan="12" class="empty">'+eeIcon('account-off-outline')+'<div>暂无用户数据</div></td></tr>');
         syncCheckAll();
         return;
     }
     $.each(data.users, function(i, u){
         var roleBadge = u.role === 'super_admin'
-            ? '<span class="badge-status" style="background:#ede9fe;color:#5b21b6;">'+eeIcon('shield-account')+' 超级管理员</span>'
-            : '<span class="badge-status" style="background:#e0f2fe;color:#075985;">'+eeIcon('account')+' 普通用户</span>';
+            ? '<span class="tag warn">'+eeIcon('shield-account')+' 超管</span>'
+            : '<span class="tag">'+eeIcon('account')+' 普通</span>';
         var statusBadge = u.status === 1
-            ? '<span class="badge-status badge-status-on">'+eeIcon('check')+' 启用</span>'
-            : '<span class="badge-status badge-status-off">'+eeIcon('close')+' 禁用</span>';
-        var lastLogin = u.last_login ? escHtml(u.last_login) : '<span class="text-muted">从未登录</span>';
+            ? '<span class="tag ok">'+eeIcon('check')+' 启用</span>'
+            : '<span class="tag bad">'+eeIcon('close')+' 禁用</span>';
+        var lastLogin = u.last_login ? escHtml(u.last_login) : '<span class="muted">从未登录</span>';
         var verifiedIcon = u.email_verified == 1 ? '<span class="user-verified" title="邮箱已验证">'+eeIcon('check-decagram')+'</span>' : '';
         var selfTag = u.is_self ? '<span class="user-self-tag">当前账号</span>' : '';
 
-        // 套餐信息渲染
-        var pkgName = u.package_name ? escHtml(u.package_name) : '<span class="text-muted">免费版</span>';
-        var pkgLevel = u.package_level > 0 ? ' <span class="badge bg-secondary">L'+u.package_level+'</span>' : '';
+        // 套餐信息渲染（套餐名 / 等级 + 到期时间，单行内不折行）
+        var pkgName = u.package_name ? escHtml(u.package_name) : '<span class="muted">免费版</span>';
+        var pkgLevel = u.package_level > 0 ? ' <span class="tag mono">L'+u.package_level+'</span>' : '';
         var expireHtml = '';
         if(u.is_permanent){
-            expireHtml = '<div class="text-success" style="font-size:12px;">'+eeIcon('infinity')+' 永久</div>';
+            expireHtml = '<div class="small" style="color:var(--ok)">'+eeIcon('infinity')+' 永久</div>';
         } else if(u.expire_time){
             if(u.is_expired){
-                expireHtml = '<div style="font-size:12px;"><span class="badge bg-danger">已过期</span> '+escHtml(u.expire_time)+'</div>';
+                expireHtml = '<div class="small"><span class="tag bad">已过期</span> '+escHtml(u.expire_time)+'</div>';
             } else {
-                expireHtml = '<div class="text-muted" style="font-size:12px;">'+escHtml(u.expire_time)+'</div>';
+                expireHtml = '<div class="small muted">'+escHtml(u.expire_time)+'</div>';
             }
         }
         var pkgCell = '<div>'+pkgName+pkgLevel+'</div>'+expireHtml;
@@ -1043,42 +994,41 @@ function renderTable(data){
         // 状态切换按钮（仅用 data-id，username 从 _usersCache 读取，避免内联 JS 字符串拼接 XSS）
         var toggleBtn = '';
         if(u.is_self){
-            toggleBtn = '<button type="button" class="btn btn-outline-secondary" disabled title="无法操作当前账号">'+eeIcon('account-question-outline')+'</button>';
+            toggleBtn = '<button type="button" class="btn sm" disabled title="无法操作当前账号">'+eeIcon('account-question-outline')+'</button>';
         } else if(u.status === 1){
-            toggleBtn = '<button type="button" class="btn btn-outline-warning act-toggle" data-id="'+u.id+'" title="封禁用户">'+eeIcon('account-cancel-outline')+'</button>';
+            toggleBtn = '<button type="button" class="btn sm act-toggle" data-id="'+u.id+'" title="封禁用户">'+eeIcon('account-cancel-outline')+'</button>';
         } else {
-            toggleBtn = '<button type="button" class="btn btn-outline-success act-toggle" data-id="'+u.id+'" title="启用用户">'+eeIcon('account-check-outline')+'</button>';
+            toggleBtn = '<button type="button" class="btn sm act-toggle" data-id="'+u.id+'" title="启用用户">'+eeIcon('account-check-outline')+'</button>';
         }
 
-        var actions = '<div class="btn-group btn-group-sm">';
+        var actions = '<div class="ops">';
         if(u.is_self){
-            // 服务端禁止操作当前登录账号，这里同步禁用编辑入口，避免用户填完表单才报错
-            actions += '<button type="button" class="btn btn-outline-secondary" disabled title="请在「修改信息」页维护当前账号">'+eeIcon('pencil')+'</button>';
+            actions += '<button type="button" class="btn sm" disabled title="请在「修改信息」页维护当前账号">'+eeIcon('pencil')+'</button>';
         } else {
-            actions += '<button type="button" class="btn btn-outline-primary act-edit" data-id="'+u.id+'" title="编辑">'+eeIcon('pencil')+'</button>';
+            actions += '<button type="button" class="btn sm act-edit" data-id="'+u.id+'" title="编辑">'+eeIcon('pencil')+'</button>';
         }
         actions += toggleBtn;
-        actions += '<button type="button" class="btn btn-outline-warning act-reset-pwd" data-id="'+u.id+'" title="重置密码">'+eeIcon('lock-reset')+'</button>';
+        actions += '<button type="button" class="btn sm act-reset-pwd" data-id="'+u.id+'" title="重置密码">'+eeIcon('lock-reset')+'</button>';
         if(u.is_self){
-            actions += '<button type="button" class="btn btn-outline-secondary" disabled title="无法删除自己">'+eeIcon('delete')+'</button>';
+            actions += '<button type="button" class="btn sm" disabled title="无法删除自己">'+eeIcon('delete')+'</button>';
         } else {
-            actions += '<button type="button" class="btn btn-outline-danger act-delete" data-id="'+u.id+'" title="删除">'+eeIcon('delete')+'</button>';
+            actions += '<button type="button" class="btn sm danger act-delete" data-id="'+u.id+'" title="删除">'+eeIcon('delete')+'</button>';
         }
         actions += '</div>';
 
         var row = '<tr>' +
-            '<td>'+checkCell+'</td>' +
-            '<td>'+u.id+'</td>' +
-            '<td><div class="user-name-cell"><strong>'+escHtml(u.username)+'</strong>'+verifiedIcon+selfTag+'</div></td>' +
-            '<td>'+escHtml(u.email || '-')+'</td>' +
-            '<td>'+roleBadge+'</td>' +
-            '<td>'+statusBadge+'</td>' +
-            '<td>'+u.upload_count+'</td>' +
-            '<td><a href="javascript:void(0)" class="act-view-keys" data-id="'+u.id+'" title="查看该用户API密钥" style="cursor:pointer;">'+u.api_key_count+'</a></td>' +
-            '<td>'+pkgCell+'</td>' +
-            '<td class="text-muted" style="font-size:13px;">'+escHtml(u.created_at)+'</td>' +
-            '<td class="text-muted" style="font-size:13px;">'+lastLogin+'</td>' +
-            '<td>'+actions+'</td>' +
+            '<td data-l="选择">'+checkCell+'</td>' +
+            '<td data-l="ID"><span class="mono muted">'+u.id+'</span></td>' +
+            '<td data-l="用户名"><div class="user-name-cell"><strong>'+escHtml(u.username)+'</strong>'+verifiedIcon+selfTag+'</div></td>' +
+            '<td data-l="邮箱"><span class="mono">'+escHtml(u.email || '-')+'</span></td>' +
+            '<td data-l="角色">'+roleBadge+'</td>' +
+            '<td data-l="状态">'+statusBadge+'</td>' +
+            '<td data-l="上传数"><span class="mono">'+u.upload_count+'</span></td>' +
+            '<td data-l="API密钥"><button type="button" class="btn sm act-view-keys" data-id="'+u.id+'" title="查看该用户API密钥">'+u.api_key_count+' 个</button></td>' +
+            '<td data-l="套餐">'+pkgCell+'</td>' +
+            '<td data-l="注册时间"><span class="mono muted">'+escHtml(u.created_at)+'</span></td>' +
+            '<td data-l="最后登录"><span class="mono muted">'+lastLogin+'</span></td>' +
+            '<td data-l="操作">'+actions+'</td>' +
             '</tr>';
         tbody.append(row);
     });
@@ -1150,8 +1100,8 @@ function toggleUserStatus(id){
     var username = u.username;
     var action = currentStatus === 1 ? '封禁' : '启用';
     var html = currentStatus === 1
-        ? '确定要<strong class="text-danger">封禁</strong>用户 <strong>'+escHtml(username)+'</strong> 吗？<br><span class="text-muted" style="font-size:13px;">封禁后该用户将立即被强制下线，无法登录。</span>'
-        : '确定要<strong class="text-success">启用</strong>用户 <strong>'+escHtml(username)+'</strong> 吗？<br><span class="text-muted" style="font-size:13px;">启用后该用户可正常登录使用。</span>';
+        ? '确定要<strong style="color:#ef4444">封禁</strong>用户 <strong>'+escHtml(username)+'</strong> 吗？<br><span style="opacity:.72" style="font-size:13px;">封禁后该用户将立即被强制下线，无法登录。</span>'
+        : '确定要<strong style="color:#22c55e">启用</strong>用户 <strong>'+escHtml(username)+'</strong> 吗？<br><span style="opacity:.72" style="font-size:13px;">启用后该用户可正常登录使用。</span>';
     Swal.fire({
         title:'确认'+action,
         html: html,
@@ -1187,7 +1137,7 @@ function batchDeleteSelected(){
     var ids = Array.from(_selectedIds);
     Swal.fire({
         title:'确认批量删除',
-        html:'确定要删除选中的 <strong style="color:#ef4444;">'+ids.length+'</strong> 个用户吗？<br><span class="text-muted" style="font-size:13px;">当前登录账号和最后一个超级管理员将被自动跳过。</span><br><span class="text-danger" style="font-size:13px;">该操作不可恢复！</span>',
+        html:'确定要删除选中的 <strong style="color:#ef4444;">'+ids.length+'</strong> 个用户吗？<br><span style="opacity:.72" style="font-size:13px;">当前登录账号和最后一个超级管理员将被自动跳过。</span><br><span style="color:#ef4444" style="font-size:13px;">该操作不可恢复！</span>',
         icon:'warning',
         showCancelButton:true,
         confirmButtonText:'确认删除',
@@ -1221,8 +1171,8 @@ function batchSetStatus(status){
     var ids = Array.from(_selectedIds);
     var actionText = status === 1 ? '启用' : '封禁';
     var html = status === 1
-        ? '确定要<strong class="text-success">启用</strong>选中的 <strong>'+ids.length+'</strong> 个用户吗？'
-        : '确定要<strong class="text-danger">封禁</strong>选中的 <strong>'+ids.length+'</strong> 个用户吗？<br><span class="text-muted" style="font-size:13px;">封禁后这些用户将立即被强制下线。</span>';
+        ? '确定要<strong style="color:#22c55e">启用</strong>选中的 <strong>'+ids.length+'</strong> 个用户吗？'
+        : '确定要<strong style="color:#ef4444">封禁</strong>选中的 <strong>'+ids.length+'</strong> 个用户吗？<br><span style="opacity:.72" style="font-size:13px;">封禁后这些用户将立即被强制下线。</span>';
     Swal.fire({
         title:'确认批量'+actionText,
         html: html,
@@ -1257,24 +1207,22 @@ function renderPagination(data){
     var box = $('#usersPagination');
     box.empty();
     if(data.totalPages <= 1) return;
-    var nav = $('<nav><ul class="pagination mb-0"></ul></nav>');
-    var ul = nav.find('ul');
-    ul.append('<li class="page-item '+(data.page<=1?'disabled':'')+'"><a class="page-link" href="javascript:void(0)" onclick="loadUsers('+(data.page-1)+')">上一页</a></li>');
+    box.append('<button type="button" class="btn sm" '+(data.page<=1?'disabled':'')+' onclick="loadUsers('+(data.page-1)+')">上一页</button>');
     var start = Math.max(1, data.page - 2);
     var end = Math.min(data.totalPages, data.page + 2);
     if(start > 1){
-        ul.append('<li class="page-item"><a class="page-link" href="javascript:void(0)" onclick="loadUsers(1)">1</a></li>');
-        if(start > 2) ul.append('<li class="page-item disabled"><span class="page-link">...</span></li>');
+        box.append('<button type="button" class="btn sm" onclick="loadUsers(1)">1</button>');
+        if(start > 2) box.append('<span class="small muted">…</span>');
     }
     for(var p = start; p <= end; p++){
-        ul.append('<li class="page-item '+(p===data.page?'active':'')+'"><a class="page-link" href="javascript:void(0)" onclick="loadUsers('+p+')">'+p+'</a></li>');
+        box.append('<button type="button" class="btn sm'+(p===data.page?' primary':'')+'" onclick="loadUsers('+p+')">'+p+'</button>');
     }
     if(end < data.totalPages){
-        if(end < data.totalPages - 1) ul.append('<li class="page-item disabled"><span class="page-link">...</span></li>');
-        ul.append('<li class="page-item"><a class="page-link" href="javascript:void(0)" onclick="loadUsers('+data.totalPages+')">'+data.totalPages+'</a></li>');
+        if(end < data.totalPages - 1) box.append('<span class="small muted">…</span>');
+        box.append('<button type="button" class="btn sm" onclick="loadUsers('+data.totalPages+')">'+data.totalPages+'</button>');
     }
-    ul.append('<li class="page-item '+(data.page>=data.totalPages?'disabled':'')+'"><a class="page-link" href="javascript:void(0)" onclick="loadUsers('+(data.page+1)+')">下一页</a></li>');
-    box.append(nav);
+    box.append('<span class="small muted">第 '+data.page+' / '+data.totalPages+' 页</span>');
+    box.append('<button type="button" class="btn sm" '+(data.page>=data.totalPages?'disabled':'')+' onclick="loadUsers('+(data.page+1)+')">下一页</button>');
 }
 
 function resetFilter(){
@@ -1391,7 +1339,7 @@ function saveEdit(){
     var statusText = data.status == 1 ? '启用' : '禁用';
     Swal.fire({
         title: '确认修改',
-        html: '确定要保存对用户 <strong>'+escHtml(data.username)+'</strong> 的修改吗？<br><span class="text-muted" style="font-size:13px;">角色：'+roleText+' ｜ 状态：'+statusText+'</span>',
+        html: '确定要保存对用户 <strong>'+escHtml(data.username)+'</strong> 的修改吗？<br><span style="opacity:.72" style="font-size:13px;">角色：'+roleText+' ｜ 状态：'+statusText+'</span>',
         icon: 'question',
         showCancelButton: true,
         confirmButtonText: '确认保存',
@@ -1435,7 +1383,7 @@ function saveResetPwd(){
     var username = $('#resetPwdUsername').text();
     Swal.fire({
         title: '确认重置密码',
-        html: '确定要重置用户 <strong>'+escHtml(username)+'</strong> 的密码吗？<br><span class="text-danger" style="font-size:13px;">原密码将立即失效，该操作不可恢复！</span>',
+        html: '确定要重置用户 <strong>'+escHtml(username)+'</strong> 的密码吗？<br><span style="color:#ef4444" style="font-size:13px;">原密码将立即失效，该操作不可恢复！</span>',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonText: '确认重置',
@@ -1539,17 +1487,17 @@ function loadUserSubscription(id){
 
                 $('#subPackageName').text(sub.package_name || '免费版');
                 if(sub.is_permanent){
-                    $('#subExpireTime').html('<span class="text-success">'+eeIcon('infinity')+' 永久</span>');
+                    $('#subExpireTime').html('<span style="color:#22c55e">'+eeIcon('infinity')+' 永久</span>');
                 } else if(sub.expire_time){
                     $('#subExpireTime').text(sub.expire_time);
                 } else {
-                    $('#subExpireTime').html('<span class="text-muted">永久/无</span>');
+                    $('#subExpireTime').html('<span style="opacity:.72">永久/无</span>');
                 }
                 $('#subStorageLimit').text(formatBytes(sub.storage_limit));
                 if(sub.is_expired){
-                    $('#subStatus').html('<span class="badge bg-danger">已过期</span>');
+                    $('#subStatus').html('<span class="tag bad">已过期</span>');
                 } else {
-                    $('#subStatus').html('<span class="badge bg-success">有效</span>');
+                    $('#subStatus').html('<span class="tag ok">有效</span>');
                 }
 
                 var opts = '<option value="0">-- 请选择套餐 --</option>';
@@ -1586,7 +1534,7 @@ function switchPackage(){
     var pkgText = $('#subPackageSelect option:selected').text();
     Swal.fire({
         title: '确认切换套餐',
-        html: '确定要将该用户的套餐切换为 <strong>'+escHtml(pkgText)+'</strong> 吗？'+(force?'<br><span class="text-danger">已勾选强制切换，将跳过降级拦截</span>':''),
+        html: '确定要将该用户的套餐切换为 <strong>'+escHtml(pkgText)+'</strong> 吗？'+(force?'<br><span style="color:#ef4444">已勾选强制切换，将跳过降级拦截</span>':''),
         icon: 'question',
         showCancelButton: true,
         confirmButtonText: '确认切换',
@@ -1655,71 +1603,54 @@ function viewUserKeys(userId){
     var u = findUser(userId);
     if(!u){ toast('error', '用户数据不存在'); return; }
     $('#ukUserName').text(u.username);
-    $('#ukTableBody').html('<tr><td colspan="6" class="text-center text-muted py-4">'+eeIcon('loading','icon-spin')+' 加载中...</td></tr>');
+    $('#ukTableBody').html('<tr><td colspan="6" class="empty">'+eeIcon('loading','icon-spin')+' 加载中...</td></tr>');
     new bootstrap.Modal(document.getElementById('userKeysModal')).show();
     $.post('apikeys.php', {action:'user_keys', user_id:userId}, function(res){
-        if(res.code !== 0){ $('#ukTableBody').html('<tr><td colspan="6" class="text-center text-danger py-4">'+escHtml(res.msg)+'</td></tr>'); return; }
+        if(res.code !== 0){ $('#ukTableBody').html('<tr><td colspan="6" class="empty">'+escHtml(res.msg)+'</td></tr>'); return; }
         var list = res.data.list || [];
         $('#ukCount').text(res.data.count || 0);
         if(list.length === 0){
-            $('#ukTableBody').html('<tr><td colspan="6" class="text-center text-muted py-4">'+eeIcon('key-remove')+' 该用户暂无API密钥</td></tr>');
+            $('#ukTableBody').html('<tr><td colspan="6" class="empty">'+eeIcon('key-remove')+' 该用户暂无API密钥</td></tr>');
             return;
         }
         var html = '';
         for(var i=0;i<list.length;i++){
             var r = list[i];
-            var st = r.status === 1 ? '<span class="badge bg-success">启用</span>' : '<span class="badge bg-danger">禁用</span>';
+            var st = r.status === 1 ? '<span class="tag ok">启用</span>' : '<span class="tag bad">禁用</span>';
             html += '<tr>'
                 + '<td>'+r.id+'</td>'
                 + '<td>'+escHtml(r.name)+'</td>'
-                + '<td><code>'+escHtml(r.key_prefix)+'</code></td>'
+                + '<td><span class="mono">'+escHtml(r.key_prefix)+'</span></td>'
                 + '<td>'+st+'</td>'
-                + '<td class="text-muted" style="font-size:12px;">'+(r.last_used_at||'未使用')+'</td>'
-                + '<td class="text-muted" style="font-size:12px;">'+(r.created_at||'-')+'</td>'
+                + '<td><span class="mono muted">'+(r.last_used_at||'未使用')+'</span></td>'
+                + '<td><span class="mono muted">'+(r.created_at||'-')+'</span></td>'
                 + '</tr>';
         }
         $('#ukTableBody').html(html);
-    }, 'json').fail(function(){ $('#ukTableBody').html('<tr><td colspan="6" class="text-center text-danger py-4">网络错误</td></tr>'); });
+    }, 'json').fail(function(){ $('#ukTableBody').html('<tr><td colspan="6" class="empty">网络错误</td></tr>'); });
 }
 </script>
 <!-- 用户 API 密钥列表 Modal -->
-<div class="modal fade" id="userKeysModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-lg modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title"><?php echo icon('key-variant'); ?> <span id="ukUserName"></span> 的 API 密钥</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
-      </div>
-      <div class="modal-body">
-        <div class="mb-2 small text-muted">共 <b id="ukCount">0</b> 个密钥（明文不可查看，仅展示前缀与状态）</div>
-        <div class="table-responsive">
-          <table class="table table-sm table-hover align-middle">
-            <thead>
-              <tr><th style="width:50px;">ID</th><th>名称</th><th>密钥前缀</th><th style="width:70px;">状态</th><th style="width:140px;">最后使用</th><th style="width:140px;">创建时间</th></tr>
-            </thead>
-            <tbody id="ukTableBody"></tbody>
-          </table>
-        </div>
-        <div class="alert alert-info mt-2 mb-0 py-2 small"><?php echo icon('information-outline'); ?> 如需管理该用户的密钥（重置/删除/禁用），请前往「API密钥管理」页面。</div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">关闭</button>
-      </div>
+<div class="modal-bg" id="userKeysModal">
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="userKeysTitle">
+    <h3 id="userKeysTitle"><?php echo icon('key-variant'); ?> <span id="ukUserName"></span> 的 API 密钥</h3>
+    <p class="small muted">共 <b id="ukCount">0</b> 个密钥（明文不可查看，仅展示前缀与状态）</p>
+    <div class="table-scroll">
+      <table class="tbl">
+        <thead>
+          <tr><th>ID</th><th>名称</th><th>密钥前缀</th><th>状态</th><th>最后使用</th><th>创建时间</th></tr>
+        </thead>
+        <tbody id="ukTableBody"></tbody>
+      </table>
+    </div>
+    <div class="note">
+      <?php echo icon('information-outline'); ?> 如需管理该用户的密钥（重置/删除/禁用），请前往「API密钥管理」页面。
+    </div>
+    <div class="mfoot">
+      <button type="button" class="btn" data-bs-dismiss="modal">关闭</button>
     </div>
   </div>
 </div>
-<script>
-// 仅展示层：根据真实溢出切换横滑提示与 sticky 操作列
-(function(){
-  function upd(){
-    var el=document.querySelector('.users-scroll');
-    if(!el) return;
-    var over=el.scrollWidth>el.clientWidth+1;
-    el.classList.toggle('has-overflow',over);
-  }
-  window.addEventListener('resize',upd);
-  document.addEventListener('DOMContentLoaded',function(){upd();setTimeout(upd,300);});
-})();
-</script>
+<?php echo icon_sprite(); ?>
 </body>
 </html>
