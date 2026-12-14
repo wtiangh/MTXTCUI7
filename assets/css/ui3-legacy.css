@@ -219,6 +219,7 @@ footer{border-top:2px solid var(--brand);background:var(--film);padding:32px 0 4
 .doc-card h3{margin:24px 0 10px;font-size:16px;color:var(--ink);font-weight:800}
 .doc-card p,.doc-card li{color:var(--muted);font-size:14.5px;line-height:1.78}
 .doc-card ul,.doc-card ol{padding-left:22px;margin:10px 0 18px}
+.doc-card a,.doc-card code,.doc-card .mono,.doc-layout .mono{word-break:break-all;white-space:normal}
 .doc-card code{font-family:var(--mono);font-size:.94em;background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--brand-text);padding:2px 6px;border-radius:5px}
 .doc-card pre code{background:none;color:inherit;padding:0}
 .note-box{border-left:3px solid var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--surface));border-radius:0 8px 8px 0;padding:14px 18px;margin:16px 0;font-size:14px}
@@ -232,7 +233,8 @@ footer{border-top:2px solid var(--brand);background:var(--film);padding:32px 0 4
 .copy-code:hover{border-color:var(--brand);color:var(--brand)}
 .doc-layout table,.doc-card table{width:100%;border-collapse:collapse;font-size:14px;margin:14px 0 18px}
 .doc-layout th,.doc-card th{font:600 13px var(--sans);letter-spacing:.02em;text-align:left;padding:11px 14px;background:var(--surface2);border-bottom:1px solid var(--line);color:color-mix(in srgb,var(--ink) 66%,var(--muted));white-space:nowrap}
-.doc-layout td,.doc-card td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle;color:var(--muted)}
+.doc-layout td,.doc-card td{word-break:break-word;
+padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle;color:var(--muted)}
 .doc-layout tr:last-child td,.doc-card tr:last-child td{border-bottom:0}
 .error-table th{background:color-mix(in srgb,var(--bad) 14%,var(--surface2))}
 .method-badge{display:inline-flex;align-items:center;font:700 12px var(--mono);padding:2px 8px;border-radius:4px;border:1px solid color-mix(in srgb,var(--ok) 45%,transparent);color:var(--ok)}
@@ -244,6 +246,7 @@ footer{border-top:2px solid var(--brand);background:var(--film);padding:32px 0 4
 }
 @media(max-width:680px){
   .doc-shell{padding:24px 18px 56px}
+  .doc-card pre,.code-block pre{white-space:pre-wrap;word-break:break-all}
   .doc-card{padding:24px 20px}
   .doc-header h1{font-size:26px}
 }
@@ -293,7 +296,10 @@ body{font-family:var(--sans);color:var(--ink);background:var(--bg)}
 .contact-email{display:flex;align-items:center;gap:8px;margin-top:8px;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--surface2);font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;word-break:break-all}
 .contact-email:hover{border-color:var(--brand);color:var(--brand-text)}
 .contact-copy-icon{margin-left:auto;flex:none}
-.main-content{min-width:0;padding:32px 36px 72px}
+.main-content{min-width:0;padding:32px 36px 20px;display:flex;flex-direction:column}
+.main-content>.page-section{flex:0 0 auto}
+.main-content>footer.footer{margin-top:auto;padding:26px 0 0;border-top:1px solid var(--line);background:transparent;color:var(--muted);font-size:13px}
+.main-content>footer.footer a{color:var(--brand-text)}
 .topbar{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--line)}
 .topbar h1{position:relative;margin:4px 0 0;font-size:24px;font-weight:900;letter-spacing:-.01em;color:var(--ink);display:flex;align-items:center}
 .topbar h1::before{content:"";display:inline-block;width:10px;height:10px;background:var(--brand);margin-right:11px;flex:none}
@@ -485,7 +491,8 @@ body{font-family:var(--sans);color:var(--ink);background:var(--bg)}
 .ak-time{font-size:12.5px;color:var(--muted)}
 .ak-actions button,.ak-actions a{min-height:34px}
 .pricing-section-wrap{padding:0}
-.pricing-content .pricing-grid,.pricing-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.pricing-content .pricing-grid,.pricing-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.pricing-content .pricing-grid>.pricing-card,.pricing-grid>.pricing-card{flex:1 1 230px;max-width:280px}
 .pricing-card{position:relative;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
 .pricing-card.locked{opacity:.85}
 .pricing-card .pkg-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -557,7 +564,8 @@ body{font-family:var(--sans);color:var(--ink);background:var(--bg)}
 /* ============================================================
    6. 安装向导（install/index.php）
    ============================================================ */
-.install-wrapper{max-width:1080px;margin:0 auto;padding:48px 28px 72px}
+.install-wrapper{max-width:1080px;margin:0 auto;padding:32px 28px 60px}
+.step-meta{margin:6px 0 12px;font:700 12.5px var(--mono);color:var(--muted);text-align:right}
 .install-header{display:flex;align-items:center;gap:12px;margin-bottom:8px}
 .logo-icon{width:42px;height:42px;border-radius:8px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;flex:none}
 .install-header h1,.install-header .title{margin:0;font-size:24px;font-weight:900;color:var(--ink)}
@@ -674,11 +682,27 @@ body{font-family:var(--sans);color:var(--ink);background:var(--bg)}
 .primary-btn.small,.ghost-btn.small{min-height:34px;padding:0 13px;font-size:13px;border-radius:6px}
 
 /* 认证页顶部导航：移动端精简 */
-@media(max-width:680px){
-  .auth-header .nav{min-height:56px}
-  .auth-header .nav>.btn:not(#themeToggle){display:none}
-  .auth-header .logo em{display:none}
-}
 /* Logo 与“聚合图床”标签间距 */
 .auth-header .logo>span:last-child{display:inline-flex;align-items:center;gap:8px}
 .auth-header .logo em{margin-left:0}
+
+
+/* ============================================================
+   认证页顶部导航（设计稿）：整宽分段 Tab + 移动端汉堡
+   ============================================================ */
+.auth-tabs{display:flex;width:100%;gap:3px}
+.auth-tabs a{flex:1}
+.auth-header .nav{position:relative}
+.auth-header .nav nav{display:flex;gap:19px;margin-left:8px}
+.auth-header .nav nav a{color:var(--muted);font-weight:700;font-size:14px;padding:8px 2px;border-bottom:2px solid transparent;text-decoration:none;white-space:nowrap}
+.auth-header .nav nav a:hover{color:var(--ink);border-bottom-color:var(--brand)}
+.auth-header .nav .burger{display:none}
+@media(max-width:900px){
+  .auth-header .nav nav{display:none;position:absolute;left:12px;right:12px;top:calc(100% + 6px);flex-direction:column;gap:2px;
+    background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:8px;box-shadow:var(--shadow);z-index:80}
+  .auth-header .nav.open nav{display:flex}
+  .auth-header .nav nav a{padding:10px 12px;border-bottom:0;border-radius:6px;font-size:14px}
+  .auth-header .nav nav a:hover{background:var(--surface2)}
+  .auth-header .nav>.burger{display:inline-flex}
+  .auth-header .logo em{display:none}
+}

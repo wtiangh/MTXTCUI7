@@ -50,11 +50,18 @@ if($defaultPkg) {
 </head>
 <body>
 <header class="site auth-header">
-  <div class="wrap nav">
+  <div class="wrap nav" id="authNav">
     <a class="logo" href="../index.php"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3 3L16 12l3 3"/></svg></span><span><?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');?><em>聚合图床</em></span></a>
+    <button class="btn sm burger" type="button" aria-label="展开菜单" data-auth-toggle><i class="mdi mdi-menu"></i></button>
+    <nav>
+      <a href="../index.php">首页</a>
+      <a href="../index.php#features">产品功能</a>
+      <a href="../index.php#providers">图床接口</a>
+      <a href="../guide.php">使用指南</a>
+      <a href="../api_doc.php">API 文档</a>
+      <a href="../index.php#pricing">套餐配额</a>
+    </nav>
     <span class="sp"></span>
-    <a class="btn sm" href="../guide.php">使用指南</a>
-    <a class="btn sm" href="../api_doc.php">API 文档</a>
     <button class="btn sm" id="themeToggle" type="button" title="切换主题" aria-label="切换深浅色"><i class="mdi mdi-weather-night"></i></button>
   </div>
 </header>
@@ -329,6 +336,12 @@ document.getElementById('registerForm').addEventListener('submit', function(e){
       btn.innerHTML = origHTML;
     });
 });
+</script>
+<script>
+(function(){
+  var t=document.querySelector('[data-auth-toggle]');
+  if(t){t.addEventListener('click',function(){document.getElementById('authNav').classList.toggle('open');});}
+})();
 </script>
 </body>
 </html>

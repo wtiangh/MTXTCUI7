@@ -112,6 +112,7 @@ window.ADMIN_SITE_NAME = '<?php echo htmlspecialchars($conf['name'] ?? 'EECMS', 
       <p class="tag"><?php echo htmlspecialchars($conf['name'] ?? 'EECMS', ENT_QUOTES, 'UTF-8');?></p>
       <h4>图床管理系统</h4>
       <p class="desc"><?php echo htmlspecialchars('v' . (defined('APP_VERSION') ? APP_VERSION : (string)($conf['version'] ?? '')), ENT_QUOTES, 'UTF-8'); ?></p>
+      <a class="side-card-cta" href="javascript:void(0)" onclick="document.querySelector('.nav-item[data-view=changelog]').click()">检查更新</a>
     </div>
   </div>
 </aside>

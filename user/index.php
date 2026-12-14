@@ -493,6 +493,7 @@ if(!$isSuperAdmin) {
               </div>
               <div class="profile-edit-actions">
                 <button type="button" class="primary-btn" id="profileSaveBtn"><i class="mdi mdi-content-save-outline"></i> 保存修改</button>
+                <button type="button" class="ghost-btn" id="profileChangePwdBtn"><i class="mdi mdi-lock-reset"></i> 修改密码</button>
               </div>
             </form>
           </div>
@@ -506,7 +507,10 @@ if(!$isSuperAdmin) {
             <p class="section-caption">Image Gallery</p>
             <h3>图片管理</h3>
           </div>
-          <button class="ghost-btn small" id="refreshGallery" type="button"><i class="mdi mdi-refresh"></i> 刷新</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn sm primary" type="button" onclick="switchSection('home-section')"><i class="mdi mdi-upload"></i> 上传图片</button>
+            <button class="ghost-btn small" id="refreshGallery" type="button"><i class="mdi mdi-refresh"></i> 刷新</button>
+          </div>
         </div>
         <div class="gallery-toolbar">
           <div class="gallery-search">
@@ -1528,6 +1532,12 @@ document.getElementById('viewerOverlay').addEventListener('click', function(e){
     closeMenu();
     document.getElementById('pwdModalOverlay').classList.add('show');
   });
+  var profilePwdBtn = document.getElementById('profileChangePwdBtn');
+  if(profilePwdBtn){
+    profilePwdBtn.addEventListener('click', function(){
+      document.getElementById('pwdModalOverlay').classList.add('show');
+    });
+  }
   document.getElementById('menuLogout').addEventListener('click', function(){
     closeMenu();
     showConfirm('退出登录', '确定要退出当前账号吗？退出后需要重新登录。', '退出登录').then(function(ok){

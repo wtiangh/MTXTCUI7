@@ -667,3 +667,6 @@ code.blk{font-size:13px}
 
 /* 落地页补充：长 URL 换行，避免终端示意溢出 */
 .term{word-break:break-all;overflow-wrap:anywhere}
+
+/* 浅色主题：提升橙色小字对比度（WCAG AA） */
+:root[data-theme="light"]{--brand-text:#8a4b00}

@@ -130,6 +130,15 @@ $stepPercent = isset($stepPercents[$currentStep-1]) ? $stepPercents[$currentStep
 <link href="../assets/css/ui3-legacy.css" rel="stylesheet">
 </head>
 <body>
+<header class="site">
+  <div class="wrap nav">
+    <a class="logo" href="../index.php"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3 3L16 12l3 3"/></svg></span><span>图床系统<em>安装向导</em></span></a>
+    <span class="sp"></span>
+    <a class="btn sm" href="../index.php">返回首页</a>
+    <a class="btn sm" href="../guide.php">使用指南</a>
+    <a class="btn sm" href="../api_doc.php">API 文档</a>
+  </div>
+</header>
 
 <div class="install-wrapper">
 
@@ -154,6 +163,7 @@ $stepPercent = isset($stepPercents[$currentStep-1]) ? $stepPercents[$currentStep
 		<?php endif; ?>
 		<?php endfor; ?>
 	</div>
+	<div class="step-meta">第 <?php echo $currentStep; ?>/<?php echo count($stepLabels); ?> 步 · 进度 <?php echo $stepPercent; ?>%</div>
 
 	<!-- 卡片 -->
 	<div class="install-card">

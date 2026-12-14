@@ -1675,3 +1675,51 @@ body{background:var(--bg);color:var(--text);font-family:var(--font)}
 /* 页脚多余留白 */
 .admin-content,.content-grid{padding-bottom:30px!important}
 .btn-login{box-shadow:0 10px 24px rgba(240,162,2,.28)!important}
+
+/* ============================================================
+   UI3 复验修复：用户表换行 / 移动端横滑 / 侧栏滚动 / 推广卡
+   ============================================================ */
+.users-table th,.users-table td{white-space:nowrap}
+.users-table .badge{white-space:nowrap;display:inline-flex;align-items:center}
+.users-table td:nth-child(4){max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.users-table td:nth-child(10),.users-table td:nth-child(11){font-variant-numeric:tabular-nums}
+.users-table .user-name-cell{white-space:normal}
+
+/* 移动端：确保表格横向滚动不被父级裁切，并给出滑动提示 */
+.card-body,.card-body.p-0{min-width:0}
+.table-responsive{display:block;width:100%;max-width:100%;min-width:0;overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+.table-responsive>.table{min-width:940px}
+@media(max-width:768px){
+  .table-responsive::before{content:"← 左右滑动查看全部列 →";position:sticky;left:0;display:block;
+    padding:7px 12px;font:700 11px var(--mono);letter-spacing:.04em;color:var(--muted);
+    background:var(--surface);border-bottom:1px solid var(--border)}
+}
+
+/* 侧栏：900px 高度下可滚动，末项与推广卡不被裁切 */
+.sidebar{overflow:hidden}
+.sidebar .nav{min-height:0;flex:1 1 auto;overflow-y:auto;padding-bottom:6px;scrollbar-width:thin}
+.side-card{flex:none;margin-top:12px;background:linear-gradient(135deg,#c47f00,#f0a202 55%,#ffca57)!important;
+  color:#1c1300!important;box-shadow:0 12px 26px -14px rgba(240,162,2,.65)!important}
+.side-card .tag{color:#1c1300!important;border-color:rgba(28,19,0,.35)!important;background:rgba(255,255,255,.25)!important}
+.side-card .desc{color:rgba(28,19,0,.78)!important}
+.side-card-cta{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 12px;
+  border-radius:5px;background:#1c1300;color:#ffd479!important;font-weight:700;font-size:12px;text-decoration:none}
+.side-card-cta:hover{filter:brightness(1.12)}
+@media(max-height:900px){
+  .side-card{margin-top:8px;padding:12px}
+  .side-card h4{font-size:13px;margin-bottom:3px}
+  .side-card .desc{margin-bottom:8px;font-size:11px}
+  .nav-group{margin:12px 10px 6px}
+  .nav-item{margin-bottom:0}
+}
+
+/* 短屏（≤900px 高）：收紧推广卡为单一入口，保证“在线更新”等末项可点 */
+@media(max-height:900px){
+  .side-card .tag,.side-card h4,.side-card .desc{display:none}
+  .side-card{padding:9px!important;margin-top:8px!important}
+  .side-card-cta{width:100%;min-height:32px}
+  .nav-item{min-height:36px;padding-top:7px;padding-bottom:7px}
+  .nav-group{margin:10px 10px 5px}
+}
+.sidebar .nav::-webkit-scrollbar{width:6px}
+.sidebar .nav::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:3px}

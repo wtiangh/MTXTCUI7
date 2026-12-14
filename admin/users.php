@@ -685,7 +685,7 @@ if(isset($_POST['action'])) {
     </div>
     <div class="card-body p-0">
       <div class="table-responsive">
-        <table class="table table-hover">
+        <table class="table table-hover users-table">
           <thead>
             <tr>
               <th style="width:40px;"><input type="checkbox" id="checkAll" onclick="toggleAll(this)" title="全选当前页"></th>
