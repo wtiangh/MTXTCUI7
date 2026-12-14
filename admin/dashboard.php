@@ -211,8 +211,8 @@ if ($apiDistOtherCnt > 0) {
 <title>后台首页 - <?php echo $lang->admin->title;?></title>
 <link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
-<link rel="stylesheet" href="style/css/ui3-dialog.css">
-<link rel="stylesheet" href="style/css/admin-page.css?v=20261215a">
+<link rel="stylesheet" href="style/css/ui3-dialog.css?v=20261215b">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261215c">
 </head>
 <body>
 <main class="main">
@@ -347,7 +347,7 @@ if ($apiDistOtherCnt > 0) {
 
 <script src="style/js/jquery.min.js"></script>
 <script src="style/js/sweetalert2.min.js"></script>
-<script src="style/js/ui3-dialog.js?v=20261215a"></script>
+<script src="style/js/ui3-dialog.js?v=20261215b"></script>
 <script src="style/js/cmodal.js"></script>
 <script>
 // ===== 上传趋势图（参考 UI3 chart-area SVG 实现） =====

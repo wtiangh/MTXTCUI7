@@ -16,7 +16,8 @@ if(!isset($islogin) || $islogin!=1) exit("<script>location.href='login.php';</sc
 
 $adminName = isset($conf['admin_user']) && $conf['admin_user'] !== '' ? $conf['admin_user'] : 'admin';
 $siteName  = isset($conf['name']) && $conf['name'] !== '' ? $conf['name'] : 'EECMS';
-$appVersion = defined('APP_VERSION') ? APP_VERSION : (string)($conf['version'] ?? '');
+// 版本号唯一来源：inc/core/common.php 的 APP_VERSION，不在页面硬编码
+$appVersion = defined('APP_VERSION') ? (string)APP_VERSION : '';
 ?>
 <!DOCTYPE html>
 <html lang="zh-CN" data-theme="light">
@@ -39,8 +40,8 @@ window.ADMIN_SITE_NAME = '<?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UT
 </script>
 <link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
-<link rel="stylesheet" href="style/css/ui3-dialog.css">
-<link rel="stylesheet" href="style/css/admin-page.css?v=20261215a">
+<link rel="stylesheet" href="style/css/ui3-dialog.css?v=20261215b">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261215c">
 </head>
 <body>
 <div class="app admin">
@@ -111,8 +112,7 @@ window.ADMIN_SITE_NAME = '<?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UT
 
     <div class="side-card">
       <b>图床管理系统</b>
-      <div class="small muted">v<?php echo htmlspecialchars($appVersion, ENT_QUOTES, 'UTF-8');?> · PHP 8.5 + MySQL</div>
-      <button class="btn sm" type="button" style="margin-top:10px" onclick="document.querySelector('.nav-item[data-view=changelog]').click()">检查更新</button>
+      <div class="small muted"><?php if ($appVersion !== ''): ?>v<?php echo htmlspecialchars($appVersion, ENT_QUOTES, 'UTF-8');?> · <?php endif; ?>PHP 8.5 + MySQL</div>
     </div>
   </aside>
 
@@ -190,7 +190,7 @@ window.ADMIN_SITE_NAME = '<?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UT
 <!-- JS -->
 <script src="style/js/jquery.min.js"></script>
 <script src="style/js/sweetalert2.min.js"></script>
-<script src="style/js/ui3-dialog.js?v=20261215a"></script>
+<script src="style/js/ui3-dialog.js?v=20261215b"></script>
 <script src="style/js/cmodal.js"></script>
 <script src="style/js/app.js?v=20261214d"></script>
 <script>

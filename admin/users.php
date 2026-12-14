@@ -574,20 +574,22 @@ if(isset($_POST['action'])) {
 <title>用户管理 - <?php echo $lang->admin->title;?></title>
 <link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
-<link rel="stylesheet" href="style/css/ui3-dialog.css">
-<link rel="stylesheet" href="style/css/admin-page.css?v=20261215a">
+<link rel="stylesheet" href="style/css/ui3-dialog.css?v=20261215b">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261215c">
 <style>
 /* 用户表为 11 列，固定列宽保证桌面端一屏内完整可见；移动端由设计稿堆叠规则接管 */
-.users-tbl{font-size:12.5px;table-layout:fixed;min-width:980px}
+.users-tbl{font-size:12.5px;table-layout:fixed;min-width:1080px}
 .users-tbl th,.users-tbl td{padding:8px 6px;overflow:hidden;text-overflow:ellipsis}
 .users-tbl td{white-space:nowrap;height:56px;padding-top:0;padding-bottom:0;vertical-align:middle}
 .users-tbl .mono{font-size:10.5px}
 .users-tbl .dt2{white-space:normal;line-height:1.35;display:inline-block}
 .users-tbl .tag{font-size:10.5px;padding:1px 5px;white-space:nowrap}
 .users-tbl tbody td:nth-child(8)>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.users-tbl .ops{flex-wrap:nowrap;gap:5px}
-.users-tbl .ops .btn.sm{width:30px;height:30px;min-height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center}
-.users-tbl .ops .btn svg{width:14px;height:14px}
+.users-tbl .ops{flex-wrap:nowrap;gap:5px;justify-content:flex-end}
+.users-tbl .ops .btn.sm{min-height:28px;padding:0 8px;font-size:12px;white-space:nowrap}
+.users-tbl .ops .btn svg{width:13px;height:13px}
+/* API 密钥数量按钮与操作列按钮同规格，避免同行高度参差 */
+.users-tbl .act-view-keys{min-height:28px;padding:0 8px;font-size:12px;white-space:nowrap}
 .users-tbl .user-name-cell{display:flex;align-items:center;gap:5px;min-width:0}
 .users-tbl .user-name-cell strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .users-tbl .user-verified{display:inline-flex;color:var(--ok);flex:none}
@@ -665,9 +667,9 @@ if(isset($_POST['action'])) {
     <div class="table-scroll users-scroll">
       <table class="tbl users-tbl">
         <colgroup>
-          <col style="width:4%"><col style="width:4%"><col style="width:11%"><col style="width:14%">
-          <col style="width:7%"><col style="width:7%"><col style="width:7%"><col style="width:10%">
-          <col style="width:11%"><col style="width:11%"><col style="width:14%">
+          <col style="width:3.5%"><col style="width:3.5%"><col style="width:10%"><col style="width:13%">
+          <col style="width:6.5%"><col style="width:6.5%"><col style="width:6.5%"><col style="width:9%">
+          <col style="width:10%"><col style="width:10%"><col style="width:21.5%">
         </colgroup>
         <thead>
           <tr>
@@ -749,7 +751,7 @@ if(isset($_POST['action'])) {
       <label class="small" style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
         <input type="checkbox" class="cb" id="subForceSwitch">强制切换（跳过降级拦截，用于管理员强制操作）
       </label>
-      <button type="button" class="btn sm" onclick="switchPackage()"><?php echo icon('swap-horizontal'); ?> 切换套餐</button>
+      <button type="button" class="btn" onclick="switchPackage()" style="width:100%"><?php echo icon('swap-horizontal'); ?> 切换套餐</button>
 
       <div class="setrow" style="margin-top:16px">
         <div class="grow">
@@ -765,7 +767,7 @@ if(isset($_POST['action'])) {
         <label class="fl">存储大小（MB）</label>
         <input type="number" id="customStorageValue" min="1" placeholder="如 1024 表示 1GB">
       </div>
-      <button type="button" class="btn sm" onclick="saveCustomStorage()"><?php echo icon('content-save'); ?> 保存存储设置</button>
+      <button type="button" class="btn" onclick="saveCustomStorage()" style="width:100%"><?php echo icon('content-save'); ?> 保存存储设置</button>
     </form>
     <div class="mfoot">
       <button type="button" class="btn" data-bs-dismiss="modal">取消</button>
@@ -851,7 +853,7 @@ if(isset($_POST['action'])) {
 
 <script src="style/js/jquery.min.js"></script>
 <script src="style/js/sweetalert2.min.js"></script>
-<script src="style/js/ui3-dialog.js?v=20261215a"></script>
+<script src="style/js/ui3-dialog.js?v=20261215b"></script>
 <script src="style/js/cmodal.js"></script>
 <script>
 var CSRF_TOKEN = '<?php echo csrf_token();?>';
@@ -990,28 +992,28 @@ function renderTable(data){
         var checkedAttr = _selectedIds.has(u.id) ? ' checked' : '';
         var checkCell = '<input type="checkbox" class="row-check" value="'+u.id+'"'+checkedAttr+' onchange="toggleRow('+u.id+', this.checked)">';
 
-        // 状态切换按钮（仅用 data-id，username 从 _usersCache 读取，避免内联 JS 字符串拼接 XSS）
+        // 状态切换按钮（文字样式，与设计稿一致；仅用 data-id，username 从 _usersCache 读取）
         var toggleBtn = '';
         if(u.is_self){
-            toggleBtn = '<button type="button" class="btn sm" disabled title="无法操作当前账号">'+eeIcon('account-question-outline')+'</button>';
+            toggleBtn = '<button type="button" class="btn sm" disabled title="无法操作当前账号">封禁</button>';
         } else if(u.status === 1){
-            toggleBtn = '<button type="button" class="btn sm act-toggle" data-id="'+u.id+'" title="封禁用户">'+eeIcon('account-cancel-outline')+'</button>';
+            toggleBtn = '<button type="button" class="btn sm act-toggle" data-id="'+u.id+'">封禁</button>';
         } else {
-            toggleBtn = '<button type="button" class="btn sm act-toggle" data-id="'+u.id+'" title="启用用户">'+eeIcon('account-check-outline')+'</button>';
+            toggleBtn = '<button type="button" class="btn sm act-toggle" data-id="'+u.id+'">启用</button>';
         }
 
         var actions = '<div class="ops">';
         if(u.is_self){
-            actions += '<button type="button" class="btn sm" disabled title="请在「修改信息」页维护当前账号">'+eeIcon('pencil')+'</button>';
+            actions += '<button type="button" class="btn sm" disabled title="请在「修改信息」页维护当前账号">编辑</button>';
         } else {
-            actions += '<button type="button" class="btn sm act-edit" data-id="'+u.id+'" title="编辑">'+eeIcon('pencil')+'</button>';
+            actions += '<button type="button" class="btn sm act-edit" data-id="'+u.id+'">编辑</button>';
         }
         actions += toggleBtn;
-        actions += '<button type="button" class="btn sm act-reset-pwd" data-id="'+u.id+'" title="重置密码">'+eeIcon('lock-reset')+'</button>';
+        actions += '<button type="button" class="btn sm act-reset-pwd" data-id="'+u.id+'">重置密码</button>';
         if(u.is_self){
-            actions += '<button type="button" class="btn sm" disabled title="无法删除自己">'+eeIcon('delete')+'</button>';
+            actions += '<button type="button" class="btn sm" disabled title="无法删除自己">删除</button>';
         } else {
-            actions += '<button type="button" class="btn sm danger act-delete" data-id="'+u.id+'" title="删除">'+eeIcon('delete')+'</button>';
+            actions += '<button type="button" class="btn sm danger act-delete" data-id="'+u.id+'">删除</button>';
         }
         actions += '</div>';
 

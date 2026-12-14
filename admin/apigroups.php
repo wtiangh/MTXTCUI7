@@ -362,8 +362,8 @@ if(isset($_POST['action'])) {
 <title>接口分组管理 - <?php echo $lang->admin->title;?></title>
 <link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
-<link rel="stylesheet" href="style/css/ui3-dialog.css">
-<link rel="stylesheet" href="style/css/admin-page.css?v=20261215a">
+<link rel="stylesheet" href="style/css/ui3-dialog.css?v=20261215b">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261215c">
 </head>
 <body>
 <?php echo icon_sprite(); ?>
@@ -426,7 +426,7 @@ if(isset($_POST['action'])) {
 
 <script src="style/js/jquery.min.js"></script>
 <script src="style/js/sweetalert2.min.js"></script>
-<script src="style/js/ui3-dialog.js?v=20261215a"></script>
+<script src="style/js/ui3-dialog.js?v=20261215b"></script>
 <script src="style/js/cmodal.js"></script>
 <script>
 var CSRF_TOKEN = '<?php echo csrf_token();?>';
@@ -549,8 +549,8 @@ function renderGroups(list){
             '<div class="small muted" style="margin-top:10px">'+eeIcon('clock-outline')+' 创建于 '+escapeHtml(g.created_at)+'</div>'+
             '<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">'+
                 '<button type="button" class="btn sm primary" onclick="openItemsModal('+g.id+')">'+eeIcon('format-list-bulleted')+' 管理接口</button>'+
-                '<button type="button" class="btn sm icon-btn" onclick="openGroupModal('+g.id+')" title="编辑">'+eeIcon('pencil')+'</button>'+
-                '<button type="button" class="btn sm danger icon-btn" onclick="deleteGroup('+g.id+')" title="删除">'+eeIcon('delete')+'</button>'+
+                '<button type="button" class="btn sm" onclick="openGroupModal('+g.id+')">编辑</button>'+
+                '<button type="button" class="btn sm danger" onclick="deleteGroup('+g.id+')">删除</button>'+
             '</div>'+
         '</div>';
     });

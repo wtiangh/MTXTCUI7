@@ -201,8 +201,8 @@ $gradColors = array('grad-violet', 'grad-sky', 'grad-amber', 'grad-rose', 'grad-
 <title>S3 存储设置 - <?php echo $lang->admin->title;?></title>
 <link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
-<link rel="stylesheet" href="style/css/ui3-dialog.css">
-<link rel="stylesheet" href="style/css/admin-page.css?v=20261215a">
+<link rel="stylesheet" href="style/css/ui3-dialog.css?v=20261215b">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261215c">
 </head>
 <body>
 <?php echo icon_sprite(); ?>
@@ -329,7 +329,7 @@ $gradColors = array('grad-violet', 'grad-sky', 'grad-amber', 'grad-rose', 'grad-
 
 <script src="style/js/jquery.min.js"></script>
 <script src="style/js/sweetalert2.min.js"></script>
-<script src="style/js/ui3-dialog.js?v=20261215a"></script>
+<script src="style/js/ui3-dialog.js?v=20261215b"></script>
 <script src="style/js/cmodal.js"></script>
 <script>
 var CSRF_TOKEN = '<?php echo csrf_token();?>';
@@ -522,7 +522,7 @@ function loadS3Configs(){
     });
 }
 
-// 切换启用/禁用
+// 切换启用/禁用：确认后只原位更新该卡片的状态行（开关/标签），不重建整个网格，避免视觉闪动
 function toggleEnable(id){
     var cfg = _s3List.find(function(c){ return c.id == id; });
     var cur = cfg ? cfg.enabled === '1' : false;
@@ -549,7 +549,8 @@ function toggleEnable(id){
                 if(resp.code === 0){
                     if(cfg) cfg.enabled = resp.enabled;
                     toast('success', resp.msg);
-                    renderCards(_s3List);
+                    patchCardState(id, resp.enabled);
+                    updateStats(_s3List);
                 } else {
                     toast('error', resp.msg);
                 }
@@ -557,6 +558,20 @@ function toggleEnable(id){
             error:function(){ toast('error', '操作失败，请重试'); }
         });
     });
+}
+
+// 原位更新指定卡片的开关与运行状态标签（§ 2.4 无刷新局部更新）
+function patchCardState(id, enabled){
+    var on = enabled === '1' || enabled === 1;
+    var card = $('#s3CardGrid .api-card[data-id="'+id+'"]');
+    if(!card.length) return;
+    var toggle = card.find('.s3-toggle');
+    if(toggle.length) toggle.prop('checked', on);
+    var tag = card.find('.tag').filter(function(){ return /运行中|已禁用/.test($(this).text()); }).first();
+    if(tag.length){
+        tag.attr('class', 'tag ' + (on ? 'ok' : 'bad'));
+        tag.text(on ? '运行中' : '已禁用');
+    }
 }
 
 // 打开弹窗
@@ -646,7 +661,7 @@ function doSave(){
     });
 }
 
-// 删除
+// 删除：确认后移除对应卡片节点（淡出），同步统计与缓存，不整网格重建
 function deleteConfig(id, name){
     Swal.fire({
         title:'确认删除',
@@ -661,7 +676,16 @@ function deleteConfig(id, name){
             success:function(resp){
                 if(resp.code === 0){
                     toast('success', resp.msg || '删除成功！');
-                    loadS3Configs();
+                    _s3List = _s3List.filter(function(c){ return c.id != id; });
+                    var card = $('#s3CardGrid .api-card[data-id="'+id+'"]');
+                    card.css({transition:'opacity .3s', opacity:0});
+                    setTimeout(function(){
+                        card.remove();
+                        updateStats(_s3List);
+                        // 全部删完后渲染空态引导
+                        if(!_s3List.length) renderCards(_s3List);
+                        else syncAddCardSize();
+                    }, 300);
                 } else {
                     toast('error', resp.msg || '删除失败！');
                 }

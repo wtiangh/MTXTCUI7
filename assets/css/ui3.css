@@ -62,8 +62,10 @@ input[type=checkbox].cb{width:17px;height:17px;accent-color:var(--brand);vertica
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
 .toolbar .grow{flex:1;min-width:150px}.toolbar select,.toolbar input[type=date]{width:auto}
 .seg{display:inline-flex;background:var(--surface2);border-radius:7px;padding:3px;gap:2px;flex-wrap:wrap}
-.seg button{border:0;background:transparent;border-radius:5px;padding:6px 14px;font-weight:700;color:var(--muted);min-height:32px}
-.seg button.on{background:var(--brand);color:var(--brand-ink)}
+.seg button,.seg>a{border:0;background:transparent;border-radius:5px;padding:6px 14px;font-weight:700;color:var(--muted);min-height:32px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;transition:background-color .15s,color .15s}
+.seg button:hover,.seg>a:hover{color:var(--ink)}
+.seg button.on,.seg>a.on{background:var(--brand);color:var(--brand-ink)}
+.seg>a.on:hover{color:var(--brand-ink)}
 /* header */
 header.site{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .nav{display:flex;align-items:center;gap:16px;min-height:62px;padding-block:8px}
@@ -460,7 +462,7 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 .toolbar .grow{min-width:200px}
 .toolbar select,.toolbar input[type=date]{min-height:40px}
 .seg{padding:4px;border-radius:8px;gap:3px}
-.seg button{min-height:34px;padding:0 15px;border-radius:6px;font-size:13.5px;transition:background-color var(--dur),color var(--dur)}
+.seg button,.seg>a{min-height:34px;padding:0 15px;border-radius:6px;font-size:13.5px}
 /* 表格：表头、行高、数字、操作列 */
 .listcard{border-radius:var(--radius);overflow:auto;scrollbar-width:thin}
 .tbl{font-size:13.5px;line-height:1.6}

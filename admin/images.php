@@ -191,8 +191,8 @@ if(isset($_POST['action'])) {
 <title>图片管理 - <?php echo $lang->admin->title;?></title>
 <link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
-<link rel="stylesheet" href="style/css/ui3-dialog.css">
-<link rel="stylesheet" href="style/css/admin-page.css?v=20261215a">
+<link rel="stylesheet" href="style/css/ui3-dialog.css?v=20261215b">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261215c">
 </head>
 <body>
 <?php echo icon_sprite(); ?>
@@ -260,7 +260,7 @@ if(isset($_POST['action'])) {
 
 <script src="style/js/jquery.min.js"></script>
 <script src="style/js/sweetalert2.min.js"></script>
-<script src="style/js/ui3-dialog.js?v=20261215a"></script>
+<script src="style/js/ui3-dialog.js?v=20261215b"></script>
 <script src="style/js/cmodal.js"></script>
 <script>
 var CSRF_TOKEN = '<?php echo csrf_token();?>';
@@ -432,7 +432,7 @@ function renderGrid(data){
         var checkHtml = '<input type="checkbox" class="cb pick img-check" value="'+img.id+'"'+checkedAttr+' data-id="'+img.id+'" title="选择">';
 
         // 移除内联 onclick，改用 data 属性 + 事件委托，避免字符串拼接导致 XSS
-        var card = '<div class="imgcard">' +
+        var card = '<div class="imgcard" data-id="'+img.id+'">' +
             '<div class="thumb">' +
                 thumbHtml +
                 '<span class="tag st">'+escHtml(img.api_type || 'unknown')+'</span>' +
@@ -616,8 +616,18 @@ function deleteImage(id, filename){
                 success: function(res){
                     if(res.code === 0){
                         toast('success', res.msg);
-                        loadGlobalStats(); // 单张删除同样刷新统计卡片
-                        loadImages(_currentPage);
+                        loadGlobalStats();
+                        // 局部移除卡片：淡出后删除节点并更新计数，不整页重拉（§ 2.4）
+                        _selectedIds.delete(id);
+                        var card = $('#imgGrid .imgcard[data-id="'+id+'"]');
+                        card.css({transition:'opacity .3s, transform .3s', opacity:0, transform:'scale(.92)'});
+                        var remaining = $('#imgGrid .imgcard').length - 1;
+                        setTimeout(function(){
+                            card.remove();
+                            updateStats({ total: remaining });
+                            syncCheckAll();
+                            if(remaining === 0) loadImages(_currentPage);
+                        }, 300);
                     } else {
                         toast('error', res.msg);
                     }

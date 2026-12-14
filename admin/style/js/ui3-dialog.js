@@ -33,8 +33,15 @@
     info:    statusSvg('#0ea5e9', '#38bdf8', 'M 200 190 L 200 280 M 200 120 L 200 130')
   };
 
-  /* ---------- 确认弹窗 emoji ---------- */
-  var CONFIRM_EMOJI = { question: '?', warning: '⚠️', info: 'ℹ️', success: '✓', error: '✕' };
+  /* ---------- 确认弹窗图标（描边 SVG，对齐设计稿 confirm-ic） ---------- */
+  var CONFIRM_ICONS = {
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.2"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/>',
+    alert: '<path d="M12 3.8 2.8 19.5h18.4Z"/><path d="M12 9.5v4.6"/><circle cx="12" cy="16.9" r=".6" fill="currentColor"/>'
+  };
+  function confirmIcon(danger) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      (danger ? CONFIRM_ICONS.alert : CONFIRM_ICONS.info) + '</svg>';
+  }
 
   /* ---------- 样式 ---------- */
   var CSS =
@@ -56,32 +63,41 @@
     '.ui-close-btn:hover{background:var(--border,#e2e8f0);box-shadow:0 6px 20px rgba(0,0,0,.08);transform:translateY(-2px) scale(1.02)}' +
     '.ui-close-btn.danger{color:#dc2626;background:#fef2f2}' +
     '.ui-close-btn.danger:hover{background:#fee2e2}' +
-    /* 确认弹窗层（暗色模糊遮罩） */
-    '.ui-confirm{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;justify-content:center;align-items:center;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease}' +
+    /* 确认弹窗层（暗色模糊遮罩，对齐设计稿 .confirm-bg） */
+    '.ui-confirm{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;justify-content:center;align-items:center;background:rgba(4,6,9,.62);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s ease;padding:16px}' +
     '.ui-confirm.ui-active{opacity:1;visibility:visible;pointer-events:auto}' +
-    '.ui-confirm-card{background:var(--surface,#fff);border-radius:28px;padding:40px 44px 36px;max-width:440px;width:90%;box-shadow:0 40px 80px rgba(0,0,0,.25);transform:scale(.8) translateY(30px);transition:transform .4s cubic-bezier(.34,1.56,.64,1),opacity .3s ease;opacity:0;text-align:center;position:relative;border:1px solid var(--border,#e2e8f0)}' +
+    '.ui-confirm-card{background:var(--surface,#fff);border:1px solid var(--line,#d8dfe6);border-radius:12px;max-width:448px;width:100%;padding:24px;box-shadow:var(--shadow,0 24px 60px rgba(0,0,0,.18));transform:scale(.94) translateY(12px);transition:transform .25s cubic-bezier(.34,1.4,.64,1),opacity .25s ease;opacity:0;position:relative}' +
     '.ui-confirm.ui-active .ui-confirm-card{transform:scale(1) translateY(0);opacity:1}' +
-    '.ui-confirm-close{position:absolute;top:18px;right:22px;font-size:24px;color:#94a3b8;cursor:pointer;line-height:1;transition:color .2s;background:none;border:none}' +
-    '.ui-confirm-close:hover{color:#475569}' +
-    '.ui-confirm-emoji{width:56px;height:56px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin:0 auto 14px;line-height:1;font:900 26px var(--mono);color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,transparent);border:1px solid color-mix(in srgb,var(--brand) 45%,transparent)}' +
-    '.ui-confirm-title{font-size:22px;font-weight:700;color:var(--text,#1e293b);margin-bottom:8px;margin-top:0}' +
-    '.ui-confirm-text{font-size:16px;color:var(--text-2,#475569);line-height:1.6;margin-bottom:16px;margin-top:0;word-break:break-word}' +
-    '.ui-confirm-input{display:block;width:100%;box-sizing:border-box;margin:0 0 6px;padding:10px 14px;border:1px solid var(--border,#e2e8f0);border-radius:12px;font-size:15px;font-family:inherit;background:var(--surface-2,#f8fafc);color:var(--text,#1e293b);outline:none}' +
-    '.ui-confirm-input:focus{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 20%,transparent)}' +
-    '.ui-confirm-error{min-height:16px;margin:0 0 12px;color:#dc2626;font-size:12.5px;text-align:left}' +
-    '.ui-confirm-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}' +
-    '.ui-btn{padding:12px 36px;font-size:16px;font-weight:600;border:none;border-radius:60px;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease;letter-spacing:.5px;min-width:120px;outline:none}' +
-    '.ui-btn:hover{transform:translateY(-2px)}' +
-    '.ui-btn:active{transform:scale(.96)}' +
-    '.ui-btn-primary{background:var(--brand);color:var(--brand-ink);box-shadow:0 6px 20px color-mix(in srgb,var(--brand) 35%,transparent)}' +
-    '.ui-btn-primary:hover{box-shadow:0 10px 28px color-mix(in srgb,var(--brand) 45%,transparent)}' +
-    '.ui-btn-primary.danger{background:#ef4444;box-shadow:0 6px 20px rgba(239,68,68,.35)}' +
-    '.ui-btn-primary.success{background:#10b981;box-shadow:0 6px 20px rgba(16,185,129,.35)}' +
-    '.ui-btn-cancel{background:var(--surface-2,#f1f5f9);color:var(--text,#334155);box-shadow:0 4px 12px rgba(0,0,0,.05)}' +
-    '.ui-btn-cancel:hover{background:var(--border,#e2e8f0);box-shadow:0 6px 16px rgba(0,0,0,.08)}' +
-    /* 轻量通知（成功提示）：底部居中品牌色胶囊，与设计稿一致 */
+    '.ui-confirm-close{position:absolute;top:14px;right:16px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-size:20px;line-height:1;color:#94a3b8;cursor:pointer;background:none;border:0;border-radius:6px;transition:color .2s,background-color .2s}' +
+    '.ui-confirm-close:hover{color:#475569;background:var(--surface2,#f1f5f9)}' +
+    '.ui-confirm-emoji{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;flex:none;color:var(--brand,#f0a202);background:color-mix(in srgb,var(--brand,#f0a202) 12%,transparent);border:1px solid color-mix(in srgb,var(--brand,#f0a202) 45%,transparent)}' +
+    '.ui-confirm-emoji svg{width:22px;height:22px;display:block}' +
+    '.ui-confirm-emoji.danger{color:var(--bad,#d92d20);background:color-mix(in srgb,var(--bad,#d92d20) 9%,transparent);border-color:color-mix(in srgb,var(--bad,#d92d20) 55%,transparent)}' +
+    '.ui-confirm-head{display:flex;gap:14px;align-items:flex-start;padding-right:30px}' +
+    '.ui-confirm-title{font-size:18px;font-weight:800;color:var(--ink,#151a20);margin:9px 0 0;line-height:1.3}' +
+    '.ui-confirm-text{font-size:14px;color:var(--muted,#57636f);line-height:1.72;margin:12px 0 0 56px;word-break:break-word}' +
+    '.ui-confirm-text b{color:var(--ink,#151a20)}' +
+    '.ui-confirm-text:empty{display:none}' +
+    '.ui-confirm-input{display:block;width:calc(100% - 56px);margin:12px 0 6px 56px;box-sizing:border-box;padding:10px 14px;border:1px solid var(--line,#d8dfe6);border-radius:8px;font-size:14px;font-family:inherit;background:var(--surface,#fff);color:var(--ink,#151a20);outline:none}' +
+    '.ui-confirm-input:focus{border-color:var(--brand,#f0a202);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand,#f0a202) 22%,transparent)}' +
+    '.ui-confirm-error{min-height:16px;margin:2px 0 10px 56px;color:#dc2626;font-size:12.5px;text-align:left}' +
+    '.ui-confirm-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:24px;flex-wrap:wrap}' +
+    '.ui-btn{padding:0 18px;min-height:40px;font-size:14px;font-weight:600;border-radius:7px;cursor:pointer;border:1px solid var(--line,#d8dfe6);background:var(--surface,#fff);color:var(--ink,#151a20);transition:border-color .15s,filter .15s,background-color .15s;outline:none;display:inline-flex;align-items:center;justify-content:center}' +
+    '.ui-btn:active{transform:scale(.98)}' +
+    '.ui-btn-primary{background:var(--brand,#f0a202);border-color:var(--brand,#f0a202);color:var(--brand-ink,#1c1300);font-weight:700;box-shadow:0 1px 0 rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.22)}' +
+    '.ui-btn-primary:hover{filter:brightness(1.07)}' +
+    '.ui-btn-primary.danger{background:var(--bad,#d92d20);border-color:var(--bad,#d92d20);color:#fff}' +
+    '.ui-btn-primary.danger:hover{filter:brightness(1.08)}' +
+    '.ui-btn-primary.success{background:#10b981;border-color:#10b981;color:#fff}' +
+    '.ui-btn-cancel{background:var(--surface,#fff);color:var(--ink,#151a20)}' +
+    '.ui-btn-cancel:hover{border-color:var(--brand,#f0a202);color:var(--brand-text,#a35c00)}' +
+    '@media(max-width:560px){.ui-confirm-card{padding:20px}.ui-confirm-text,.ui-confirm-input,.ui-confirm-error{margin-left:0}.ui-confirm-actions .ui-btn{flex:1}}' +
+    /* 轻量通知：底部居中胶囊，成功用品牌色，错误/警告/信息按语义换色（对齐设计稿 #toast） */
     '.ui-toast{position:fixed;left:50%;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),0px));transform:translate(-50%,20px);background:var(--brand);color:var(--brand-ink);padding:11px 22px;border-radius:8px;font-weight:800;font-size:15px;letter-spacing:.2px;z-index:100000;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;max-width:92vw;text-align:center;box-shadow:var(--shadow)}' +
-    '.ui-toast.ui-show{opacity:1;transform:translate(-50%,0)}';
+    '.ui-toast.ui-show{opacity:1;transform:translate(-50%,0)}' +
+    '.ui-toast.ui-toast-error{background:var(--bad);color:#fff}' +
+    '.ui-toast.ui-toast-warning{background:var(--warn);color:#fff}' +
+    '.ui-toast.ui-toast-info{background:var(--info);color:#fff}';
 
   /* ---------- 注入 ---------- */
   var styleEl = document.createElement('style');
@@ -108,9 +124,11 @@
         '</div>' +
         '<div class="ui-confirm" id="uiConfirm">' +
           '<div class="ui-confirm-card">' +
-            '<button type="button" class="ui-confirm-close" id="uiConfirmClose">✕</button>' +
-            '<span class="ui-confirm-emoji" id="uiConfirmEmoji"></span>' +
-            '<h3 class="ui-confirm-title" id="uiConfirmTitle"></h3>' +
+            '<button type="button" class="ui-confirm-close" id="uiConfirmClose" aria-label="关闭">✕</button>' +
+            '<div class="ui-confirm-head">' +
+              '<span class="ui-confirm-emoji" id="uiConfirmEmoji"></span>' +
+              '<h3 class="ui-confirm-title" id="uiConfirmTitle"></h3>' +
+            '</div>' +
             '<p class="ui-confirm-text" id="uiConfirmText"></p>' +
             '<div id="uiConfirmInputWrap"></div>' +
             '<div class="ui-confirm-actions" id="uiConfirmActions"></div>' +
@@ -147,11 +165,12 @@
 
   function clearTimer() { clearTimeout(autoTimer); autoTimer = null; }
 
-  /* ---------- 轻量通知：成功类提示统一为底部品牌色胶囊（对齐设计稿 #toast） ---------- */
-  function showToast(msg, timer) {
+  /* ---------- 轻量通知：底部居中胶囊（对齐设计稿 #toast） ---------- */
+  function showToast(msg, timer, type) {
     return new Promise(function (resolve) {
       init();
       var el = document.getElementById('uiToast');
+      el.className = 'ui-toast' + (type ? ' ui-toast-' + type : '');
       el.textContent = String(msg == null ? '' : msg);
       el.classList.add('ui-show');
       clearTimeout(toastTimer);
@@ -231,8 +250,13 @@
 
       confirmEl.classList.remove('ui-active');
 
-      // emoji 图标
-      document.getElementById('uiConfirmEmoji').textContent = CONFIRM_EMOJI[opts.icon] || '?';
+      // 危险操作判定：显式 danger 或 confirmButtonColor 为红 / 图标为 error/warning
+      var isDanger = opts.danger === true || opts.icon === 'error' || opts.confirmButtonColor === '#ef4444';
+
+      // 图标（描边 SVG，danger 时变红）
+      var emojiEl = document.getElementById('uiConfirmEmoji');
+      emojiEl.className = 'ui-confirm-emoji' + (isDanger ? ' danger' : '');
+      emojiEl.innerHTML = confirmIcon(isDanger);
 
       // 标题
       document.getElementById('uiConfirmTitle').textContent = opts.title || '确认操作';
@@ -280,7 +304,7 @@
 
       var kb = document.createElement('button');
       kb.className = 'ui-btn ui-btn-primary';
-      if (opts.confirmButtonColor === '#ef4444') kb.classList.add('danger');
+      if (isDanger) kb.classList.add('danger');
       else if (opts.confirmButtonColor === '#10b981') kb.classList.add('success');
       kb.textContent = opts.confirmButtonText || '确认';
       kb.addEventListener('click', function () {
@@ -332,8 +356,16 @@
 
       // 二次确认（有取消按钮）→ 确认弹窗
       if (o.showCancelButton) return showConfirm(o);
-      // 成功通知 → 轻量 toast；错误/警告/信息仍用状态卡片保证可见性
-      if (o.icon === 'success') return showToast(o.title || o.text || '');
+      // 统一走底部胶囊提示：短消息一条不打断操作，多行/富文本详情才用状态卡片承载
+      var body = o.html || o.text || '';
+      var isMultiline = /<(div|ul|ol|p|br|table|pre|span style)/i.test(body) || String(body).indexOf('\n') >= 0;
+      if (!isMultiline) {
+        var tone = (o.icon === 'error' || o.icon === 'success' || o.icon === 'warning' || o.icon === 'info') ? o.icon : '';
+        // 标题只是「错误/提示/警告」这类类型标签时，正文才是用户要看的信息
+        var genericTitle = /^(错误|提示|警告|成功|信息|注意)$/.test(String(o.title || '').trim());
+        var msg = (genericTitle ? (o.text || o.title) : (o.title || o.text)) || '';
+        return showToast(msg, o.timer || (o.icon === 'error' ? 4000 : 3000), tone);
+      }
       return showStatus(o);
     };
     Swal.mixin = function () { return Swal; };

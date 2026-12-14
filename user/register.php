@@ -24,8 +24,21 @@ $siteName       = isset($conf['name']) ? $conf['name'] : '图床';
 $regEnabled     = is_registration_enabled();
 $emailVerifyReq = is_email_verify_required();
 $csrfToken      = csrf_token();
-// 站内通知：复用后台「弹窗通知」内容（conf.jieshao），为空时整块不渲染
-$siteNotice     = isset($conf['jieshao']) ? trim((string)$conf['jieshao']) : '';
+
+// 注册页能力概览：接口数量 / 默认套餐配额（供 chip 行展示）
+$apiCount       = count(get_api_config());
+$defaultPkg     = get_default_package($DB);
+$defaultMb      = null;
+if($defaultPkg && isset($defaultPkg['storage_limit'])) {
+    $bytes = (int)$defaultPkg['storage_limit'];
+    if($bytes === -1) {
+        $defaultMb = '无限制';
+    } elseif($bytes >= 1073741824) {
+        $defaultMb = round($bytes / 1073741824, 2) . ' GB';
+    } else {
+        $defaultMb = round($bytes / 1048576) . ' MB';
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="zh-CN" data-theme="light">
@@ -75,11 +88,13 @@ $siteNotice     = isset($conf['jieshao']) ? trim((string)$conf['jieshao']) : '';
       <a class="btn primary" href="login.php">返回登录</a>
     </div>
     <?php else: ?>
-    <h2 style="margin:0 0 18px;font-size:24px">创建账号</h2>
-
-    <?php if($siteNotice !== ''): ?>
-    <div class="warnbox" style="margin:0 0 18px"><?php echo htmlspecialchars($siteNotice, ENT_QUOTES, 'UTF-8');?></div>
-    <?php endif; ?>
+    <h2 style="margin:0 0 6px;font-size:24px">创建账号</h2>
+    <p class="muted small" style="margin:0 0 14px">注册即开通默认套餐<?php echo $defaultMb !== null ? ' ' . htmlspecialchars((string)$defaultMb, ENT_QUOTES, 'UTF-8') . ' 存储' : '';?>。</p>
+    <div class="chiprow" style="margin:0 0 20px">
+      <span><?php echo (int)$apiCount;?> 个接口</span>
+      <?php if($defaultMb !== null): ?><span>默认配额 <?php echo htmlspecialchars((string)$defaultMb, ENT_QUOTES, 'UTF-8');?></span><?php endif; ?>
+      <span>API 接入</span>
+    </div>
 
     <form id="registerForm" method="post" autocomplete="off">
       <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8');?>">

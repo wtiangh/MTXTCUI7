@@ -157,7 +157,6 @@ $ic = function ($n, $s = 0) use ($P) {
   .main{display:flex;flex-direction:column;min-height:100vh}
   .main>*{width:100%}
   .foot-note{margin-top:auto}
-  .kpis.metrics3{grid-template-columns:repeat(3,1fr)}
   .side{top:0;height:100vh}
   @media(max-width:960px){.side{position:static;height:auto}}
   .side a.mi.active{background:var(--surface2);color:var(--ink);box-shadow:inset 3px 0 0 var(--brand)}
@@ -208,9 +207,9 @@ $ic = function ($n, $s = 0) use ($P) {
   .pager .page-btn[disabled]{opacity:.45;cursor:default}
   .pager .page-info{color:var(--muted);font-size:13px}
   /* 密钥 */
-  .kwrap{margin-top:4px}
-  .kwrap .setrow{align-items:flex-start}
-  .kacts{display:flex;gap:6px;flex-wrap:wrap}
+  .kwrap .setrow{padding:16px;align-items:center}
+  .kwrap .setrow .grow>div{line-height:1.6}
+  .kacts{display:flex;gap:6px;flex-wrap:wrap;flex:none}
   /* 套餐 */
   .pricing-loading{padding:40px 16px;text-align:center;color:var(--muted)}
   .pricing-error{padding:32px 16px;text-align:center;color:var(--bad);border:1px dashed var(--line);border-radius:var(--radius)}
@@ -218,6 +217,9 @@ $ic = function ($n, $s = 0) use ($P) {
   .modal-bg{display:none}
   .modal-bg.show{display:grid}
   .modal .field{margin-bottom:14px}
+  /* 提示胶囊语义色（设计稿仅品牌色，错误/警告沿用同形态换色以保可见性） */
+  #toast.toast-error{background:var(--bad);color:#fff}
+  #toast.toast-warning{background:var(--warn);color:#fff}
   .preview-bg{display:none}
   .preview-bg.show{display:grid}
   .preview-bg .viewer-close{position:fixed;top:18px;right:18px;width:42px;height:42px;border-radius:8px;
@@ -253,8 +255,9 @@ $ic = function ($n, $s = 0) use ($P) {
       <div class="who">
         <span class="avatar"><?php echo htmlspecialchars($firstChar, ENT_QUOTES, 'UTF-8');?></span>
         <div style="min-width:0">
-          <b><?php echo htmlspecialchars($siteName);?></b>
-          </div>
+          <b id="sideUserName"><?php echo htmlspecialchars($username, ENT_QUOTES, 'UTF-8');?></b>
+          <div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="sideUserEmail"><?php echo $userEmailDisplay;?></div>
+        </div>
       </div>
 
       <nav class="menu side-nav">
@@ -293,6 +296,7 @@ $ic = function ($n, $s = 0) use ($P) {
       <!-- TOPBAR -->
       <header class="topbar">
         <div>
+          <span class="eyebrow">User Center</span>
           <h2 class="pt">个人中心</h2>
         </div>
         <span class="sp"></span>
@@ -348,9 +352,8 @@ $ic = function ($n, $s = 0) use ($P) {
               <span class="tag <?php echo $isSuperAdmin ? 'warn' : 'blue'; ?>"><?php echo $isSuperAdmin ? '超级管理员' : '普通用户'; ?></span>
             </h3>
             <div class="small muted">
-              邮箱 <span id="profileEmailText"><?php echo $userEmailDisplay; ?></span>
-              · 套餐 <span id="profilePkgName">-</span>
-              · 注册 <?php echo $userCreatedText; ?>
+              <span id="profileEmailText"><?php echo $userEmailDisplay; ?></span> · 套餐 <span id="profilePkgName">-</span>
+              · 注册于 <?php echo $userCreatedText; ?>
               · 最后登录 <?php echo $userLastLoginText; ?>
             </div>
           </div>
@@ -359,36 +362,45 @@ $ic = function ($n, $s = 0) use ($P) {
       </article>
 
       <!-- 统计卡片 -->
-      <div class="kpis<?php echo $isSuperAdmin ? '' : ' metrics3'; ?>" id="stats-section">
+      <div class="kpis" id="stats-section">
         <div class="kpi">
-          <div class="lab">我的上传 <?php echo $ic('image');?></div>
+          <div class="lab"><span>累计图片</span><?php echo $ic('image');?></div>
           <b id="statMyImages">0</b>
+          <div class="sub">含全部接口</div>
         </div>
         <div class="kpi">
-          <div class="lab">已用空间 <?php echo $ic('db');?></div>
-          <b id="statMySize">0</b>
+          <div class="lab"><span>已用空间</span><?php echo $ic('db');?></div>
+          <b id="statMySize">0 B</b>
+          <div class="sub" id="statSizeLimit">上限 -</div>
         </div>
         <?php if($isSuperAdmin): ?>
         <div class="kpi">
-          <div class="lab">总用户 <?php echo $ic('users');?></div>
+          <div class="lab"><span>总用户</span><?php echo $ic('users');?></div>
           <b id="statTotalUsers">0</b>
+          <div class="sub">全站注册用户</div>
         </div>
         <div class="kpi">
-          <div class="lab">今日上传 <?php echo $ic('upload');?></div>
+          <div class="lab"><span>今日上传</span><?php echo $ic('upload');?></div>
           <b id="statTodayUploads">0</b>
+          <div class="sub">全站今日新增</div>
         </div>
         <?php else: ?>
         <div class="kpi">
-          <div class="lab">账号状态 <?php echo $ic('check');?></div>
-          <b style="font-size:19px"><span class="dot"></span> 在线</b>
-          <div style="display:none"><span id="statTotalImages">0</span></div>
+          <div class="lab"><span>我的图片</span><?php echo $ic('grid');?></div>
+          <b id="statTotalImages">0 张</b>
+          <div class="sub">当前列表可见</div>
+        </div>
+        <div class="kpi">
+          <div class="lab"><span>在线状态</span><?php echo $ic('check');?></div>
+          <b>正常</b>
+          <div class="sub">账号启用中</div>
         </div>
         <?php endif; ?>
       </div>
 
       <!-- 套餐中心 + 上传区 -->
-      <div class="grid2" style="align-items:stretch">
-        <div class="card plan" id="package-section">
+      <div class="grid2" style="align-items:start">
+        <div class="card plan" id="package-section" style="height:auto">
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
             <h3 style="flex:1">我的套餐</h3>
             <span class="tag ok" id="pkgStatusBadge" style="display:none;">生效中</span>
@@ -397,19 +409,10 @@ $ic = function ($n, $s = 0) use ($P) {
             <?php echo $ic('crown', 20);?> <span id="pkgName">加载中...</span>
             <span class="tag" id="pkgLevelBadge">-</span>
           </div>
-          <div class="small muted"><span id="pkgExpireText">到期时间：-</span></div>
-          <input type="hidden" id="pkgExpireWrap" value="">
-          <div style="margin-top:16px">
-            <div class="small muted" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
-              <span>存储空间</span>
-              <b class="mono" id="pkgStorageNum">0 B / 0 B</b>
-            </div>
-            <div class="bar"><i id="pkgStorageFill" style="width:0%"></i></div>
-            <div class="small muted" style="display:flex;justify-content:space-between;gap:10px;margin-top:6px;flex-wrap:wrap">
-              <span id="pkgStorageUsed">已用 0 B</span>
-              <span id="pkgStorageTotal">总量 0 B</span>
-            </div>
+          <div class="small muted">
+            <span id="pkgStorageLine">存储用量 0 B / 0 B</span> · <span id="pkgExpireText">到期：-</span>
           </div>
+          <div class="bar"><i id="pkgStorageFill" style="width:0%"></i></div>
           <div class="field" style="margin-top:18px">
             <label class="fl">兑换码开通 / 续期</label>
             <div class="code-row">
@@ -418,10 +421,10 @@ $ic = function ($n, $s = 0) use ($P) {
             </div>
             <div class="hint">同级顺延到期时间，更高等级覆盖，降级默认拦截。</div>
           </div>
-          <button class="btn" type="button" onclick="switchSection('pricing-section')"><?php echo $ic('crown', 15);?> 查看全部套餐</button>
+          <button class="btn" type="button" onclick="switchSection('pricing-section')">查看全部套餐</button>
         </div>
 
-        <article class="card" id="upload-section">
+        <article class="card" id="upload-section" style="height:auto">
           <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
             <h3 style="flex:1">上传图片</h3>
             <span class="tag blue" id="selectedHostName">-</span>
@@ -606,8 +609,8 @@ $ic = function ($n, $s = 0) use ($P) {
           <button class="btn primary" onclick="akOpenCreate()" type="button"><?php echo $ic('key', 15);?> 生成新密钥</button>
         </div>
         <p class="muted small" style="margin:0 0 14px">
-          <?php echo $ic('info', 15);?> 用于 Bearer API 上传（<span class="mono">Authorization: Bearer sk-xxx</span>）。
-          <b style="color:var(--warn)">明文仅展示一次</b>；之后可在列表中点击复制，但不会再显示明文。
+          用于 Bearer API 上传（<span class="mono">Authorization: Bearer sk-xxx</span>）。
+          <b style="color:var(--warn)">明文仅展示一次</b>，库中只存 SHA-256 哈希；每用户最多 20 个，当前 <b id="akCountTip">0</b> 个。
         </p>
         <div id="akListContainer">
           <div class="empty"><?php echo $ic('refresh', 18);?> 加载中...</div>
@@ -637,17 +640,8 @@ $ic = function ($n, $s = 0) use ($P) {
   <!-- Toast 容器 -->
   <div id="toast"></div>
 
-  <!-- 确认弹窗 -->
-  <div class="modal-bg" id="modalOverlay">
-    <div class="modal">
-      <h3 id="modalTitle"></h3>
-      <p class="muted" id="modalBody" style="margin:10px 0 0"></p>
-      <div class="mfoot">
-        <button class="btn" id="modalCancel" type="button">取消</button>
-        <button class="btn primary" id="modalConfirm" type="button">确认</button>
-      </div>
-    </div>
-  </div>
+  <!-- 确认弹窗（由 showConfirm 动态渲染，样式对齐设计稿 .confirm-box） -->
+  <div id="confirmLayer"></div>
 
   <!-- 修改密码弹窗 -->
   <div class="modal-bg" id="pwdModalOverlay">
@@ -767,31 +761,47 @@ function formatDate(str){
 }
 
 // ===== 自定义通知（设计稿 #toast） =====
-function notify(msg){
+function notify(msg, type){
   var t = document.getElementById('toast');
   if(!t){ t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
+  // 设计稿只有品牌色胶囊；错误/警告沿用同一形态但换成对应语义色，保证可见性
+  t.className = 'show' + (type === 'error' ? ' toast-error' : type === 'warning' ? ' toast-warning' : '');
   t.textContent = msg;
-  t.classList.add('show');
   clearTimeout(t._h);
-  t._h = setTimeout(function(){ t.classList.remove('show'); }, 2800);
+  t._h = setTimeout(function(){ t.className = ''; }, 2800);
 }
 
-// ===== 自定义确认框 =====
+// ===== 自定义确认框（对齐设计稿 .confirm-box：圆形图标 + 缩进正文 + 右对齐按钮） =====
 function showConfirm(title, msg, confirmText){
   return new Promise(function(resolve){
-    document.getElementById('modalTitle').innerHTML = ic('alert', 18) + ' ' + esc(title);
-    document.getElementById('modalBody').textContent = msg;
-    var confirmBtn = document.getElementById('modalConfirm');
-    if(confirmText) confirmBtn.textContent = confirmText;
-    else confirmBtn.textContent = '确定';
-    var overlay = document.getElementById('modalOverlay');
-    overlay.classList.add('show');
-    var c = confirmBtn.cloneNode(true); confirmBtn.parentNode.replaceChild(c, confirmBtn);
-    var cancel = document.getElementById('modalCancel');
-    var cc = cancel.cloneNode(true); cancel.parentNode.replaceChild(cc, cancel);
-    c.addEventListener('click', function(){ overlay.classList.remove('show'); resolve(true); });
-    cc.addEventListener('click', function(){ overlay.classList.remove('show'); resolve(false); });
-    overlay.addEventListener('click', function(e){ if(e.target===overlay){ overlay.classList.remove('show'); resolve(false); } }, {once:true});
+    var danger = /删除|清空|退出|停用|禁用|重置|覆盖/.test(String(title) + String(confirmText || ''));
+    var bg = document.getElementById('confirmLayer');
+    if(!bg){
+      bg = document.createElement('div');
+      bg.id = 'confirmLayer';
+      document.body.appendChild(bg);
+    }
+    bg.innerHTML = '<div class="confirm-bg">'
+      + '<div class="confirm-box" role="alertdialog" aria-modal="true">'
+      + '<div class="confirm-head"><span class="confirm-ic' + (danger ? ' danger' : '') + '">' + ic(danger ? 'alert' : 'info', 21) + '</span>'
+      + '<h3>' + esc(title) + '</h3></div>'
+      + '<p class="confirm-text">' + esc(msg) + '</p>'
+      + '<div class="confirm-foot"><button class="btn" type="button" data-cancel>取消</button>'
+      + '<button class="btn ' + (danger ? 'danger-solid' : 'primary') + '" type="button" data-ok>' + esc(confirmText || '确定') + '</button></div>'
+      + '</div></div>';
+
+    var box = bg.firstElementChild;
+    var done = function(v){
+      bg.innerHTML = '';
+      document.removeEventListener('keydown', onKey);
+      resolve(v);
+    };
+    var onKey = function(e){ if(e.key === 'Escape') done(false); };
+    box.querySelector('[data-cancel]').addEventListener('click', function(){ done(false); });
+    box.querySelector('[data-ok]').addEventListener('click', function(){ done(true); });
+    box.addEventListener('click', function(e){ if(e.target === box) done(false); });
+    document.addEventListener('keydown', onKey);
+    setTimeout(function(){ var t = box.querySelector(danger ? '[data-cancel]' : '[data-ok]'); if(t) t.focus(); }, 30);
   });
 }
 
@@ -809,11 +819,13 @@ document.getElementById('themeToggle').addEventListener('click', function(){
   this.innerHTML = ic(next === 'dark' ? 'sun' : 'moon', 15);
 });
 
-// ===== 时钟 =====
+// ===== 时钟（设计稿仅显示时:分:秒）=====
 var clockDisplay = document.getElementById('clockDisplay');
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
 function tick(){
   var n = new Date();
-  clockDisplay.querySelector('span').textContent = n.toLocaleString('zh-CN', { hour12: false });
+  clockDisplay.querySelector('span').textContent =
+    pad2(n.getHours()) + ':' + pad2(n.getMinutes()) + ':' + pad2(n.getSeconds());
 }
 tick(); setInterval(tick, 1000);
 
@@ -1331,10 +1343,19 @@ function loadStats(){
 
       if(d.is_super_admin){
         document.getElementById('statTotalUsers').textContent = (d.total_users||0).toLocaleString();
-        document.getElementById('statTodayUploads').textContent = (d.today_images||0).toLocaleString();
+        document.getElementById('statTodayUploads').textContent = (d.today_images||0).toLocaleString() + ' 张';
       } else {
         // 普通用户：我的图片 = 当前用户上传的图片数量
-        document.getElementById('statTotalImages').textContent = (d.my_images||0).toLocaleString();
+        document.getElementById('statTotalImages').textContent = (d.my_images||0).toLocaleString() + ' 张';
+      }
+
+      // 已用空间卡的配额副标题（无限制时明确标注，避免与 0 混淆）
+      var limitEl = document.getElementById('statSizeLimit');
+      if(limitEl){
+        var limitRaw = parseInt(d.storage_limit, 10);
+        limitEl.textContent = (limitRaw === -1)
+          ? '上限 无限制'
+          : '上限 ' + (d.storage_limit_formatted || formatSize(limitRaw || 0));
       }
 
       // 侧边栏存储概览（基于真实配额）
@@ -1475,7 +1496,7 @@ function renderPagination(){
   });
 }
 
-// ===== 删除图片 =====
+// ===== 删除图片：局部移除卡片 + 联动统计，不整页重拉（§ 2.4） =====
 async function handleDeleteImage(id, name){
   var ok = await showConfirm('删除图片', '确定要删除「'+name+'」吗？此操作不可撤销。', '删除');
   if(!ok) return;
@@ -1487,7 +1508,19 @@ async function handleDeleteImage(id, name){
     .then(function(d){
       if(d.code === 0){
         notify(d.msg || '已删除', 'success');
-        loadImages(currentPage);
+        var card = document.querySelector('#galleryGrid .imgcard[data-id="'+id+'"]');
+        if(card){
+          card.style.transition = 'opacity .3s, transform .3s';
+          card.style.opacity = '0';
+          card.style.transform = 'scale(.92)';
+        }
+        setTimeout(function(){
+          if(card) card.remove();
+          var rest = document.querySelectorAll('#galleryGrid .imgcard').length;
+          var totalEl = document.getElementById('galleryTotal');
+          if(totalEl) totalEl.textContent = '共 ' + rest + ' 张';
+          if(rest === 0) loadImages(currentPage);
+        }, 300);
         loadStats();
       } else {
         notify(d.msg || '删除失败', 'error');
@@ -1629,7 +1662,10 @@ document.getElementById('viewerOverlay').addEventListener('click', function(e){
         });
         var emailCard = document.getElementById('profileEmailText');
         if(emailCard) emailCard.textContent = mailText;
-        var emailSide = document.getElementById('profileSideEmail');
+        var sideEmail = document.getElementById('sideUserEmail');
+        if(sideEmail) sideEmail.textContent = mailText;
+        var sideName = document.getElementById('sideUserName');
+        if(sideName) sideName.textContent = name;        var emailSide = document.getElementById('profileSideEmail');
         if(emailSide) emailSide.textContent = mailText;
         ['userMenuInitial','profileAvatarInitial'].forEach(function(id){
           var el = document.getElementById(id);
@@ -1768,45 +1804,39 @@ function loadPackageInfo(){
         profilePkgEl.textContent = pkgText;
       }
 
-      // 等级徽章
+      // 等级徽章（设计稿为 LV n 胶囊，等级 0 即默认套餐）
       badgeEl.className = 'tag';
       if(info.is_expired){
         badgeEl.classList.add('bad');
         badgeEl.textContent = '已过期';
-      } else if(info.level > 0){
-        badgeEl.classList.add('blue');
-        badgeEl.textContent = 'VIP' + info.level;
       } else {
-        badgeEl.textContent = '免费版';
+        badgeEl.textContent = info.level > 0 ? ('LV ' + info.level) : '默认';
       }
 
-      // 状态徽章
+      // 状态徽章：与设计稿一致，始终展示当前套餐状态
       if(statusBadge){
+        statusBadge.style.display = '';
         if(info.is_expired){
-          statusBadge.style.display = '';
           statusBadge.className = 'tag bad';
-          statusBadge.textContent = '套餐已过期';
-        } else if(info.level > 0){
-          statusBadge.style.display = '';
+          statusBadge.textContent = '已过期';
+        } else {
           statusBadge.className = 'tag ok';
           statusBadge.textContent = '生效中';
-        } else {
-          statusBadge.style.display = 'none';
         }
       }
 
       // 到期时间
       if(info.is_permanent){
-        expireTextEl.textContent = '到期时间：永久';
+        expireTextEl.textContent = '到期：永久';
       } else if(info.expire_time){
         var expStr = formatDate(info.expire_time);
         if(info.is_expired){
-          expireTextEl.innerHTML = '到期时间：' + esc(expStr) + ' <span class="tag bad">已过期，请兑换续期</span>';
+          expireTextEl.innerHTML = '到期：' + esc(expStr) + ' <span class="tag bad">已过期，请兑换续期</span>';
         } else {
-          expireTextEl.textContent = '到期时间：' + expStr;
+          expireTextEl.textContent = '到期：' + expStr;
         }
       } else {
-        expireTextEl.textContent = '到期时间：永久';
+        expireTextEl.textContent = '到期：永久';
       }
 
       // 存储用量
@@ -1818,9 +1848,8 @@ function loadPackageInfo(){
       if(!isUnlimited && limit > 0){
         pct = Math.min(100, Math.round((used / limit) * 100));
       }
-      document.getElementById('pkgStorageNum').textContent = formatSize(used) + ' / ' + formatSize(limit);
-      document.getElementById('pkgStorageUsed').textContent = '已用 ' + formatSize(used);
-      document.getElementById('pkgStorageTotal').textContent = isUnlimited ? '总量 无限制' : '总量 ' + formatSize(limit);
+      document.getElementById('pkgStorageLine').textContent =
+        '存储用量 ' + formatSize(used) + ' / ' + (isUnlimited ? '无限制' : formatSize(limit));
 
       var fillEl = document.getElementById('pkgStorageFill');
       fillEl.className = '';
@@ -1939,6 +1968,8 @@ function akLoadList(){
 
 function akRenderList(list){
   var c = document.getElementById('akListContainer');
+  var cntTip = document.getElementById('akCountTip');
+  if(cntTip) cntTip.textContent = (list ? list.length : 0);
   if(!list || list.length === 0){
     c.innerHTML = '<div class="empty">' + ic('key', 42) + '<div>暂无 API 密钥，点击右上角生成。</div></div>';
     return;
@@ -1947,8 +1978,8 @@ function akRenderList(list){
   list.forEach(function(k){
     var isOn = k.status===1;
     var stHtml = isOn
-      ? '<span class="tag ok">' + ic('check', 13) + ' 启用</span>'
-      : '<span class="tag bad">' + ic('x', 13) + ' 停用</span>';
+      ? '<span class="tag ok">启用</span>'
+      : '<span class="tag bad">停用</span>';
     var toggleTitle = isOn?'停用':'启用';
     html += '<div class="setrow">'
       + '<span class="avatar" style="width:38px;height:38px;border-radius:8px">' + ic('key', 18) + '</span>'

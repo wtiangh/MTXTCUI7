@@ -33,13 +33,19 @@ svg.icon {
   width: 16px;
   height: 16px;
 }
-/* 空状态图标：设计稿 .empty svg 为 42px，避免被通用 .icon 18px 覆盖后显得过小 */
-.empty svg.icon {
+/* 空状态图标：仅放大空状态主图标（.empty 的直接子级），
+   避免误伤空状态内按钮里的 .icon，导致按钮图标尺寸错乱 */
+.empty > svg.icon {
   width: 40px;
   height: 40px;
   color: var(--brand-text);
   opacity: 0.8;
   margin-bottom: 10px;
+}
+.empty .btn svg.icon {
+  width: 16px;
+  height: 16px;
+  opacity: 1;
 }
 /* 表格操作列：纯图标按钮统一为等宽方形，避免文字/图标挤压错位（对齐设计稿示例） */
 .tbl .ops .btn.icon-btn {
@@ -54,6 +60,14 @@ svg.icon {
 .tbl .ops .btn.icon-btn svg.icon {
   width: 16px;
   height: 16px;
+}
+/* 徽章内图标跟随 ui3.css 的 .tag svg 规格而非通用 svg.icon，
+   避免 18px 图标撑高 26px 徽章导致错位 */
+.tag svg.icon {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  vertical-align: 0;
 }
 /* 兑换码表：固定列宽，桌面端一屏完整可见 */
 .redeem-tbl {
@@ -163,6 +177,23 @@ body {
 }
 .tag.mono {
   font-family: var(--mono);
+}
+/* 筛选栏下拉与按钮同规格：统一高度、字号、圆角与边框（对齐设计稿控件层） */
+.toolbar select {
+  width: auto;
+  min-height: var(--control, 40px);
+  padding: 0 13px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 7px;
+  line-height: 1.5;
+}
+.toolbar select:hover {
+  border-color: var(--brand);
+}
+.toolbar select:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent);
 }
 
 /* ---------- 后台外壳：iframe 视图 ---------- */

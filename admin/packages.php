@@ -213,8 +213,8 @@ if(isset($_POST['action'])) {
 <title>套餐管理 - <?php echo $lang->admin->title;?></title>
 <link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
-<link rel="stylesheet" href="style/css/ui3-dialog.css">
-<link rel="stylesheet" href="style/css/admin-page.css?v=20261215a">
+<link rel="stylesheet" href="style/css/ui3-dialog.css?v=20261215b">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261215c">
 </head>
 <body>
 <?php echo icon_sprite(); ?>
@@ -322,7 +322,7 @@ if(isset($_POST['action'])) {
 
 <script src="style/js/jquery.min.js"></script>
 <script src="style/js/sweetalert2.min.js"></script>
-<script src="style/js/ui3-dialog.js?v=20261215a"></script>
+<script src="style/js/ui3-dialog.js?v=20261215b"></script>
 <script src="style/js/cmodal.js"></script>
 <script>
 var CSRF_TOKEN = '<?php echo csrf_token();?>';
@@ -425,11 +425,11 @@ function renderTable(data){
         var groupText = p.group_name ? escHtml(p.group_name) : '<span class="muted">未绑定</span>';
 
         var actions = '<div class="ops">';
-        actions += '<button type="button" class="btn sm icon-btn act-edit-pkg" data-id="' + p.id + '" title="编辑">'+eeIcon('pencil')+'</button>';
+        actions += '<button type="button" class="btn sm act-edit-pkg" data-id="' + p.id + '">编辑</button>';
         if(p.is_default == 1){
-            actions += '<button type="button" class="btn sm icon-btn" disabled title="默认套餐不可删除">'+eeIcon('delete')+'</button>';
+            actions += '<button type="button" class="btn sm" disabled title="默认套餐不可删除">删除</button>';
         } else {
-            actions += '<button type="button" class="btn sm danger icon-btn act-delete-pkg" data-id="' + p.id + '" data-name="' + escHtml(p.name) + '" title="删除">'+eeIcon('delete')+'</button>';
+            actions += '<button type="button" class="btn sm danger act-delete-pkg" data-id="' + p.id + '" data-name="' + escHtml(p.name) + '">删除</button>';
         }
         actions += '</div>';
 

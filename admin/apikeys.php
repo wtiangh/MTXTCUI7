@@ -150,8 +150,8 @@ $csrfToken = csrf_token();
 <title>API密钥管理 - <?php echo $lang->admin->title;?></title>
 <link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
-<link rel="stylesheet" href="style/css/ui3-dialog.css">
-<link rel="stylesheet" href="style/css/admin-page.css?v=20261215a">
+<link rel="stylesheet" href="style/css/ui3-dialog.css?v=20261215b">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261215c">
 </head>
 <body>
 <?php echo icon_sprite(); ?>
@@ -165,18 +165,17 @@ $csrfToken = csrf_token();
     <span class="small muted">全站密钥共 <b id="totalCount">0</b> 条</span>
   </div>
 
-  <!-- 搜索栏 -->
+  <!-- 搜索栏：与服务商密钥管理示例一致，输入即筛选 -->
   <div class="toolbar">
     <div class="grow">
-      <input type="search" id="fUsername" placeholder="按用户名搜索" aria-label="用户名">
+      <input type="search" id="fUsername" placeholder="用户名…" aria-label="用户名">
     </div>
     <select id="fStatus" aria-label="状态">
-      <option value="">全部</option>
+      <option value="">全部状态</option>
       <option value="1">启用</option>
-      <option value="0">禁用</option>
+      <option value="0">停用</option>
     </select>
-    <button type="button" class="btn primary" onclick="loadList(1)"><?php echo icon('magnify'); ?> 搜索</button>
-    <button type="button" class="btn" onclick="resetFilter()"><?php echo icon('refresh'); ?> 重置</button>
+    <button type="button" class="btn" onclick="resetFilter()">重置</button>
   </div>
 
   <!-- 密钥列表 -->
@@ -188,7 +187,7 @@ $csrfToken = csrf_token();
             <th>ID</th>
             <th>所属用户</th>
             <th>密钥名称</th>
-            <th>密钥前缀</th>
+            <th>前缀</th>
             <th>状态</th>
             <th>创建时间</th>
             <th>最后使用</th>
@@ -205,9 +204,7 @@ $csrfToken = csrf_token();
 
   <!-- 安全提示 -->
   <div class="warnbox">
-    <?php echo icon('shield-check-outline'); ?>
-    安全提示：密钥明文仅在 <b>重新生成</b> 时返回一次（数据库只存 SHA-256 哈希，不可逆推），
-    生成时请自行妥善保存。
+    安全提示：密钥明文仅创建 / 重置时返回一次，库中仅存 SHA-256 哈希，后台无法查看明文。
   </div>
 
 </main>
@@ -232,7 +229,7 @@ $csrfToken = csrf_token();
 
 <script src="style/js/jquery.min.js"></script>
 <script src="style/js/sweetalert2.min.js"></script>
-<script src="style/js/ui3-dialog.js?v=20261215a"></script>
+<script src="style/js/ui3-dialog.js?v=20261215b"></script>
 <script src="style/js/cmodal.js"></script>
 <script>
 // CSRF Token 统一注入请求头
@@ -265,20 +262,23 @@ function loadList(page){
             var r = list[i];
             var st = r.status === 1
                 ? '<span class="tag ok">'+eeIcon('check-circle')+' 启用</span>'
-                : '<span class="tag bad">'+eeIcon('close-circle')+' 禁用</span>';
+                : '<span class="tag bad">'+eeIcon('close-circle')+' 停用</span>';
+            var ownerCell = (r.username === '(已删除用户)')
+                ? '<span class="muted">(已删除用户)</span>'
+                : escapeHtml(r.username);
             html += '<tr>'
                 + '<td data-l="ID" class="mono muted">'+r.id+'</td>'
-                + '<td data-l="所属用户">'+escapeHtml(r.username)+'</td>'
+                + '<td data-l="所属用户">'+ownerCell+'</td>'
                 + '<td data-l="密钥名称">'+escapeHtml(r.name)+'</td>'
-                + '<td data-l="密钥前缀"><span class="tag mono">'+escapeHtml(r.key_prefix)+'</span></td>'
+                + '<td data-l="前缀"><span class="tag mono">'+escapeHtml(r.key_prefix)+'••••</span></td>'
                 + '<td data-l="状态">'+st+'</td>'
                 + '<td data-l="创建时间" class="mono muted">'+(r.created_at||'-')+'</td>'
                 + '<td data-l="最后使用" class="mono muted">'+(r.last_used_at||'<span class="muted">未使用</span>')+'</td>'
                 + '<td data-l="操作">'
                 + '  <div class="ops">'
-                + '    <button type="button" class="btn sm icon-btn" onclick="regen('+r.id+')" title="重新生成">'+eeIcon('refresh')+'</button>'
-                + '    <button type="button" class="btn sm icon-btn" onclick="toggle('+r.id+','+(r.status===1?0:1)+')" title="'+(r.status===1?'禁用':'启用')+'">'+(r.status===1?eeIcon('pause'):eeIcon('play'))+'</button>'
-                + '    <button type="button" class="btn sm danger icon-btn" onclick="del('+r.id+')" title="删除">'+eeIcon('delete')+'</button>'
+                + '    <button type="button" class="btn sm" onclick="regen('+r.id+')">重置</button>'
+                + '    <button type="button" class="btn sm" onclick="toggle('+r.id+','+(r.status===1?0:1)+')">'+(r.status===1?'停用':'启用')+'</button>'
+                + '    <button type="button" class="btn sm danger" onclick="del('+r.id+')">删除</button>'
                 + '  </div>'
                 + '</td>'
                 + '</tr>';
@@ -412,6 +412,13 @@ $(function(){
         var p = parseInt($(this).attr('data-page'), 10);
         if(!isNaN(p) && p > 0) loadList(p);
     });
+    // 实时筛选：输入/切换即刷新，无需手动点搜索
+    var _searchTimer = null;
+    $('#fUsername').on('input', function(){
+        clearTimeout(_searchTimer);
+        _searchTimer = setTimeout(function(){ loadList(1); }, 250);
+    });
+    $('#fStatus').on('change', function(){ loadList(1); });
     loadList(1);
 });
 </script>

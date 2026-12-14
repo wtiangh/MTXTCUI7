@@ -355,8 +355,8 @@ foreach($apiInterfaces as $key=>$cfg) {
 <title>API接口设置 - <?php echo $lang->admin->title;?></title>
 <link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
-<link rel="stylesheet" href="style/css/ui3-dialog.css">
-<link rel="stylesheet" href="style/css/admin-page.css?v=20261215a">
+<link rel="stylesheet" href="style/css/ui3-dialog.css?v=20261215b">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261215c">
 </head>
 <body>
 <?php echo icon_sprite(); ?>
@@ -445,7 +445,7 @@ foreach($apiInterfaces as $key=>$cfg) {
 
 <script src="style/js/jquery.min.js"></script>
 <script src="style/js/sweetalert2.min.js"></script>
-<script src="style/js/ui3-dialog.js?v=20261215a"></script>
+<script src="style/js/ui3-dialog.js?v=20261215b"></script>
 <script src="style/js/cmodal.js"></script>
 <script>
 // CSRF 令牌
@@ -564,7 +564,7 @@ function renderTable(){
         var actions = '<div class="ops">';
         actions += '<button type="button" class="btn sm" onclick="openEdit(\''+key+'\')" title="编辑">'+eeIcon('pencil')+' 编辑</button>';
         actions += '<button type="button" class="btn sm" onclick="toggleEnable(\''+key+'\')" title="'+(enabled?'禁用':'启用')+'">'+eeIcon(enabled?'close-circle':'check-circle')+' '+(enabled?'禁用':'启用')+'</button>';
-        actions += '<button type="button" class="btn sm" onclick="setDefault(\''+key+'\')" title="设为默认"'+(isDefault?' disabled':'')+'>'+eeIcon('star-outline')+'</button>';
+        actions += '<button type="button" class="btn sm" onclick="setDefault(\''+key+'\')"'+(isDefault?' disabled':'')+'>'+(isDefault?'默认':'设默认')+'</button>';
         actions += '</div>';
 
         var row = '<tr data-key="'+escHtml(key)+'">' +

@@ -15,6 +15,11 @@ require('../inc/core/icon.php');
 
 $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
 
+// 登录页不缓存：登录态与 CSRF 令牌必须每次取最新的，否则浏览器回退/缓存旧页面会导致"提交无反应"
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
+header('Expires: 0');
+
 // 统一 JSON 响应并终止（登录/登出均返回 JSON，前端 AJAX 处理，禁止 header Location 整页刷新）
 function login_json(int $code, string $msg, array $data = []): void {
     header('Content-Type: application/json; charset=utf-8');
@@ -24,16 +29,25 @@ function login_json(int $code, string $msg, array $data = []): void {
 
 // ========== 登录处理（POST + CSRF，禁止 GET 触发）==========
 if(isset($_POST['action']) && $_POST['action'] === 'login') {
-    if(!csrf_verify()) login_json(1, '安全校验失败，请刷新页面后重试！');
+    // 判定是否 AJAX：fetch 会带 X-CSRF-Token 头或 X-Requested-With；
+    // 非 AJAX 走原生提交时改为重定向回登录页并携带提示，避免直接暴露 JSON
+    $isAjax = isset($_SERVER['HTTP_X_CSRF_TOKEN'])
+        || strtolower((string)($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '')) === 'xmlhttprequest';
+    $failRedirect = function(string $msg) use ($isAjax) {
+        if($isAjax) login_json(1, $msg);
+        header('Location: login.php?err=' . urlencode($msg));
+        exit;
+    };
+    if(!csrf_verify()) $failRedirect('安全校验失败，请刷新页面后重试！');
     $user = trim((string)($_POST['user'] ?? ''));
     $pass = (string)($_POST['pass'] ?? '');
-    if($user === '' || $pass === '') login_json(1, '请填写完整的用户名和密码！');
+    if($user === '' || $pass === '') $failRedirect('请填写完整的用户名和密码！');
     // 防爆破：基于服务端文件的失败计数（按 IP），清 Cookie/换会话无法绕过
     $f2bKey = 'admin_login_' . (isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : 'unknown');
     $lockRemain = f2b_locked_seconds($f2bKey);
     if($lockRemain > 0) {
         $wait = ceil($lockRemain / 60);
-        login_json(1, "登录尝试过于频繁，请 {$wait} 分钟后再试！");
+        $failRedirect("登录尝试过于频繁，请 {$wait} 分钟后再试！");
     }
     $stored = isset($conf['admin_pwd']) ? (string)$conf['admin_pwd'] : '';
     // 分别检测 bcrypt/argon2/MD5/SHA1，非已知格式一律拒绝
@@ -79,11 +93,26 @@ if(isset($_POST['action']) && $_POST['action'] === 'login') {
             'httponly' => true,
             'samesite' => 'Lax',
         ];
+        // 清除历史版本残留在其它 path 下的同名 Cookie，避免浏览器带上旧令牌导致反复回到登录页
+        foreach(['/admin', '/admin/', '/user', '/user/'] as $stalePath) {
+            setcookie('admin_token', '', [
+                'expires'  => time() - 604800,
+                'path'     => $stalePath,
+                'domain'   => '',
+                'secure'   => $isHttps,
+                'httponly' => true,
+                'samesite' => 'Lax',
+            ]);
+        }
         setcookie("admin_token", $token, $cookieOpts);
+        if(!$isAjax) {
+            header('Location: index.php');
+            exit;
+        }
         login_json(0, '登录成功');
     } else {
         f2b_hit($f2bKey, 5, 600, 600);
-        login_json(1, '用户名或密码不正确！');
+        $failRedirect('用户名或密码不正确！');
     }
 }
 // ========== 登出处理（POST + CSRF，禁止 GET 触发写操作，防止 CSRF 登出攻击）==========
@@ -120,8 +149,8 @@ elseif(isset($islogin) && $islogin == 1) {
 <link rel="shortcut icon" type="image/x-icon" href="<?php echo htmlspecialchars(site_favicon_href('../'), ENT_QUOTES, 'UTF-8');?>">
 <link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
-<link rel="stylesheet" href="style/css/ui3-dialog.css">
-<link rel="stylesheet" href="style/css/admin-page.css?v=20261215a">
+<link rel="stylesheet" href="style/css/ui3-dialog.css?v=20261215b">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261215c">
 </head>
 <body class="admin-auth">
 <div class="auth">
@@ -135,6 +164,8 @@ elseif(isset($islogin) && $islogin == 1) {
     <h2 style="margin:0 0 18px;font-size:24px">欢迎回来</h2>
 
     <form method="post" id="loginForm" autocomplete="off">
+      <input type="hidden" name="action" value="login">
+      <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8');?>">
       <div class="field">
         <label class="fl" for="user">用户名</label>
         <input type="text" id="user" name="user" placeholder="请输入用户名" required autofocus autocomplete="username">
@@ -157,7 +188,7 @@ elseif(isset($islogin) && $islogin == 1) {
 </div>
 
 <script src="style/js/sweetalert2.min.js"></script>
-<script src="style/js/ui3-dialog.js?v=20261215a"></script>
+<script src="style/js/ui3-dialog.js?v=20261215b"></script>
 <script>
 // 密码可见性切换（内联 SVG 整体替换）
 document.getElementById('pwdToggle').addEventListener('click', function(){
@@ -172,16 +203,9 @@ document.getElementById('pwdToggle').addEventListener('click', function(){
     }
     pwd.focus();
 });
-function toast(type, msg, timer){
-    if(type === 'success'){
-        Swal.fire({title:msg, icon:'success', timer:1200, showConfirmButton:false});
-    } else if(type === 'error'){
-        Swal.fire('错误', msg, 'error');
-    } else if(type === 'warning'){
-        Swal.fire('提示', msg, 'warning');
-    } else {
-        Swal.fire('提示', msg, 'info');
-    }
+// 提示统一走底部轻提示胶囊（ui3-dialog.js 拦截 Swal.fire 后按类型着色）
+function toast(type, msg){
+    Swal.fire({title: msg, icon: type || 'info'});
 }
 document.getElementById('loginForm').addEventListener('submit', function(e) {
     e.preventDefault(); // 始终阻止默认提交，走 AJAX（禁止整页刷新）
@@ -196,7 +220,6 @@ document.getElementById('loginForm').addEventListener('submit', function(e) {
     btn.disabled = true;
     btn.innerHTML = '<?php echo icon("loading", "icon-spin"); ?>' + ' 登录中...';
     var fd = new FormData(this);
-    fd.append('action', 'login');
     fetch('login.php', {method: 'POST', body: fd, credentials: 'same-origin', headers:{'X-CSRF-Token':'<?php echo csrf_token();?>'}})
       .then(function(r){ return r.json(); })
       .then(function(res){
@@ -214,6 +237,14 @@ document.getElementById('loginForm').addEventListener('submit', function(e) {
           btn.innerHTML = oldHtml;
       });
 });
+
+// 非 AJAX 提交失败时由服务端重定向带回 ?err=，页面加载即提示
+(function(){
+    var m = /[?&]err=([^&]*)/.exec(window.location.search);
+    if(m && m[1]){
+        try { toast('error', decodeURIComponent(m[1]), 4000); } catch(e) {}
+    }
+})();
 </script>
 </body>
 </html>

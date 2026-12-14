@@ -335,8 +335,8 @@ if(isset($_POST['action'])) {
 <title>兑换码管理 - <?php echo $lang->admin->title;?></title>
 <link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
-<link rel="stylesheet" href="style/css/ui3-dialog.css">
-<link rel="stylesheet" href="style/css/admin-page.css?v=20261215a">
+<link rel="stylesheet" href="style/css/ui3-dialog.css?v=20261215b">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261215c">
 </head>
 <body>
 <?php echo icon_sprite(); ?>
@@ -395,8 +395,8 @@ if(isset($_POST['action'])) {
     <div class="table-scroll">
       <table class="tbl redeem-tbl">
         <colgroup>
-          <col style="width:4%"><col style="width:16%"><col style="width:11%"><col style="width:9%"><col style="width:8%">
-          <col style="width:8%"><col style="width:12%"><col style="width:12%"><col style="width:11%"><col style="width:9%">
+          <col style="width:4%"><col style="width:15%"><col style="width:11%"><col style="width:8%"><col style="width:8%">
+          <col style="width:8%"><col style="width:12%"><col style="width:12%"><col style="width:10%"><col style="width:12%">
         </colgroup>
         <thead>
           <tr>
@@ -487,7 +487,7 @@ if(isset($_POST['action'])) {
 
 <script src="style/js/jquery.min.js"></script>
 <script src="style/js/sweetalert2.min.js"></script>
-<script src="style/js/ui3-dialog.js?v=20261215a"></script>
+<script src="style/js/ui3-dialog.js?v=20261215b"></script>
 <script src="style/js/cmodal.js"></script>
 <script>
 var CSRF_TOKEN = '<?php echo csrf_token();?>';
@@ -626,11 +626,11 @@ function renderTable(data){
             : '<input type="checkbox" class="cb row-check" value="'+c.id+'"'+checkedAttr+' data-id="'+c.id+'">';
 
         var actions = '<div class="ops">';
-        actions += '<button type="button" class="btn sm icon-btn act-view-code" data-id="'+c.id+'" title="查看详情">'+eeIcon('eye-outline')+'</button>';
+        actions += '<button type="button" class="btn sm act-view-code" data-id="'+c.id+'">查看</button>';
         if(c.status === 'unused'){
-            actions += '<button type="button" class="btn sm danger icon-btn act-delete-code" data-id="'+c.id+'" data-code="'+escHtml(c.code)+'" title="删除">'+eeIcon('delete')+'</button>';
+            actions += '<button type="button" class="btn sm danger act-delete-code" data-id="'+c.id+'" data-code="'+escHtml(c.code)+'">删除</button>';
         } else {
-            actions += '<button type="button" class="btn sm icon-btn" disabled title="已使用/已过期不可删除">'+eeIcon('delete-off')+'</button>';
+            actions += '<button type="button" class="btn sm" disabled title="已使用/已过期不可删除">删除</button>';
         }
         actions += '</div>';
 

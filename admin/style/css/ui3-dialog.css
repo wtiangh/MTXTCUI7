@@ -84,103 +84,141 @@
 .ui-close-btn.danger { color: #dc2626; background: #fef2f2; }
 .ui-close-btn.danger:hover { background: #fee2e2; }
 
-/* ---------- 二次确认弹窗层（暗色模糊遮罩） ---------- */
+/* ---------- 二次确认弹窗层（暗色模糊遮罩，对齐设计稿 .confirm-bg） ---------- */
 .ui-confirm {
   position: absolute; top: 0; left: 0; width: 100%; height: 100%;
   display: flex; justify-content: center; align-items: center;
-  background: rgba(0,0,0,.45);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(4,6,9,.62);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
   opacity: 0; visibility: hidden;
-  transition: opacity .3s ease, visibility .3s ease;
+  transition: opacity .25s ease, visibility .25s ease;
+  padding: 16px;
 }
 .ui-confirm.ui-active { opacity: 1; visibility: visible; pointer-events: auto; }
 
 .ui-confirm-card {
   background: var(--surface, #fff);
-  border-radius: 28px;
-  padding: 40px 44px 36px;
-  max-width: 440px; width: 90%;
-  box-shadow: 0 40px 80px rgba(0,0,0,.25);
-  transform: scale(.8) translateY(30px);
-  transition: transform .4s cubic-bezier(.34,1.56,.64,1), opacity .3s ease;
+  border: 1px solid var(--line, #d8dfe6);
+  border-radius: 12px;
+  padding: 24px;
+  max-width: 448px; width: 100%;
+  box-shadow: var(--shadow, 0 24px 60px rgba(0,0,0,.18));
+  transform: scale(.94) translateY(12px);
+  transition: transform .25s cubic-bezier(.34,1.4,.64,1), opacity .25s ease;
   opacity: 0;
-  text-align: center; position: relative;
-  border: 1px solid var(--border, #e2e8f0);
+  position: relative;
 }
 .ui-confirm.ui-active .ui-confirm-card { transform: scale(1) translateY(0); opacity: 1; }
 
 .ui-confirm-close {
-  position: absolute; top: 18px; right: 22px;
-  font-size: 24px; color: #94a3b8;
+  position: absolute; top: 14px; right: 16px;
+  width: 30px; height: 30px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 20px; color: #94a3b8;
   cursor: pointer; line-height: 1;
-  transition: color .2s;
-  background: none; border: none;
+  transition: color .2s, background-color .2s;
+  background: none; border: 0; border-radius: 6px;
 }
-.ui-confirm-close:hover { color: #475569; }
+.ui-confirm-close:hover { color: #475569; background: var(--surface2, #f1f5f9); }
+
+.ui-confirm-head {
+  display: flex; gap: 14px; align-items: flex-start;
+  padding-right: 30px;
+}
 
 .ui-confirm-emoji {
-  width: 56px; height: 56px; border-radius: 50%;
+  width: 42px; height: 42px; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
-  margin: 0 auto 14px; line-height: 1;
-  font: 900 26px var(--mono); color: var(--brand);
-  background: color-mix(in srgb, var(--brand) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--brand) 45%, transparent);
+  flex: none; color: var(--brand, #f0a202);
+  background: color-mix(in srgb, var(--brand, #f0a202) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brand, #f0a202) 45%, transparent);
+}
+.ui-confirm-emoji svg { width: 22px; height: 22px; display: block; }
+.ui-confirm-emoji.danger {
+  color: var(--bad, #d92d20);
+  background: color-mix(in srgb, var(--bad, #d92d20) 9%, transparent);
+  border-color: color-mix(in srgb, var(--bad, #d92d20) 55%, transparent);
 }
 
 .ui-confirm-title {
-  font-size: 22px; font-weight: 700;
-  color: var(--text, #1e293b);
-  margin-bottom: 8px; margin-top: 0;
+  font-size: 18px; font-weight: 800;
+  color: var(--ink, #151a20);
+  margin: 9px 0 0; line-height: 1.3;
 }
 
 .ui-confirm-text {
-  font-size: 16px; color: var(--text-2, #475569);
-  line-height: 1.6; margin-bottom: 28px; margin-top: 0;
+  font-size: 14px; color: var(--muted, #57636f);
+  line-height: 1.72; margin: 12px 0 0 56px;
   word-break: break-word;
+}
+.ui-confirm-text b { color: var(--ink, #151a20); }
+.ui-confirm-text:empty { display: none; }
+
+.ui-confirm-input {
+  display: block; width: calc(100% - 56px);
+  margin: 12px 0 6px 56px; box-sizing: border-box;
+  padding: 10px 14px;
+  border: 1px solid var(--line, #d8dfe6); border-radius: 8px;
+  font-size: 14px; font-family: inherit;
+  background: var(--surface, #fff); color: var(--ink, #151a20); outline: none;
+}
+.ui-confirm-input:focus {
+  border-color: var(--brand, #f0a202);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand, #f0a202) 22%, transparent);
+}
+.ui-confirm-error {
+  min-height: 16px; margin: 2px 0 10px 56px;
+  color: #dc2626; font-size: 12.5px; text-align: left;
 }
 
 .ui-confirm-actions {
-  display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;
+  display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap;
+  margin-top: 24px;
 }
 
 .ui-btn {
-  padding: 12px 36px;
-  font-size: 16px; font-weight: 600;
-  border: none; border-radius: 60px;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0 18px; min-height: 40px;
+  font-size: 14px; font-weight: 600;
+  border: 1px solid var(--line, #d8dfe6); border-radius: 7px;
   cursor: pointer;
-  transition: transform .2s ease, box-shadow .2s ease;
-  letter-spacing: .5px; min-width: 120px;
+  background: var(--surface, #fff); color: var(--ink, #151a20);
+  transition: border-color .15s, filter .15s, background-color .15s;
   outline: none;
 }
-.ui-btn:hover { transform: translateY(-2px); }
-.ui-btn:active { transform: scale(.96); }
+.ui-btn:active { transform: scale(.98); }
 
 /* 主确认按钮（设计稿品牌色） */
 .ui-btn-primary {
-  background: var(--brand); color: var(--brand-ink);
-  box-shadow: 0 6px 20px color-mix(in srgb, var(--brand) 35%, transparent);
+  background: var(--brand, #f0a202);
+  border-color: var(--brand, #f0a202);
+  color: var(--brand-ink, #1c1300);
+  font-weight: 700;
+  box-shadow: 0 1px 0 rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.22);
 }
-.ui-btn-primary:hover { box-shadow: 0 10px 28px color-mix(in srgb, var(--brand) 45%, transparent); }
-.ui-btn-primary.danger { background: #ef4444; box-shadow: 0 6px 20px rgba(239,68,68,.35); }
-.ui-btn-primary.success { background: #10b981; box-shadow: 0 6px 20px rgba(16,185,129,.35); }
+.ui-btn-primary:hover { filter: brightness(1.07); }
+.ui-btn-primary.danger { background: var(--bad, #d92d20); border-color: var(--bad, #d92d20); color: #fff; }
+.ui-btn-primary.danger:hover { filter: brightness(1.08); }
+.ui-btn-primary.success { background: #10b981; border-color: #10b981; color: #fff; }
 
-/* 取消按钮（浅灰） */
+/* 取消按钮 */
 .ui-btn-cancel {
-  background: var(--surface-2, #f1f5f9);
-  color: var(--text, #334155);
-  box-shadow: 0 4px 12px rgba(0,0,0,.05);
+  background: var(--surface, #fff);
+  color: var(--ink, #151a20);
 }
-.ui-btn-cancel:hover { background: var(--border, #e2e8f0); box-shadow: 0 6px 16px rgba(0,0,0,.08); }
+.ui-btn-cancel:hover { border-color: var(--brand, #f0a202); color: var(--brand-text, #a35c00); }
 
 /* ---------- 响应式 ---------- */
+@media (max-width: 560px) {
+  .ui-confirm-card { padding: 20px; }
+  .ui-confirm-text, .ui-confirm-input, .ui-confirm-error { margin-left: 0; }
+  .ui-confirm-actions .ui-btn { flex: 1; }
+}
 @media (max-width: 480px) {
   .ui-status-card { padding: 30px 24px 34px; max-width: 340px; }
   .ui-status-icon { width: 100px; height: 100px; }
   .ui-status-title { font-size: 20px; }
   .ui-status-sub { font-size: 14px; }
   .ui-close-btn { padding: 8px 28px; font-size: 14px; }
-  .ui-confirm-card { padding: 32px 24px 28px; }
-  .ui-confirm-title { font-size: 20px; }
-  .ui-btn { min-width: 100px; padding: 10px 24px; font-size: 15px; }
 }
