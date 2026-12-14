@@ -420,7 +420,7 @@ print(r.json()["data"]["url"])</code>
   <section class="block" id="pricing">
     <div class="wrap">
       <div class="sec-head"><div><h2>套餐配额</h2></div></div>
-      <div class="grid4">
+      <div class="grid4<?php echo count($packages) === 1 ? ' single' : ''; ?>">
         <?php foreach ($packages as $pkg):
             $pkgLevel = (int)($pkg['level'] ?? 0);
             $limitBytes = (int)($pkg['storage_limit'] ?? 0);

@@ -586,7 +586,7 @@ if(isset($_POST['action'])) {
 .users-tbl .tag{font-size:10.5px;padding:1px 5px;white-space:nowrap}
 .users-tbl tbody td:nth-child(8)>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .users-tbl .ops{flex-wrap:nowrap;gap:5px}
-.users-tbl .ops .btn{width:28px;height:28px;min-height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.users-tbl .ops .btn.sm{width:30px;height:30px;min-height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .users-tbl .ops .btn svg{width:14px;height:14px}
 .users-tbl .user-name-cell{display:flex;align-items:center;gap:5px;min-width:0}
 .users-tbl .user-name-cell strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

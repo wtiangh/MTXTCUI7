@@ -394,7 +394,7 @@ code.blk{padding:16px 18px;line-height:1.8;border-radius:8px}
 .stepcard h3{margin:10px 0 8px;font-size:17px}
 .stepcard p{line-height:1.72}
 .plan{padding:26px 24px 24px}
-.plan .quota{font-size:40px;margin-top:6px}
+.plan .quota{font-size:40px;margin-top:6px;white-space:nowrap}
 .plan ul{gap:11px;margin:20px 0 24px;font-size:14px;line-height:1.6}
 .plan .btn{width:100%}
 .hotflag{transform:none;top:-11px;right:18px;padding:4px 12px;border-radius:5px}
