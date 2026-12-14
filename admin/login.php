@@ -120,7 +120,7 @@ elseif(isset($islogin) && $islogin == 1) {
 <link rel="shortcut icon" type="image/x-icon" href="<?php echo htmlspecialchars(site_favicon_href('../'), ENT_QUOTES, 'UTF-8');?>">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
-<link rel="stylesheet" href="style/css/admin.css?v=20261208b">
+<link rel="stylesheet" href="style/css/admin.css?v=20261214ui3">
 </head>
 <body>
 <div class="login-page">

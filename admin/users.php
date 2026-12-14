@@ -572,7 +572,7 @@ if(isset($_POST['action'])) {
 <script>(function(){try{var t=localStorage.getItem('admin_theme')||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>用户管理 - <?php echo $lang->admin->title;?></title>
-<link rel="stylesheet" href="style/css/admin.css?v=20261208b">
+<link rel="stylesheet" href="style/css/admin.css?v=20261214ui3">
 <style>html,body{height:100%;margin:0}body{overflow:auto}.admin-content{padding:16px 28px!important}
 #usersTableBody .btn-group{flex-wrap:nowrap}
 /* 用户名单元格：名称 + 验证图标 + 当前账号标签，同一行不重叠 */

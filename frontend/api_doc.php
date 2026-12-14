@@ -125,65 +125,15 @@ if($docUserId > 0) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/x-icon" href="<?php echo htmlspecialchars(site_favicon_href(), ENT_QUOTES, 'UTF-8');?>">
   <title>API 对接文档 - <?php echo htmlspecialchars($siteName);?></title>
-  <link href="admin/style/css/materialdesignicons.min.css" rel="stylesheet">
-  <link href="assets/css/qd.css" rel="stylesheet">
-  <style>
-    :root{
-      --bg-base:#05070b;--bg:#05070b;--panel:rgba(255,255,255,.035);--panel-strong:#07111f;
-      --line:rgba(255,255,255,.09);--border-2:rgba(255,255,255,.09);
-      --text:#f8fafc;--text-2:rgba(226,232,240,.68);--muted:rgba(226,232,240,.42);
-      --primary:#00e0a4;--shadow:0 24px 70px rgba(0,0,0,.32);
-    }
-    [data-theme="dark"]{--bg:#05070b;--panel:rgba(255,255,255,.035);--panel-strong:#07111f;--line:rgba(255,255,255,.09);--text:#f8fafc;--muted:rgba(226,232,240,.42);--shadow:0 24px 70px rgba(0,0,0,.32);}
-    body{margin:0;background:
-      radial-gradient(circle at 10% 0%,rgba(0,208,132,.10),transparent 30%),
-      radial-gradient(circle at 92% 12%,rgba(8,183,255,.08),transparent 30%),
-      var(--bg-base);
-      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;color:var(--text);}
-    body::before,body::after{display:none!important;}
-    .doc-shell{max-width:1000px;margin:0 auto;padding:36px 24px 72px;}
-    .doc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;flex-wrap:wrap;gap:12px;}
-    .doc-header h1{font-size:1.7rem;font-weight:900;letter-spacing:-.03em;margin:0;color:#fff;}
-    .doc-header .back-btn{display:inline-flex;align-items:center;gap:6px;padding:10px 22px;border-radius:10px;font-size:0.85rem;font-weight:700;text-decoration:none;background:#00e0a4;color:#03110c;border:none;box-shadow:0 14px 34px rgba(0,224,164,.24);transition:all .2s;}
-    .doc-header .back-btn:hover{transform:translateY(-2px);box-shadow:0 18px 44px rgba(0,224,164,.34);}
-    .doc-card{background:var(--panel);border:1px solid var(--border-2);border-radius:22px;padding:28px;margin-bottom:20px;box-shadow:var(--shadow);}
-    .doc-card h2{font-size:1.15rem;font-weight:700;margin:0 0 16px;display:flex;align-items:center;gap:8px;color:#fff;}
-    .doc-card h2 .mdi{color:var(--primary);}
-    .doc-card h3{font-size:0.95rem;font-weight:600;margin:20px 0 10px;color:#fff;}
-    .doc-card p{font-size:0.88rem;line-height:1.8;color:var(--text-2);margin:8px 0;}
-    .doc-card ul{margin:8px 0;padding-left:20px;}
-    .doc-card li{font-size:0.86rem;line-height:1.85;color:var(--text-2);}
-    .doc-card code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:0.82rem;background:rgba(0,208,132,.1);padding:2px 8px;border-radius:5px;color:#9fffdc;}
-    .code-block{background:#05070b;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:18px 20px;margin:12px 0;overflow-x:auto;position:relative;}
-    .code-block pre{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:0.8rem;line-height:1.7;color:rgba(226,232,240,.8);white-space:pre;}
-    .code-block .copy-code{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(226,232,240,.6);padding:4px 10px;border-radius:6px;font-size:0.72rem;cursor:pointer;transition:all .2s;}
-    .code-block .copy-code:hover{background:rgba(0,208,132,.14);border-color:rgba(0,208,132,.3);color:#b7ffe5;}
-    .code-block .lang-label{position:absolute;top:10px;left:14px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:0.68rem;color:rgba(226,232,240,.35);text-transform:uppercase;letter-spacing:1px;font-weight:600;}
-    .code-block pre{padding-top:22px;}
-    .method-badge{display:inline-block;padding:3px 10px;border-radius:6px;font-size:0.72rem;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;margin-right:8px;}
-    .method-post{background:rgba(0,208,132,.12);color:#9fffdc;border:1px solid rgba(0,208,132,.26);}
-    .param-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:0.84rem;}
-    .param-table th{text-align:left;padding:10px 12px;background:rgba(255,255,255,.04);border-bottom:2px solid rgba(255,255,255,.09);font-weight:600;color:#fff;}
-    .param-table td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.07);color:var(--text-2);}
-    .param-table td:first-child{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:0.8rem;color:var(--primary);}
-    .param-table .req{color:#ff8a8a;font-weight:600;font-size:0.72rem;}
-    .param-table .opt{color:var(--muted);font-size:0.72rem;}
-    .error-table th{background:rgba(239,68,68,.08);}
-    .note-box{background:rgba(0,208,132,.07);border-left:3px solid var(--primary);border-radius:0 10px 10px 0;padding:12px 16px;margin:12px 0;}
-    .note-box p{margin:0;font-size:0.82rem;color:rgba(226,232,240,.66);}
-    .warn-box{background:rgba(245,158,11,.08);border-left:3px solid #f59e0b;border-radius:0 10px 10px 0;padding:12px 16px;margin:12px 0;}
-    .warn-box p{margin:0;font-size:0.82rem;color:rgba(226,232,240,.66);}
-    .toc{position:sticky;top:20px;}
-    .toc a{display:block;padding:7px 14px;font-size:0.82rem;color:rgba(226,232,240,.55);text-decoration:none;border-radius:999px;transition:all .15s;border-left:2px solid transparent;}
-    .toc a:hover{color:var(--primary);background:rgba(0,208,132,.09);border-left-color:var(--primary);}
-    .doc-layout{display:grid;grid-template-columns:180px 1fr;gap:24px;}
-    @media(max-width:768px){.doc-layout{grid-template-columns:1fr;}.doc-layout>div{min-width:0;}.toc{display:none;}.doc-shell{padding:16px;}.param-table{display:block;width:100%;overflow-x:auto;}}
-  </style>
+<link href="assets/css/ui3-icons.css" rel="stylesheet">
+<link href="assets/css/ui3.css" rel="stylesheet">
+<link href="assets/css/ui3-legacy.css" rel="stylesheet">
 </head>
 <body>
   <div class="doc-shell">
     <div class="doc-header">
       <h1><i class="mdi mdi-file-document-outline" style="color:var(--primary)"></i> API 对接文档</h1>
+      <button class="btn sm" type="button" data-theme-toggle aria-label="切换深色模式" title="深色 / 浅色"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg></button>
       <a class="back-btn" href="index.php"><i class="mdi mdi-arrow-left"></i> 返回首页</a>
     </div>
 
@@ -543,5 +493,6 @@ if (result.code === 200) {
     });
   }
   </script>
+<script src="assets/js/ui3.js"></script>
 </body>
 </html>

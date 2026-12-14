@@ -333,7 +333,7 @@ if(isset($_POST['action'])) {
 <script>(function(){try{var t=localStorage.getItem('admin_theme')||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>兑换码管理 - <?php echo $lang->admin->title;?></title>
-<link rel="stylesheet" href="style/css/admin.css?v=20261208b">
+<link rel="stylesheet" href="style/css/admin.css?v=20261214ui3">
 <style>html,body{height:100%;margin:0}body{overflow:auto}.admin-content{padding:16px 28px!important}
 .detail-grid{display:flex;flex-direction:column}
 .detail-row{display:flex;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--color-border)}

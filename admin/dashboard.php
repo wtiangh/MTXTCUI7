@@ -211,7 +211,7 @@ if ($apiDistOtherCnt > 0) {
 <title>后台首页 - <?php echo $lang->admin->title;?></title>
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
-<link rel="stylesheet" href="style/css/admin.css?v=20261208b">
+<link rel="stylesheet" href="style/css/admin.css?v=20261214ui3">
 <style>
 html,body{height:100%;margin:0}body{overflow:auto}.admin-content{padding:16px 28px!important}
 
@@ -230,7 +230,7 @@ html,body{height:100%;margin:0}body{overflow:auto}.admin-content{padding:16px 28
 .trend-legend{display:flex;gap:18px;font-size:12px;color:var(--color-text-muted);margin-bottom:6px}
 .trend-legend span{display:inline-flex;align-items:center;gap:6px}
 .trend-dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
-.trend-dot-violet{background:#7c5cff;box-shadow:0 0 8px rgba(124,92,255,.5)}
+.trend-dot-violet{background:#f0a202;box-shadow:0 0 8px rgba(240,162,2,.45)}
 .trend-chart{width:100%;height:240px;display:block}
 .trend-grid line{stroke:var(--color-border);stroke-width:1;stroke-dasharray:3 5}
 .trend-axis{display:flex;justify-content:space-between;font-size:10.5px;color:var(--color-text-muted);margin-top:8px}
@@ -365,8 +365,8 @@ html,body{height:100%;margin:0}body{overflow:auto}.admin-content{padding:16px 28
           <svg class="trend-chart" id="trendChart" viewBox="0 0 720 240" preserveAspectRatio="none">
             <defs>
               <linearGradient id="trendGrad" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stop-color="#7c5cff" stop-opacity=".35"/>
-                <stop offset="1" stop-color="#7c5cff" stop-opacity="0"/>
+                <stop offset="0" stop-color="#f0a202" stop-opacity=".35"/>
+                <stop offset="1" stop-color="#f0a202" stop-opacity="0"/>
               </linearGradient>
             </defs>
             <g class="trend-grid">
@@ -375,7 +375,7 @@ html,body{height:100%;margin:0}body{overflow:auto}.admin-content{padding:16px 28
               <line x1="0" x2="720" y1="180" y2="180"/>
             </g>
             <path id="trendArea" fill="url(#trendGrad)" d=""/>
-            <path id="trendLine" fill="none" stroke="#7c5cff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d=""/>
+            <path id="trendLine" fill="none" stroke="#f0a202" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d=""/>
             <g id="trendPoints"></g>
           </svg>
           <div class="trend-axis" id="trendAxis"></div>
@@ -405,7 +405,7 @@ html,body{height:100%;margin:0}body{overflow:auto}.admin-content{padding:16px 28
               // 环形图分段：周长 = 2πr ≈ 289
               $circumference = 2 * M_PI * 46;
               $offset = 0;
-              $distColors = ['#7c5cff','#22c55e','#f59e0b','#ef4477','#0ea5e9','#a855f7','#14b8a6','#f43f5e','#94a3b8'];
+              $distColors = ['#f0a202','#22c55e','#f59e0b','#ef4477','#0ea5e9','#a855f7','#14b8a6','#f43f5e','#94a3b8'];
               foreach ($apiDistTop as $idx => $d):
                   $pct = $apiDistTotal > 0 ? ($d['cnt'] / $apiDistTotal) : 0;
                   $len = $circumference * $pct;
@@ -508,7 +508,7 @@ function renderTrendChart() {
     c.setAttribute('cy', pts[i][1]);
     c.setAttribute('r', 3.5);
     c.setAttribute('fill', '#fff');
-    c.setAttribute('stroke', '#7c5cff');
+    c.setAttribute('stroke', '#f0a202');
     c.setAttribute('stroke-width', 2);
     pointsG.appendChild(c);
   }
