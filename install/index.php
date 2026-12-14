@@ -132,13 +132,13 @@ $stepPercent = isset($stepPercents[$currentStep-1]) ? $stepPercents[$currentStep
 	<!-- 页内 logo + 标题 + 步骤说明 -->
 	<a class="logo" href="../index.php"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3 3L16 12l3 3"/></svg></span><span>图床系统<em>安装向导</em></span></a>
 	<h1 style="font-size:28px;margin:18px 0 4px">安装向导</h1>
-	<p class="muted small" style="margin:0">第 <?php echo $currentStep; ?> / <?php echo count($stepLabels); ?> 步 · <?php echo $stepLabels[$currentStep-1]; ?> · 进度 <?php echo $stepPercent; ?>%</p>
+	<p class="muted small" id="installProgress" style="margin:0">第 <?php echo $currentStep; ?> / <?php echo count($stepLabels); ?> 步 · <?php echo $stepLabels[$currentStep-1]; ?> · 进度 <?php echo $stepPercent; ?>%</p>
 
 	<!-- 步进条 -->
-	<div class="stepbar">
+	<div class="stepbar" id="installStepbar">
 		<?php for($si=0; $si<6; $si++): ?><i class="<?php echo $currentStep>=$si+1?'done':''; ?>"></i><?php endfor; ?>
 	</div>
-	<div class="stepnames">
+	<div class="stepnames" id="installStepnames">
 		<?php for($si=0; $si<6; $si++): ?><span class="<?php echo $currentStep==$si+1?'on':''; ?>"><?php echo ($si+1).'. '.$stepLabels[$si]; ?></span><?php endfor; ?>
 	</div>
 
@@ -785,6 +785,19 @@ if($showComplete) {
 				<a href="../admin/" class="btn">后台管理</a>
 			</div>
 		</div>
+		<script>
+		/* 完成态仅修正步骤展示：6/6 · 100%，不改动安装步骤逻辑 */
+		document.addEventListener('DOMContentLoaded', function(){
+			var p = document.getElementById('installProgress');
+			if(p) p.textContent = '第 6 / 6 步 · 安装完成 · 进度 100%';
+			var bar = document.getElementById('installStepbar');
+			if(bar){ var bars = bar.querySelectorAll('i'); for(var i=0;i<bars.length;i++){ bars[i].classList.add('done'); } }
+			var names = document.getElementById('installStepnames');
+			if(names){ var ns = names.querySelectorAll('span'); for(var j=0;j<ns.length;j++){ ns[j].classList.toggle('on', j === 5); } }
+			var f = document.getElementById('installFootStep');
+			if(f) f.textContent = '安装向导 · 第 6/6 步';
+		});
+		</script>
 <?php } else { ?>
 		<!-- 步骤5: 管理员账户设置 -->
 		<h3>管理员账户设置</h3>
@@ -854,7 +867,7 @@ if($showComplete) {
 	<div class="wrap">
 		<div style="border-top:1px solid var(--film-line);padding-top:18px;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between" class="small muted">
 			<span>图床系统 V<?php echo install_version(); ?> · PHP + MySQL</span>
-			<span>安装向导 · 第 <?php echo $currentStep; ?>/<?php echo count($stepLabels); ?> 步</span>
+			<span id="installFootStep">安装向导 · 第 <?php echo $currentStep; ?>/<?php echo count($stepLabels); ?> 步</span>
 		</div>
 	</div>
 </footer>

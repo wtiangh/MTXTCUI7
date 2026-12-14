@@ -580,8 +580,10 @@ if(isset($_POST['action'])) {
 /* 用户表为 12 列，固定列宽保证桌面端一屏内完整可见；移动端由设计稿堆叠规则接管 */
 .users-tbl{font-size:12.5px;table-layout:fixed}
 .users-tbl th,.users-tbl td{padding:8px 7px;overflow:hidden;text-overflow:ellipsis}
-.users-tbl td{white-space:nowrap}
-.users-tbl .mono{font-size:11.5px}
+.users-tbl td{white-space:nowrap;height:56px;padding-top:0;padding-bottom:0;vertical-align:middle}
+.users-tbl .mono{font-size:11px}
+.users-tbl .tag{font-size:10.5px;padding:1px 5px;white-space:nowrap}
+.users-tbl tbody td:nth-child(9)>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .users-tbl .ops{flex-wrap:nowrap;gap:5px}
 .users-tbl .ops .btn{padding:4px 7px;min-height:28px}
 .users-tbl .ops .btn svg{width:14px;height:14px}
@@ -593,7 +595,8 @@ if(isset($_POST['action'])) {
 .users-tbl .row-check{width:16px;height:16px;accent-color:var(--brand)}
 @media(max-width:680px){
   .users-tbl{table-layout:auto}
-  .users-tbl td{white-space:normal;overflow:visible}
+  .users-tbl td{white-space:normal;overflow:visible;height:auto;padding:8px 10px}
+  .users-tbl tbody td:nth-child(9)>div{white-space:normal;overflow:visible}
   .users-tbl .ops{flex-wrap:wrap}
 }
 </style>
@@ -666,9 +669,9 @@ if(isset($_POST['action'])) {
     <div class="table-scroll users-scroll">
       <table class="tbl users-tbl">
         <colgroup>
-          <col style="width:4%"><col style="width:3%"><col style="width:12%"><col style="width:14%">
-          <col style="width:8%"><col style="width:6%"><col style="width:5%"><col style="width:6%">
-          <col style="width:10%"><col style="width:7%"><col style="width:12%"><col style="width:13%">
+          <col style="width:4%"><col style="width:3%"><col style="width:11%"><col style="width:12%">
+          <col style="width:7%"><col style="width:7%"><col style="width:5%"><col style="width:6%">
+          <col style="width:8%"><col style="width:12%"><col style="width:12%"><col style="width:13%">
         </colgroup>
         <thead>
           <tr>
@@ -980,9 +983,9 @@ function renderTable(data){
             expireHtml = '<div class="small" style="color:var(--ok)">'+eeIcon('infinity')+' 永久</div>';
         } else if(u.expire_time){
             if(u.is_expired){
-                expireHtml = '<div class="small"><span class="tag bad">已过期</span> '+escHtml(u.expire_time)+'</div>';
+                expireHtml = '<div class="small"><span class="tag bad">已过期</span> '+escHtml(String(u.expire_time).substring(0,10))+'</div>';
             } else {
-                expireHtml = '<div class="small muted">'+escHtml(u.expire_time)+'</div>';
+                expireHtml = '<div class="small muted">'+escHtml(String(u.expire_time).substring(0,10))+'</div>';
             }
         }
         var pkgCell = '<div>'+pkgName+pkgLevel+'</div>'+expireHtml;

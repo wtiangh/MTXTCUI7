@@ -154,6 +154,10 @@ $ic = function ($n, $s = 0) use ($P) {
   @keyframes uc-spin{to{transform:rotate(360deg)}}
   #menuToggle,#sidebarOverlay{display:none}
   .app{min-height:100vh}
+  .main{display:flex;flex-direction:column;min-height:100vh}
+  .main>*{width:100%}
+  .foot-note{margin-top:auto}
+  .kpis.metrics3{grid-template-columns:repeat(3,1fr)}
   .side{top:0;height:100vh}
   @media(max-width:960px){.side{position:static;height:auto}}
   .side a.mi.active{background:var(--surface2);color:var(--ink);box-shadow:inset 3px 0 0 var(--brand)}
@@ -220,8 +224,9 @@ $ic = function ($n, $s = 0) use ($P) {
     border:1px solid rgba(255,255,255,.4);background:rgba(6,8,11,.6);color:#fff;display:grid;place-items:center}
   .preview-bg .viewer-close:hover{background:var(--brand);color:var(--brand-ink)}
   .kv{grid-template-columns:120px 1fr}
-  .foot-note{border-top:1px solid var(--line);margin-top:26px;padding-top:16px;color:var(--muted);font-size:12.5px}
+  .foot-note{border-top:1px solid var(--line);margin-top:auto;padding-top:20px;color:var(--muted);font-size:12.5px}
   .foot-note a{color:var(--brand-text);font-weight:700}
+  @media(max-width:680px){.kpis.metrics3{grid-template-columns:1fr}}
   @media(max-width:960px){.umenu .dropdown{right:0}}
   </style>
 </head>
@@ -357,7 +362,7 @@ $ic = function ($n, $s = 0) use ($P) {
       </article>
 
       <!-- 统计卡片 -->
-      <div class="kpis" id="stats-section">
+      <div class="kpis<?php echo $isSuperAdmin ? '' : ' metrics3'; ?>" id="stats-section">
         <div class="kpi">
           <div class="lab">我的上传 <?php echo $ic('image');?></div>
           <b id="statMyImages">0</b>
@@ -381,14 +386,9 @@ $ic = function ($n, $s = 0) use ($P) {
         </div>
         <?php else: ?>
         <div class="kpi">
-          <div class="lab">我的图片 <?php echo $ic('grid');?></div>
-          <b id="statTotalImages">0</b>
-          <div class="sub">当前账号可见</div>
-        </div>
-        <div class="kpi">
           <div class="lab">账号状态 <?php echo $ic('check');?></div>
           <b style="font-size:19px"><span class="dot"></span> 在线</b>
-          <div class="sub">账号启用中</div>
+          <div class="sub">账号启用中<span id="statTotalImages" style="display:none">0</span></div>
         </div>
         <?php endif; ?>
       </div>
@@ -721,7 +721,7 @@ $ic = function ($n, $s = 0) use ($P) {
   <div class="preview-bg" id="viewerOverlay">
     <button class="viewer-close" id="viewerClose" type="button" aria-label="关闭"><?php echo $ic('x', 18);?></button>
     <div>
-      <img class="viewer-img" id="viewerImg" src="" alt="">
+      <img class="viewer-img" id="viewerImg" alt="">
       <div class="cap" id="viewerInfo"></div>
     </div>
   </div>
@@ -1534,12 +1534,12 @@ function openViewer(url, name){
 }
 document.getElementById('viewerClose').addEventListener('click', function(){
   document.getElementById('viewerOverlay').classList.remove('show');
-  document.getElementById('viewerImg').src = '';
+  document.getElementById('viewerImg').removeAttribute('src');
 });
 document.getElementById('viewerOverlay').addEventListener('click', function(e){
   if(e.target === this){
     this.classList.remove('show');
-    document.getElementById('viewerImg').src = '';
+    document.getElementById('viewerImg').removeAttribute('src');
   }
 });
 

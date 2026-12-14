@@ -34,7 +34,7 @@
   };
 
   /* ---------- 确认弹窗 emoji ---------- */
-  var CONFIRM_EMOJI = { question: '❓', warning: '⚠️', info: 'ℹ️', success: '✅', error: '❌' };
+  var CONFIRM_EMOJI = { question: '?', warning: '⚠️', info: 'ℹ️', success: '✓', error: '✕' };
 
   /* ---------- 样式 ---------- */
   var CSS =
@@ -63,18 +63,18 @@
     '.ui-confirm.ui-active .ui-confirm-card{transform:scale(1) translateY(0);opacity:1}' +
     '.ui-confirm-close{position:absolute;top:18px;right:22px;font-size:24px;color:#94a3b8;cursor:pointer;line-height:1;transition:color .2s;background:none;border:none}' +
     '.ui-confirm-close:hover{color:#475569}' +
-    '.ui-confirm-emoji{font-size:52px;margin-bottom:12px;display:block}' +
+    '.ui-confirm-emoji{width:56px;height:56px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin:0 auto 14px;line-height:1;font:900 26px var(--mono);color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,transparent);border:1px solid color-mix(in srgb,var(--brand) 45%,transparent)}' +
     '.ui-confirm-title{font-size:22px;font-weight:700;color:var(--text,#1e293b);margin-bottom:8px;margin-top:0}' +
     '.ui-confirm-text{font-size:16px;color:var(--text-2,#475569);line-height:1.6;margin-bottom:16px;margin-top:0;word-break:break-word}' +
     '.ui-confirm-input{display:block;width:100%;box-sizing:border-box;margin:0 0 6px;padding:10px 14px;border:1px solid var(--border,#e2e8f0);border-radius:12px;font-size:15px;font-family:inherit;background:var(--surface-2,#f8fafc);color:var(--text,#1e293b);outline:none}' +
-    '.ui-confirm-input:focus{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.15)}' +
+    '.ui-confirm-input:focus{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 20%,transparent)}' +
     '.ui-confirm-error{min-height:16px;margin:0 0 12px;color:#dc2626;font-size:12.5px;text-align:left}' +
     '.ui-confirm-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}' +
     '.ui-btn{padding:12px 36px;font-size:16px;font-weight:600;border:none;border-radius:60px;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease;letter-spacing:.5px;min-width:120px;outline:none}' +
     '.ui-btn:hover{transform:translateY(-2px)}' +
     '.ui-btn:active{transform:scale(.96)}' +
-    '.ui-btn-primary{background:#6366f1;color:#fff;box-shadow:0 6px 20px rgba(99,102,241,.35)}' +
-    '.ui-btn-primary:hover{box-shadow:0 10px 28px rgba(99,102,241,.45)}' +
+    '.ui-btn-primary{background:var(--brand);color:var(--brand-ink);box-shadow:0 6px 20px color-mix(in srgb,var(--brand) 35%,transparent)}' +
+    '.ui-btn-primary:hover{box-shadow:0 10px 28px color-mix(in srgb,var(--brand) 45%,transparent)}' +
     '.ui-btn-primary.danger{background:#ef4444;box-shadow:0 6px 20px rgba(239,68,68,.35)}' +
     '.ui-btn-primary.success{background:#10b981;box-shadow:0 6px 20px rgba(16,185,129,.35)}' +
     '.ui-btn-cancel{background:var(--surface-2,#f1f5f9);color:var(--text,#334155);box-shadow:0 4px 12px rgba(0,0,0,.05)}' +
@@ -213,7 +213,7 @@
       confirmEl.classList.remove('ui-active');
 
       // emoji 图标
-      document.getElementById('uiConfirmEmoji').textContent = CONFIRM_EMOJI[opts.icon] || '❓';
+      document.getElementById('uiConfirmEmoji').textContent = CONFIRM_EMOJI[opts.icon] || '?';
 
       // 标题
       document.getElementById('uiConfirmTitle').textContent = opts.title || '确认操作';

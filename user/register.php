@@ -54,8 +54,10 @@ if($defaultPkg) {
     <button class="btn sm burger" type="button" aria-label="展开菜单" data-nav-toggle></button>
     <nav>
       <a href="../index.php">首页</a>
-      <a href="../guide.php">使用指南</a>
+      <a href="../index.php#features">产品功能</a>
+      <a href="../index.php#providers">图床接口</a>
       <a href="../api_doc.php">API 文档</a>
+      <a href="../guide.php">使用指南</a>
       <a href="../index.php#pricing">套餐配额</a>
     </nav>
     <span class="sp"></span>

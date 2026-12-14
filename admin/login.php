@@ -193,7 +193,7 @@ document.getElementById('loginForm').addEventListener('submit', function(e) {
         toast('warning', '请填写完整的用户名和密码！', 3000);
         return;
     }
-    var btn = this.querySelector('.btn-login');
+    var btn = this.querySelector('button[type="submit"]');
     var oldHtml = btn.innerHTML;
     btn.disabled = true;
     btn.innerHTML = '<?php echo icon("loading", "icon-spin"); ?>' + ' 登录中...';
