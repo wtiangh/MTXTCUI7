@@ -199,216 +199,137 @@ $gradColors = array('grad-violet', 'grad-sky', 'grad-amber', 'grad-rose', 'grad-
 <script>(function(){try{var t=localStorage.getItem('admin_theme')||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>S3 存储设置 - <?php echo $lang->admin->title;?></title>
-<link rel="stylesheet" href="style/css/admin.css?v=20261208b">
-<style>
-html,body{height:100%;margin:0}body{overflow:auto}.admin-content{padding:16px 28px!important}
-
-/* 卡片内行操作按钮 */
-.api-card-foot .icon-btn-sm {
-  width: 30px; height: 30px; border-radius: 8px;
-  display: inline-grid; place-items: center;
-  border: 1px solid var(--border);
-  background: var(--surface); color: var(--muted);
-  cursor: pointer; transition: all .2s;
-}
-.api-card-foot .icon-btn-sm:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
-.api-card-foot .icon-btn-sm.danger:hover { border-color: var(--rose); color: var(--rose); background: rgba(239,68,119,.08); }
-.api-card-foot .icon-btn-sm svg { width: 15px; height: 15px; }
-
-/* 空状态引导 */
-.s3-empty { grid-column: 1 / -1; text-align: center; padding: 56px 20px; color: var(--muted); }
-.s3-empty .empty-icon { width: 72px; height: 72px; border-radius: 22px; margin: 0 auto 18px; display: grid; place-items: center; color: var(--primary); background: var(--primary-soft); border: 1px dashed var(--primary); }
-.s3-empty .empty-icon svg, .s3-empty .empty-icon .icon { width: 34px; height: 34px; }
-.s3-empty h3 { font-size: 17px; font-weight: 700; color: var(--text); margin: 0 0 6px; }
-.s3-empty p { font-size: 13px; margin: 0 0 20px; }
-.s3-empty .empty-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-/* 无配置时「接入新存储」通栏展示 */
-.api-card-add-wide { grid-column: 1 / -1; min-height: 120px; }
-
-/* 弹窗表单 */
-.edit-form .form-label{font-size:13px;margin-bottom:8px;display:block}
-.edit-form .alert{font-size:13px;margin-bottom:14px}
-.s3-required{color:var(--rose)}
-#s3EditModal .modal-body .row{margin-bottom:16px}
-#s3EditModal .modal-body .row:last-child{margin-bottom:0}
-#s3EditModal .modal-body .form-label{margin-bottom:8px}
-
-/* 服务商快捷接入 */
-.s3-provider-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 12px; }
-.s3-provider-item {
-  display: flex; align-items: center; gap: 12px;
-  padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-s);
-  background: var(--surface); cursor: pointer;
-  transition: all .18s var(--ease);
-}
-.s3-provider-item:hover { border-color: var(--primary); background: var(--primary-soft); transform: translateY(-2px); box-shadow: var(--shadow-sm); }
-.s3-provider-logo {
-  width: 40px; height: 40px; border-radius: 11px; flex: none;
-  display: grid; place-items: center; color: #fff; font-size: 14px; font-weight: 700;
-}
-.s3-provider-logo svg, .s3-provider-logo .icon { width: 20px; height: 20px; }
-.s3-provider-name { font-size: 13.5px; font-weight: 600; color: var(--text); }
-.s3-provider-region { font-size: 11px; color: var(--muted); margin-top: 2px; }
-.s3-provider-item .provider-arrow { margin-left: auto; color: var(--muted); flex: none; }
-.s3-provider-item .provider-arrow svg, .s3-provider-item .provider-arrow .icon { width: 16px; height: 16px; }
-.provider-hint { font-size: 11.5px; color: var(--muted); }
-</style>
+<link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261214d">
 </head>
 <body>
 <?php echo icon_sprite(); ?>
-<div class="admin-content">
+<main class="main">
 
   <!-- ===== 页面头部 ===== -->
-  <div class="page-title">
-    <?php echo icon('cloud-outline'); ?> S3存储设置
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Admin</span>
+      <h2>S3 存储设置</h2>
+    </div>
+    <span class="sp"></span>
+    <button type="button" class="btn primary" onclick="openS3Modal()"><?php echo icon('plus-circle'); ?> 接入新存储</button>
   </div>
 
   <!-- ===== 存储概览统计 ===== -->
-  <div class="row g-2 mb-2">
-    <div class="col-md-6 col-xl-3">
-      <div class="stat-card">
-        <div class="stat-icon blue"><?php echo icon('cloud-outline'); ?></div>
-        <div class="stat-info">
-          <div class="stat-label">存储节点</div>
-          <div class="stat-value" id="statS3Total">0</div>
-        </div>
-      </div>
+  <div class="kpis">
+    <div class="kpi">
+      <div class="lab">存储节点 <?php echo icon('cloud-outline'); ?></div>
+      <b id="statS3Total">0</b>
+      <div class="sub">已接入的 S3 兼容存储</div>
     </div>
-    <div class="col-md-6 col-xl-3">
-      <div class="stat-card">
-        <div class="stat-icon green"><?php echo icon('check-circle-outline'); ?></div>
-        <div class="stat-info">
-          <div class="stat-label">已启用</div>
-          <div class="stat-value" id="statS3Enabled">0</div>
-        </div>
-      </div>
+    <div class="kpi">
+      <div class="lab">已启用 <?php echo icon('check-circle-outline'); ?></div>
+      <b id="statS3Enabled">0</b>
+      <div class="sub">可被上传调度</div>
     </div>
-    <div class="col-md-6 col-xl-3">
-      <div class="stat-card">
-        <div class="stat-icon orange"><?php echo icon('power-plug-off-outline'); ?></div>
-        <div class="stat-info">
-          <div class="stat-label">已禁用</div>
-          <div class="stat-value" id="statS3Disabled">0</div>
-        </div>
-      </div>
+    <div class="kpi">
+      <div class="lab">已禁用 <?php echo icon('power-plug-off-outline'); ?></div>
+      <b id="statS3Disabled">0</b>
+      <div class="sub">暂不可用</div>
     </div>
-    <div class="col-md-6 col-xl-3">
-      <div class="stat-card">
-        <div class="stat-icon cyan"><?php echo icon('link-variant'); ?></div>
-        <div class="stat-info">
-          <div class="stat-label">自定义域名</div>
-          <div class="stat-value" id="statS3Cdn">0</div>
-        </div>
-      </div>
+    <div class="kpi">
+      <div class="lab">自定义域名 <?php echo icon('link-variant'); ?></div>
+      <b id="statS3Cdn">0</b>
+      <div class="sub">配置了 CDN 域名的节点</div>
     </div>
-  </div>
-
-  <!-- ===== S3 存储卡片网格 ===== -->
-  <div class="grid grid-3 mt-16" id="s3CardGrid">
-    <div class="s3-empty"><?php echo icon('loading', 'icon-spin'); ?><p>加载中...</p></div>
   </div>
 
   <!-- ===== 服务商快捷接入 ===== -->
-  <div class="card mt-24" id="providerCard">
-    <div class="card-header">
-      <div class="card-title"><?php echo icon('cloud-upload-outline'); ?> 服务商快捷接入</div>
-      <span class="provider-hint">点击服务商自动填充 Endpoint 与 Region</span>
-    </div>
-    <div class="card-body">
-      <div class="s3-provider-grid" id="s3ProviderGrid"></div>
-    </div>
+  <div class="card" id="providerCard" style="margin-bottom:16px">
+    <h3><?php echo icon('cloud-upload-outline'); ?> 服务商快捷接入</h3>
+    <p class="muted small">点击服务商自动填充 Endpoint 与 Region 并打开新增弹窗。</p>
+    <div class="chiprow" id="s3ProviderGrid"></div>
   </div>
 
-</div>
+  <!-- ===== S3 存储卡片网格 ===== -->
+  <div class="grid3" id="s3CardGrid">
+    <div class="empty" style="grid-column:1/-1">加载中…</div>
+  </div>
+
+</main>
 
 <!-- ========== 新增/编辑 S3 配置弹窗 ========== -->
-<div class="modal fade" id="s3EditModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-lg">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="s3ModalTitle"><?php echo icon('plus-circle'); ?> 新增 S3 配置</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+<div class="modal-bg" id="s3EditModal">
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="s3ModalTitle">
+    <h3 id="s3ModalTitle">新增 S3 配置</h3>
+    <div id="s3EditAlert" class="note" style="display:none;"><?php echo icon('information-outline'); ?> <span id="s3EditText"></span></div>
+    <form id="s3Form">
+      <div class="formgrid">
+        <div class="field">
+          <label class="fl"><span style="color:var(--bad);font-weight:800">*</span> 显示名称</label>
+          <input type="text" name="s3_name" id="f_name" placeholder="例如：阿里云 OSS、腾讯云 COS、Cloudflare R2" required>
+        </div>
+
+        <div class="field">
+          <label class="fl"><span style="color:var(--bad);font-weight:800">*</span> Endpoint</label>
+          <input type="text" name="s3_endpoint" id="f_endpoint" placeholder="例如：https://s3.amazonaws.com 或 https://oss-cn-hangzhou.aliyuncs.com" required>
+        </div>
+
+        <div class="field">
+          <label class="fl"><span style="color:var(--bad);font-weight:800">*</span> Access Key</label>
+          <input type="text" name="s3_access_key" id="f_access_key" placeholder="Access Key" required>
+        </div>
+        <div class="field">
+          <label class="fl"><span style="color:var(--bad);font-weight:800">*</span> Secret Key</label>
+          <input type="password" name="s3_secret_key" id="f_secret_key" placeholder="Secret Key" required>
+          <div class="hint" id="f_secret_hint" style="display:none">密码字段，留空则保持原值不变</div>
+        </div>
+
+        <div class="field">
+          <label class="fl"><span style="color:var(--bad);font-weight:800">*</span> Bucket</label>
+          <input type="text" name="s3_bucket" id="f_bucket" placeholder="Bucket 名称" required>
+        </div>
+        <div class="field">
+          <label class="fl"><span style="color:var(--bad);font-weight:800">*</span> Region</label>
+          <input type="text" name="s3_region" id="f_region" placeholder="例如：us-east-1、oss-cn-hangzhou" required>
+        </div>
+
+        <div class="field">
+          <label class="fl">自定义域名（可选）</label>
+          <input type="text" name="s3_domain" id="f_domain" placeholder="例如：https://cdn.example.com（留空则使用默认 S3 域名）">
+        </div>
+
+        <div class="field">
+          <label class="fl">存储路径前缀（可选）</label>
+          <input type="text" name="s3_path_prefix" id="f_path_prefix" placeholder="例如：images（留空则上传到 Bucket 根目录）">
+        </div>
+
+        <div class="field">
+          <label class="fl">单文件大小限制 (MB)</label>
+          <input type="number" step="0.1" min="0.1" name="s3_max_size" id="f_max_size" placeholder="10" style="max-width:200px">
+        </div>
+        <div class="field"></div>
       </div>
-      <div class="modal-body">
-        <div id="s3EditAlert" class="alert alert-info" style="display:none;"><?php echo icon('information-outline'); ?> <span id="s3EditText"></span></div>
-        <form id="s3Form" class="edit-form">
-          <div class="mb-3">
-            <label class="form-label"><span class="s3-required">*</span> 显示名称</label>
-            <input type="text" class="form-control" name="s3_name" id="f_name" placeholder="例如：阿里云 OSS、腾讯云 COS、Cloudflare R2" required>
-          </div>
 
-          <div class="mb-3">
-            <label class="form-label"><span class="s3-required">*</span> Endpoint</label>
-            <input type="text" class="form-control" name="s3_endpoint" id="f_endpoint" placeholder="例如：https://s3.amazonaws.com 或 https://oss-cn-hangzhou.aliyuncs.com" required>
-          </div>
-
-          <div class="row">
-            <div class="col-md-6">
-              <label class="form-label"><span class="s3-required">*</span> Access Key</label>
-              <input type="text" class="form-control" name="s3_access_key" id="f_access_key" placeholder="Access Key" required>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label"><span class="s3-required">*</span> Secret Key</label>
-              <input type="password" class="form-control" name="s3_secret_key" id="f_secret_key" placeholder="Secret Key" required>
-              <small class="text-muted" id="f_secret_hint" style="display:none;">密码字段，留空则保持原值不变</small>
-            </div>
-          </div>
-
-          <div class="row">
-            <div class="col-md-6">
-              <label class="form-label"><span class="s3-required">*</span> Bucket</label>
-              <input type="text" class="form-control" name="s3_bucket" id="f_bucket" placeholder="Bucket 名称" required>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label"><span class="s3-required">*</span> Region</label>
-              <input type="text" class="form-control" name="s3_region" id="f_region" placeholder="例如：us-east-1、oss-cn-hangzhou" required>
-            </div>
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label">自定义域名（可选）</label>
-            <input type="text" class="form-control" name="s3_domain" id="f_domain" placeholder="例如：https://cdn.example.com（留空则使用默认 S3 域名）">
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label">存储路径前缀（可选）</label>
-            <input type="text" class="form-control" name="s3_path_prefix" id="f_path_prefix" placeholder="例如：images（留空则上传到 Bucket 根目录）">
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label">单文件大小限制 (MB)</label>
-            <input type="number" step="0.1" min="0.1" class="form-control" name="s3_max_size" id="f_max_size" placeholder="10" style="max-width:200px;">
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label">存储选项</label>
-            <div class="d-flex flex-wrap gap-4">
-              <div class="form-check form-switch">
-                <input class="form-check-input" type="checkbox" name="s3_path_style" id="f_path_style" value="1">
-                <label class="form-check-label" for="f_path_style">Path-Style</label>
-              </div>
-              <div class="form-check form-switch">
-                <input class="form-check-input" type="checkbox" name="s3_verify_ssl" id="f_verify_ssl" value="1" checked>
-                <label class="form-check-label" for="f_verify_ssl">校验 SSL</label>
-              </div>
-              <div class="form-check form-switch">
-                <input class="form-check-input" type="checkbox" name="s3_enabled" id="f_enabled" value="1">
-                <label class="form-check-label" for="f_enabled">启用</label>
-              </div>
-            </div>
-            <small class="text-muted d-block mt-2">Path-Style：开启后使用 <code>{endpoint}/{bucket}/{key}</code>。SSL 校验：自建 S3 自签名证书可关闭。启用：开启后该存储可被前端上传接口调度。</small>
-          </div>
-
-          <input type="hidden" name="action" value="save">
-          <input type="hidden" name="edit_id" id="f_edit_id" value="">
-        </form>
+      <div class="setrow">
+        <div class="grow"><h4>Path-Style 访问</h4><p>开启后使用 <code>{endpoint}/{bucket}/{key}</code> 直链</p></div>
+        <label class="switch"><input type="checkbox" name="s3_path_style" id="f_path_style" value="1"><i></i></label>
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal"><?php echo icon('close'); ?> 取消</button>
-        <button type="button" class="btn btn-primary" onclick="doSave()"><?php echo icon('content-save'); ?> <span id="s3SaveBtnText">新增配置</span></button>
+      <div class="setrow">
+        <div class="grow"><h4>校验 SSL 证书</h4><p>自建 S3 使用自签名证书时可关闭</p></div>
+        <label class="switch"><input type="checkbox" name="s3_verify_ssl" id="f_verify_ssl" value="1" checked><i></i></label>
       </div>
+      <div class="setrow">
+        <div class="grow"><h4>启用该存储</h4><p>开启后该存储可被前端上传接口调度</p></div>
+        <label class="switch"><input type="checkbox" name="s3_enabled" id="f_enabled" value="1"><i></i></label>
+      </div>
+
+      <p class="small muted">Secret 加密落库；整组配置存 s3_storage_configs。</p>
+
+      <input type="hidden" name="action" value="save">
+      <input type="hidden" name="edit_id" id="f_edit_id" value="">
+    </form>
+    <div class="mfoot">
+      <button type="button" class="btn" data-bs-dismiss="modal"><?php echo icon('close'); ?> 取消</button>
+      <button type="button" class="btn primary" onclick="doSave()"><?php echo icon('content-save'); ?> <span id="s3SaveBtnText">新增配置</span></button>
     </div>
   </div>
 </div>
@@ -470,16 +391,8 @@ function renderProviders(){
     if(!grid.length) return;
     grid.empty();
     S3_PROVIDERS.forEach(function(p, i){
-        var initChar = p.name.charAt(0).toUpperCase();
         grid.append(
-            '<div class="s3-provider-item" data-provider="'+i+'" onclick="useProvider('+i+')">' +
-                '<div class="s3-provider-logo '+p.grad+'">'+initChar+'</div>' +
-                '<div>' +
-                    '<div class="s3-provider-name">'+escHtml(p.name)+'</div>' +
-                    '<div class="s3-provider-region">'+escHtml(p.region)+'</div>' +
-                '</div>' +
-                '<span class="provider-arrow">'+eeIcon('chevron-right')+'</span>' +
-            '</div>'
+            '<button type="button" class="btn sm" data-provider="'+i+'" onclick="useProvider('+i+')">'+escHtml(p.name)+'</button>'
         );
     });
 }
@@ -511,13 +424,13 @@ function renderCards(list){
     if(!_s3List.length){
         // 空状态：居中引导卡片，提供「立即接入」主按钮 + 服务商模板次入口
         grid.append(
-            '<div class="s3-empty">' +
-                '<div class="empty-icon">'+eeIcon('cloud-outline')+'</div>' +
-                '<h3>接入你的第一个 S3 存储</h3>' +
-                '<p>支持 AWS S3、阿里云 OSS、腾讯云 COS、Cloudflare R2 等 S3 兼容协议存储，快速将图片托管到云端。</p>' +
-                '<div class="empty-actions">' +
-                    '<button type="button" class="btn btn-primary" onclick="openS3Modal()">'+eeIcon('plus-circle')+' 立即接入</button>' +
-                    '<button type="button" class="btn btn-outline-secondary" onclick="scrollToProvider()">'+eeIcon('lightbulb-outline')+' 选择服务商模板</button>' +
+            '<div class="card empty" style="grid-column:1/-1">' +
+                eeIcon('cloud-outline') +
+                '<h3 style="margin:10px 0 6px">接入你的第一个 S3 存储</h3>' +
+                '<p class="muted small">支持 AWS S3、阿里云 OSS、腾讯云 COS、Cloudflare R2 等 S3 兼容协议存储，快速将图片托管到云端。</p>' +
+                '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">' +
+                    '<button type="button" class="btn primary" onclick="openS3Modal()">'+eeIcon('plus-circle')+' 立即接入</button>' +
+                    '<button type="button" class="btn" onclick="scrollToProvider()">'+eeIcon('lightbulb-outline')+' 选择服务商模板</button>' +
                 '</div>' +
             '</div>'
         );
@@ -535,50 +448,52 @@ function renderCards(list){
 
         // 构建标签
         var tags = '';
-        if(cfg.path_style === '1') tags += '<span class="chip chip-outline">Path-Style</span>';
-        if(cfg.verify_ssl === '1') tags += '<span class="chip chip-outline">SSL</span>';
-        else tags += '<span class="chip chip-outline">无 SSL</span>';
-        if(cfg.domain) tags += '<span class="chip chip-outline">CDN</span>';
-        if(cfg.max_size && cfg.max_size !== '10') tags += '<span class="chip chip-outline">'+escHtml(cfg.max_size)+'MB</span>';
+        if(cfg.path_style === '1') tags += '<span>Path-Style</span>';
+        if(cfg.verify_ssl === '1') tags += '<span>SSL</span>';
+        else tags += '<span>无 SSL</span>';
+        if(cfg.domain) tags += '<span>CDN</span>';
+        if(cfg.max_size && cfg.max_size !== '10') tags += '<span>'+escHtml(cfg.max_size)+'MB</span>';
 
-        var card = '<article class="api-card" data-id="'+cfg.id+'">' +
-            '<header class="api-card-head">' +
-                '<div class="api-logo '+grad+'">'+initChar+'</div>' +
-                '<div>' +
-                    '<h4><span class="card-name" title="'+name+'">'+name+'</span> <span class="chip '+(enabled?'chip-emerald':'chip-rose')+'">'+(enabled?'运行中':'已禁用')+'</span></h4>' +
-                    '<p class="muted">'+region+' · '+bucket+'</p>' +
+        var card = '<div class="card api-card" data-id="'+cfg.id+'">' +
+            '<div style="display:flex;gap:12px;align-items:center">' +
+                '<span class="avatar '+grad+'">'+initChar+'</span>' +
+                '<div style="flex:1;min-width:0">' +
+                    '<b class="card-name" title="'+name+'">'+name+'</b>' +
+                    '<div class="mono muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+region+' · '+bucket+'</div>' +
                 '</div>' +
+                '<span class="tag '+(enabled?'ok':'bad')+'">'+(enabled?'运行中':'已禁用')+'</span>' +
+            '</div>' +
+            '<div class="grid3" style="gap:8px;margin:16px 0;text-align:center">' +
+                '<div><div class="small muted">存储桶</div><b class="mono" style="font-size:13px">'+bucket+'</b></div>' +
+                '<div><div class="small muted">区域</div><b class="mono" style="font-size:13px">'+region+'</b></div>' +
+                '<div><div class="small muted">大小限制</div><b class="mono">'+(cfg.max_size||'10')+' MB</b></div>' +
+            '</div>' +
+            '<div class="chiprow" style="margin:0 0 14px">' +
+                tags +
+            '</div>' +
+            '<div style="display:flex;gap:8px;align-items:center">' +
+                '<span class="small muted" style="flex:1">启用</span>' +
                 '<label class="switch">' +
                     '<input type="checkbox" class="s3-toggle"'+(enabled?' checked':'')+' data-id="'+cfg.id+'">' +
                     '<i></i>' +
                 '</label>' +
-            '</header>' +
-            '<div class="api-metrics">' +
-                '<div><b>'+bucket+'</b><span>存储桶</span></div>' +
-                '<div><b>'+region+'</b><span>区域</span></div>' +
-                '<div><b>'+(cfg.max_size||'10')+' MB</b><span>大小限制</span></div>' +
+                '<button type="button" class="btn sm act-edit" data-id="'+cfg.id+'" title="编辑">'+eeIcon('pencil')+'</button>' +
+                '<button type="button" class="btn sm danger act-delete" data-id="'+cfg.id+'" data-name="'+name+'" title="删除">'+eeIcon('delete')+'</button>' +
             '</div>' +
-            '<footer class="api-card-foot">' +
-                tags +
-                '<span class="icon-btn-sm act-edit" data-id="'+cfg.id+'" title="编辑">'+eeIcon('pencil')+'</span>' +
-                '<span class="icon-btn-sm danger act-delete" data-id="'+cfg.id+'" data-name="'+name+'" title="删除">'+eeIcon('delete')+'</span>' +
-            '</footer>' +
-            '</article>';
+            '</div>';
 
         grid.append(card);
     });
 
     // 新增卡片
     grid.append(
-        '<article class="api-card api-card-add" onclick="openS3Modal()">' +
-            '<div class="add-inner">' +
-                '<div class="add-icon">'+eeIcon('plus')+'</div>' +
-                '<div class="add-text">' +
-                    '<h4>接入新存储</h4>' +
-                    '<p class="muted">支持 S3 兼容协议 / 自定义域名</p>' +
-                '</div>' +
+        '<div class="card api-card-add" style="display:grid;place-items:center;text-align:center;border-style:dashed;cursor:pointer;min-height:200px" onclick="openS3Modal()">' +
+            '<div>' +
+                eeIcon('plus') +
+                '<h3 style="margin-top:10px">接入新存储</h3>' +
+                '<p class="muted small">支持 S3 兼容协议 / 自定义域名</p>' +
             '</div>' +
-        '</article>'
+        '</div>'
     );
 
     syncAddCardSize();
@@ -604,13 +519,13 @@ function loadS3Configs(){
         url:'', type:'POST', data:{action:'list'}, dataType:'json',
         success:function(resp){
             if(resp.code !== 0){
-                $('#s3CardGrid').html('<div class="s3-empty">'+eeIcon('alert-circle-outline')+'<p>'+escHtml(resp.msg||'加载失败')+'</p></div>');
+                $('#s3CardGrid').html('<div class="card empty" style="grid-column:1/-1">'+eeIcon('alert-circle-outline')+'<div>'+escHtml(resp.msg||'加载失败')+'</div></div>');
                 return;
             }
             renderCards(resp.data || []);
         },
         error:function(){
-            $('#s3CardGrid').html('<div class="s3-empty">'+eeIcon('alert-circle-outline')+'<p>网络错误，请刷新页面重试</p></div>');
+            $('#s3CardGrid').html('<div class="card empty" style="grid-column:1/-1">'+eeIcon('alert-circle-outline')+'<div>网络错误，请刷新页面重试</div></div>');
         }
     });
 }

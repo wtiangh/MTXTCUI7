@@ -1,0 +1,262 @@
+/* ============================================================
+   PicNest Admin · 设计稿页面层
+   仅承载设计稿(ui3.css)未覆盖的后台外壳/iframe 细节：
+   1) 后台子页内容区布局  2) iframe 视图切换
+   3) icon() 图标尺寸      4) cmodal 兼容垫片的遮罩桥接
+   5) ui3-dialog 的变量别名
+   页面外观全部来自 assets/css/ui3.css 的设计稿类。
+   ============================================================ */
+
+/* ---------- 设计稿变量别名（仅第三方对话框组件使用） ---------- */
+:root {
+  --border: var(--line);
+  --text: var(--ink);
+  --text-2: var(--muted);
+  --surface-2: var(--surface2);
+  --primary: var(--brand);
+}
+
+/* ---------- icon() 内联 SVG 尺寸 ---------- */
+svg.icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  vertical-align: -3px;
+}
+.btn svg.icon,
+.btn .ic {
+  width: 15px;
+  height: 15px;
+}
+.tbl svg.icon {
+  width: 15px;
+  height: 15px;
+}
+.kpi .lab svg.icon {
+  width: 16px;
+  height: 16px;
+  color: var(--brand-text);
+}
+.icon-spin {
+  animation: icon-spin 1s linear infinite;
+}
+@keyframes icon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- 后台子页（iframe 内容） ---------- */
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+body {
+  overflow: auto;
+}
+.main {
+  padding: 22px 26px 60px;
+}
+.main > * {
+  max-width: 1400px;
+  margin-inline: auto;
+}
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.page-head h1,
+.page-head h2 {
+  font-size: 21px;
+  font-weight: 900;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+.page-head .eyebrow {
+  display: block;
+  margin-bottom: 6px;
+}
+.page-head .sp {
+  flex: 1;
+}
+.page-head .muted {
+  margin: 0;
+}
+
+/* 表格横向滚动容器（列多时整表横滑，不压缩到 0 宽） */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.table-scroll .tbl {
+  min-width: 720px;
+}
+
+/* 表单区块内的原生控件沿用设计稿控件外观 */
+.card form .fl {
+  display: block;
+}
+.card .setrow:first-child {
+  padding-top: 0;
+}
+.card > .toolbar:last-child {
+  margin-bottom: 0;
+}
+.formgrid > .field {
+  margin-bottom: 14px;
+}
+.kpis.kpis-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.tag.mono {
+  font-family: var(--mono);
+}
+
+/* ---------- 后台外壳：iframe 视图 ---------- */
+.view {
+  display: none;
+}
+.view.active {
+  display: block;
+}
+.view iframe {
+  display: block;
+  width: 100%;
+  min-height: calc(100vh - 150px);
+  border: 0;
+  background: var(--bg);
+}
+.app.admin > .main {
+  padding: 22px 26px 32px;
+}
+.app.admin > .main > .topbar {
+  max-width: none;
+  margin-inline: 0;
+}
+.app.admin .side .code-row {
+  margin-bottom: 12px;
+}
+.app.admin .side .code-row input {
+  min-width: 0;
+}
+
+/* 侧栏导航沿用设计稿 .mi，并承载 app.js 的 .nav-item 钩子 */
+.app.admin .side a.mi {
+  cursor: pointer;
+}
+
+/* 顶栏主题图标与账号菜单 */
+.icon-sun {
+  display: block;
+}
+.icon-moon {
+  display: none;
+}
+[data-theme="dark"] .icon-sun {
+  display: none;
+}
+[data-theme="dark"] .icon-moon {
+  display: block;
+}
+.userchip-menu {
+  position: relative;
+}
+.userchip-menu > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.userchip-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.userchip-pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 190px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 6px;
+  z-index: 60;
+}
+.userchip-pop a.mi,
+.userchip-pop button.mi {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 5px;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 14px;
+}
+.userchip-pop a.mi:hover,
+.userchip-pop button.mi:hover {
+  background: var(--surface2);
+  color: var(--ink);
+}
+.userchip-pop .danger {
+  color: var(--bad);
+}
+
+/* ---------- cmodal 兼容垫片：遮罩与显示状态 ---------- */
+.modal-bg {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+.modal-bg.cmodal-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.cmodal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 6, 9, 0.68);
+  z-index: 89;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.cmodal-backdrop.show {
+  opacity: 1;
+}
+body.modal-open {
+  overflow: hidden;
+}
+.modal-bg .modal {
+  max-height: calc(100vh - 48px);
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 960px) {
+  .app.admin .side .code-row {
+    display: none;
+  }
+  .main {
+    padding: 18px 16px 52px;
+  }
+  .view iframe {
+    min-height: calc(100vh - 120px);
+  }
+}
+@media (max-width: 680px) {
+  .kpis,
+  .kpis.kpis-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .table-scroll .tbl {
+    min-width: 0;
+  }
+}

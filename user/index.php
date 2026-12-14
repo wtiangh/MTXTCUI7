@@ -72,7 +72,7 @@ $userRole    = $currentUserRole;
 $isSuperAdmin = ($userRole === 'super_admin');
 $firstChar   = mb_substr($username, 0, 1, 'UTF-8');
 
-// 个人信息展示字段（用于 home-section 顶部 profile-card）
+// 个人信息展示字段（用于 home-section 顶部个人信息卡）
 $userEmail       = isset($currentUser['email']) && $currentUser['email'] !== '' ? $currentUser['email'] : '';
 $userCreatedAt   = isset($currentUser['created_at']) && $currentUser['created_at'] ? $currentUser['created_at'] : '';
 $userLastLogin   = isset($currentUser['last_login']) && $currentUser['last_login'] ? $currentUser['last_login'] : '';
@@ -96,6 +96,48 @@ if(!$isSuperAdmin) {
         }
     }
 }
+// ========== 设计稿图标（内联 SVG，feather stroke；与 assets/js/ui3.js 图标集一致） ==========
+$P = [
+    'image'       => '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3 3L16 12l3 3"/>',
+    'upload'      => '<path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
+    'link'        => '<path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 1 0-5.6-5.6L12 7"/><path d="M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 1 0 5.6 5.6L12 17"/>',
+    'copy'        => '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
+    'check'       => '<path d="M4.8 12.6 9.6 17.4 19.2 6.8"/>',
+    'plus'        => '<path d="M12 5v14M5 12h14"/>',
+    'alert'       => '<path d="M12 3.8 2.8 19.5h18.4Z"/><path d="M12 9.5v4.6"/><circle cx="12" cy="16.9" r=".4" fill="currentColor"/>',
+    'info'        => '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.2"/><circle cx="12" cy="7.8" r=".4" fill="currentColor"/>',
+    'grid'        => '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+    'folder'      => '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+    'key'         => '<circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16 7l3 3M13.5 9.5l2.5 2.5"/>',
+    'user'        => '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+    'users'       => '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5.5a3.5 3.5 0 0 1 0 6.4M17.8 14.2A6.5 6.5 0 0 1 21.5 20"/>',
+    'shield'      => '<path d="M12 3 5 5.8v5.4c0 4.6 3 7.7 7 9.3 4-1.6 7-4.7 7-9.3V5.8Z"/><path d="m9.2 11.9 2 2 3.8-4.3"/>',
+    'gear'        => '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',
+    'globe'       => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.7 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.7-4-9s1.3-6.4 4-9Z"/>',
+    'db'          => '<ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>',
+    'trash'       => '<path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/>',
+    'search'      => '<circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.8-4.8"/>',
+    'eye'         => '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>',
+    'crown'       => '<path d="m3 18 1.5-9L9 13l3-7 3 7 4.5-4L21 18Z"/><path d="M4 21h16"/>',
+    'ticket'      => '<path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2.5 2.5 0 0 0 0-5Z"/><path d="M13 5v2M13 11v2M13 17v2"/>',
+    'logout'      => '<path d="M14 4h-7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7M10 12h11m0 0-3.5-3.5M21 12l-3.5 3.5"/>',
+    'moon'        => '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/>',
+    'sun'         => '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19"/>',
+    'home'        => '<path d="m3.5 11 8.5-7.5L20.5 11M6 9.5V20h12V9.5"/>',
+    'x'           => '<path d="M6 6l12 12M18 6 6 18"/>',
+    'lock'        => '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    'mail'        => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/>',
+    'refresh'     => '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 3v5h-5"/>',
+    'ext'         => '<path d="M14 4h6v6M20 4 11 13M19 13.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5.5"/>',
+    'menu'        => '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    'chevron-down'=> '<path d="m6 9 6 6 6-6"/>',
+    'book'        => '<path d="M5 4h13a1 1 0 0 1 1 1v15H6a2 2 0 0 1-2-2Z"/><path d="M5 16a2 2 0 0 1 2-2h12"/>',
+];
+$ic = function ($n, $s = 0) use ($P) {
+    $path = isset($P[$n]) ? $P[$n] : $P['info'];
+    $size = $s ? ' style="width:' . (int)$s . 'px;height:' . (int)$s . 'px"' : '';
+    return '<svg class="ic"' . $size . ' viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $path . '</svg>';
+};
 ?>
 <!DOCTYPE html>
 <html lang="zh-CN" data-theme="light">
@@ -104,653 +146,297 @@ if(!$isSuperAdmin) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/x-icon" href="<?php echo htmlspecialchars(site_favicon_href('../'), ENT_QUOTES, 'UTF-8');?>">
   <title>用户中心 - <?php echo htmlspecialchars($siteName);?></title>
-  <link href="../admin/style/css/materialdesignicons.min.css" rel="stylesheet">
-  <link href="../assets/css/qd.css" rel="stylesheet">
+  <link href="../assets/css/ui3.css" rel="stylesheet">
+  <script src="../assets/js/ui3.js"></script>
   <style>
-    /* ============ 暗色主题 ============ */
-    [data-theme="dark"]{
-      --bg:#0d0b16;
-      --panel:rgba(30,26,46,0.72);
-      --panel-strong:rgba(30,26,46,0.92);
-      --line:rgba(123,140,255,0.16);
-      --text:#f0edf8;
-      --muted:#8a85a0;
-      --shadow:0 20px 60px rgba(0,0,0,0.3);
-    }
-    [data-theme="dark"] body{
-      background:
-        radial-gradient(circle at top left, rgba(155,125,255,0.18), transparent 28%),
-        radial-gradient(circle at top right, rgba(123,211,252,0.14), transparent 24%),
-        radial-gradient(circle at bottom, rgba(255,127,168,0.1), transparent 30%),
-        var(--bg);
-    }
-    [data-theme="dark"] .sidebar{background:rgba(30,26,46,0.62);border-color:rgba(123,140,255,0.14)}
-    [data-theme="dark"] .soft-card,
-    [data-theme="dark"] .tag-cluster span,
-    [data-theme="dark"] .hero-badge,
-    [data-theme="dark"] .queue-item,
-    [data-theme="dark"] .mini-stats div,
-    [data-theme="dark"] .insight-footer div,
-    [data-theme="dark"] .profile-stats div,
-    [data-theme="dark"] .usage-item,
-    [data-theme="dark"] .record-item,
-    [data-theme="dark"] .gallery-card,
-    [data-theme="dark"] .stat-card{background:rgba(30,26,46,0.72);border-color:rgba(123,140,255,0.14)}
-    [data-theme="dark"] .ghost-btn{background:rgba(40,35,60,0.8);color:var(--text)}
-    [data-theme="dark"] .field input,
-    [data-theme="dark"] .field textarea,
-    [data-theme="dark"] .field select,
-    [data-theme="dark"] .api-select,
-    [data-theme="dark"] #gallerySearch,
-    [data-theme="dark"] #redeemCodeInput,
-    [data-theme="dark"] #akKeyName,
-    [data-theme="dark"] input[type="text"],
-    [data-theme="dark"] input[type="password"]{background-color:rgba(30,26,46,0.78);color:var(--text);border-color:rgba(123,140,255,0.16)}
-    [data-theme="dark"] .result-link input{background:rgba(30,26,46,0.8)}
-
-    /* ============ 集成样式 ============ */
-    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif}
-
-    /* 移动端侧边栏 */
-    .menu-toggle{display:none;position:fixed;top:16px;left:16px;z-index:200;width:44px;height:44px;border-radius:14px;border:0;background:var(--panel-strong);box-shadow:var(--shadow);cursor:pointer;font-size:20px;color:var(--text)}
-    .sidebar-overlay{display:none;position:fixed;inset:0;z-index:150;background:rgba(0,0,0,0.4);backdrop-filter:blur(2px)}
-    .sidebar-overlay.show{display:block}
-    @media(max-width:1280px){
-      .menu-toggle{display:flex;align-items:center;justify-content:center}
-      /* 给固定定位的菜单按钮留出空间，避免遮挡页面标题 */
-      .topbar{padding-left:64px}
-      .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:180;transform:translateX(-100%);transition:transform .3s ease;height:100vh;background:#fff;padding-top:72px;box-shadow:0 20px 60px rgba(30,26,46,0.18);overflow-y:auto}
-      [data-theme="dark"] .sidebar{background:rgba(30,26,46,0.96)}
-      .sidebar.open{transform:translateX(0)}
-    }
-    /* 移动端：topbar-actions 允许换行 + profile-card 纵向 + stats-grid 2列 */
-    @media(max-width:768px){
-      .topbar-actions{flex-wrap:wrap;justify-content:flex-end;gap:8px}
-      .profile-card{flex-direction:column;text-align:center;gap:16px;padding:20px}
-      .profile-avatar{width:64px;height:64px;font-size:26px}
-      .profile-head{flex-direction:column;align-items:center;gap:12px}
-      .profile-name-row{justify-content:center;max-width:100%}
-      .profile-name{max-width:100%;overflow-wrap:anywhere}
-      .profile-head-actions{flex-direction:column;gap:10px;width:100%}
-      .profile-head-actions .profile-pwd-btn{width:100%;justify-content:center}
-      .profile-meta{grid-template-columns:1fr;gap:10px 16px}
-      .profile-meta-item{justify-content:center;font-size:0.84rem}
-      .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
-      #home-section .hero-grid{grid-template-columns:1fr}
-    }
-    @media(max-width:640px){
-      /* 手机端隐藏时钟，给主题/API/用户菜单留出空间 */
-      #clockDisplay{display:none!important}
-    }
-    @media(max-width:360px){
-      .stats-grid{grid-template-columns:1fr!important}
-      /* 超窄屏把 API 文档按钮收成图标，保证顶部操作不换行 */
-      .topbar-actions .ghost-btn{width:40px;height:40px;padding:0;justify-content:center;gap:0;font-size:0}
-      .topbar-actions .ghost-btn i{font-size:20px}
-    }
-
-    /* Toast 通知 */
-    .notif-container{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px;pointer-events:none}
-    .notif{display:flex;align-items:center;gap:10px;padding:14px 18px;border-radius:16px;background:var(--panel-strong);backdrop-filter:blur(18px);box-shadow:var(--shadow);border:1px solid var(--line);font-size:0.92rem;color:var(--text);min-width:240px;max-width:400px;animation:notif-in .3s ease;pointer-events:auto}
-    .notif i{font-size:20px;flex-shrink:0}
-    .notif.success{border-color:rgba(82,216,162,0.4)}.notif.success i{color:#22a36d}
-    .notif.error{border-color:rgba(255,127,168,0.4)}.notif.error i{color:#e53e6b}
-    .notif.warning{border-color:rgba(255,193,87,0.4)}.notif.warning i{color:#d9a441}
-    .notif.info{border-color:rgba(123,140,255,0.4)}.notif.info i{color:#7b8cff}
-    .notif.notif-out{animation:notif-out .3s ease forwards}
-    @keyframes notif-in{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
-    @keyframes notif-out{to{opacity:0;transform:translateX(40px)}}
-
-    /* 确认弹窗 */
-    .modal-overlay{display:none;position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);align-items:center;justify-content:center}
-    .modal-overlay.show{display:flex}
-    .modal-box{background:var(--panel-strong);backdrop-filter:blur(24px);border-radius:24px;box-shadow:var(--shadow);border:1px solid var(--line);padding:28px;max-width:460px;width:90%;animation:modal-in .3s var(--ease-out)}
-    @keyframes modal-in{from{opacity:0;transform:scale(0.95) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
-    .modal-title{margin:0 0 16px;font-size:1.2rem;font-weight:700;display:flex;align-items:center;gap:8px}
-    .modal-body{margin:0 0 24px;color:var(--muted);line-height:1.6}
-    .modal-actions{display:flex;gap:12px;justify-content:flex-end}
-    .modal-btn{padding:12px 20px;border-radius:14px;border:0;cursor:pointer;font:inherit;font-weight:600;transition:transform .2s ease,background .2s ease;display:inline-flex;align-items:center;gap:6px}
-    .modal-btn:hover{transform:translateY(-1px)}
-    .modal-btn.cancel{background:rgba(128,139,194,0.12);color:var(--muted)}
-    .modal-btn.primary,.modal-btn.confirm{background:var(--gradient-main);color:#fff;box-shadow:0 8px 20px rgba(133,102,255,0.22)}
-
-    /* 密码表单 */
-    .pwd-form-group{margin-bottom:14px}
-    .pwd-form-group label{display:block;font-size:0.88rem;font-weight:600;margin-bottom:6px;color:var(--text)}
-    .pwd-form-group input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,0.8);font:inherit;font-size:0.92rem;color:var(--text);transition:border .2s ease}
-    .pwd-form-group input:focus{outline:none;border-color:var(--primary)}
-
-    /* API 选择器 */
-    .api-select-wrap{display:flex;align-items:center;gap:12px;margin-bottom:16px}
-    .api-select-wrap label{font-size:0.88rem;font-weight:600;color:var(--text)}
-    .api-select{padding:12px 40px 12px 16px;border-radius:14px;background:rgba(255,255,255,0.8);border:1px solid rgba(128,139,194,0.16);color:var(--text);font:inherit;font-size:0.92rem;font-weight:600;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%236a7191' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;min-width:180px;flex:1;max-width:320px}
-
-    /* 上传区适配 */
-    .upload-card{padding:28px}
-    /* 套餐区缩小 + 上传区加宽 */
-    .hero-grid{grid-template-columns:0.85fr 1.15fr}
-    @media(max-width:1024px){.hero-grid{grid-template-columns:1fr}}
-    .upload-zone{padding:32px;border:2px dashed rgba(136,142,212,0.28);border-radius:26px;background:linear-gradient(135deg,rgba(123,140,255,0.06),rgba(255,122,198,0.04));text-align:center;cursor:pointer;transition:border .25s ease,background .25s ease}
-    .upload-zone.dragover{border-color:var(--primary);background:linear-gradient(135deg,rgba(123,140,255,0.14),rgba(255,122,198,0.1))}
-    .upload-zone .dropzone-icon{width:60px;height:60px;border-radius:20px;background:var(--gradient-main);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;color:#fff;font-size:28px}
-    .upload-zone h4{margin:0 0 8px;font-size:1.15rem}
-    .upload-zone h3{margin:0 0 8px;font-size:1.15rem}
-    .upload-zone p{margin:0 0 16px;color:var(--muted)}
-    .upload-zone .browse-btn{margin:0 auto}
-    .file-names{margin-top:12px;font-size:0.84rem;color:var(--muted);text-align:left}
-    .file-names div{padding:4px 0}
-    .upload-formats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
-    .format-tag{padding:4px 10px;border-radius:999px;background:rgba(123,140,255,0.1);color:var(--muted);font-size:0.78rem;font-weight:600}
-
-    /* 文件队列 */
-    .queue-section{margin-top:20px}
-    .queue-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-    .queue-head .queue-title{font-weight:600;color:var(--text);display:flex;align-items:center;gap:6px}
-    .queue-head .count{color:var(--primary);font-weight:700}
-    .queue-clear{padding:6px 12px;border-radius:10px;border:0;background:rgba(255,127,168,0.12);color:#e53e6b;cursor:pointer;font-size:0.84rem;display:inline-flex;align-items:center;gap:4px}
-    .queue-clear:hover{background:rgba(255,127,168,0.22)}
-    .queue-list{display:grid;gap:10px}
-    .queue-item{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,0.75);border:1px solid rgba(128,139,194,0.12)}
-    [data-theme="dark"] .queue-item{background:rgba(30,26,46,0.72)}
-    .queue-item .file-icon{font-size:24px;color:var(--primary)}
-    .queue-item .queue-info{flex:1;min-width:0}
-    .queue-item .name{font-weight:600;font-size:0.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .queue-item .meta{font-size:0.82rem;color:var(--muted);margin-top:2px}
-    .queue-cancel{width:32px;height:32px;border-radius:10px;border:0;background:rgba(255,127,168,0.12);color:#e53e6b;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-
-    /* 上传操作 */
-    .upload-actions{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;align-items:center;justify-content:center}
-    .upload-actions .primary-btn{display:inline-flex;align-items:center;gap:8px}
-    .upload-actions .primary-btn:disabled{opacity:0.5;cursor:not-allowed}
-    .upload-actions .ghost-btn{display:inline-flex;align-items:center;gap:8px}
-    .status-text{margin-top:12px;font-size:0.84rem;color:var(--muted)}
-
-    /* 进度条 */
-    .progress-wrap{margin-top:20px;padding:18px;border-radius:18px;background:rgba(123,140,255,0.06);display:none}
-    .progress-title{font-weight:700;margin-bottom:12px;font-size:0.92rem}
-    .progress-detail{font-size:0.82rem;color:var(--muted);margin-top:8px}
-    .progress-bar-wrap{height:12px;background:rgba(123,140,255,0.12);border-radius:999px;overflow:hidden}
-    .progress-bar{display:block;height:100%;background:var(--gradient-main);border-radius:inherit;transition:width .4s ease}
-
-    /* 结果区 */
-    .result-wrap{margin-top:20px;display:none}
-    .result-success{padding:18px;border-radius:18px;background:rgba(82,216,162,0.08);border:1px solid rgba(82,216,162,0.2)}
-    .result-link{display:flex;gap:10px;align-items:center;margin-top:8px}
-    .result-link input{flex:1;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,0.8);font-family:"SF Mono",Consolas,Monaco,Menlo,"Courier New",monospace;font-size:0.88rem;color:var(--text)}
-    .result-error{padding:18px;border-radius:18px;background:rgba(255,127,168,0.08);border:1px solid rgba(255,127,168,0.2);color:#e53e6b;margin-top:12px}
-
-    /* 个人信息卡片 */
-    .profile-card{display:flex;align-items:center;gap:24px;padding:24px 28px;margin-bottom:24px}
-    .profile-avatar-wrap{flex-shrink:0}
-    .profile-avatar{width:80px;height:80px;border-radius:50%;background:var(--gradient-main);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:32px;overflow:hidden;box-shadow:0 6px 18px rgba(123,140,255,0.25)}
-    .profile-avatar img{width:100%;height:100%;object-fit:cover}
-    .profile-info{flex:1;min-width:0}
-    .profile-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:16px}
-    .profile-head-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex-shrink:0}
-    .profile-name-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-    .profile-name{margin:0;font-size:1.4rem;font-weight:800;color:var(--text)}
-    .profile-pwd-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,0.7);color:var(--text);font-size:0.86rem;font-weight:600;cursor:pointer;transition:all .2s ease;flex-shrink:0}
-    [data-theme="dark"] .profile-pwd-btn{background:rgba(30,26,46,0.7)}
-    .profile-pwd-btn:hover{background:rgba(123,140,255,0.12);border-color:var(--primary);color:var(--primary)}
-    .profile-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 24px}
-    .profile-meta-item{display:flex;align-items:center;gap:8px;font-size:0.88rem;min-width:0}
-    .profile-meta-item i{color:var(--primary);font-size:18px;flex-shrink:0}
-    .profile-meta-label{color:var(--muted);flex-shrink:0}
-    .profile-meta-value{color:var(--text);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-
-    /* 统计卡片 */
-    .stat-card .stat-top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:14px}
-    .stat-card .stat-chip{padding:8px 12px;border-radius:999px;font-size:0.78rem;font-weight:700;color:#fff}
-    .stat-card .stat-chip.blue{background:linear-gradient(135deg,#67b7ff,#59e3ff)}
-    .stat-card .stat-chip.green{background:linear-gradient(135deg,#52d8a2,#7be495)}
-    .stat-card .stat-chip.rose{background:linear-gradient(135deg,#ff7fa8,#ff9d6c)}
-    .stat-card .stat-chip.violet{background:linear-gradient(135deg,#8e7dff,#c67dff)}
-    .stat-val{font-size:1.8rem;font-weight:800;background:var(--gradient-main);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-    .stat-lbl{color:var(--muted);font-size:0.84rem;margin-top:4px}
-
-    /* 套餐/存储 */
-    .plan-row{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:16px}
-    .plan-row .price-row{font-size:1.2rem;font-weight:800}
-    .plan-row p{color:var(--muted);font-size:0.88rem;margin-top:4px}
-    .usage-list{display:grid;gap:14px}
-    .usage-item{padding:14px;border-radius:16px;background:rgba(255,255,255,0.6);border:1px solid var(--line)}
-    [data-theme="dark"] .usage-item{background:rgba(30,26,46,0.6)}
-    .usage-top{display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:8px}
-    .usage-top b{color:var(--text);font-weight:700}
-    .redeem-row{display:flex;gap:10px;margin-top:14px}
-    .redeem-row input{flex:1;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,0.8);font:inherit;font-size:0.92rem;color:var(--text)}
-    .redeem-row input:focus{outline:none;border-color:var(--primary)}
-    .redeem-row .primary-btn{flex-shrink:0;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
-    #pkgExpireText{white-space:nowrap}
-
-    /* 图库 */
-    .gallery-toolbar{display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
-    .gallery-search{flex:1;min-width:180px;position:relative;display:flex;align-items:center}
-    .gallery-search i{position:absolute;left:14px;color:var(--muted);font-size:18px;pointer-events:none}
-    .gallery-search input{width:100%;padding:12px 14px 12px 40px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,0.8);font:inherit;font-size:0.92rem;color:var(--text)}
-    .gallery-search input:focus{outline:none;border-color:var(--primary)}
-    .user-filter-wrap{display:flex;align-items:center;gap:8px}
-    .user-filter-wrap label{font-size:0.84rem;color:var(--muted);white-space:nowrap}
-    .user-filter{padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,0.8);font:inherit;font-size:0.88rem;color:var(--text);cursor:pointer}
-    .gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
-    /* 图片卡片 */
-    .img-card{border-radius:18px;overflow:hidden;background:rgba(255,255,255,0.75);border:1px solid rgba(128,139,194,0.12);transition:transform .2s ease,box-shadow .2s ease;display:flex;flex-direction:column}
-    [data-theme="dark"] .img-card{background:rgba(30,26,46,0.72)}
-    .img-card:hover{transform:translateY(-3px);box-shadow:0 16px 30px rgba(126,129,188,0.12)}
-    /* 缩略图 */
-    .img-thumb{position:relative;aspect-ratio:1;overflow:hidden;background:linear-gradient(135deg,rgba(123,140,255,0.08),rgba(255,122,198,0.06))}
-    .img-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s ease}
-    .img-card:hover .img-thumb img{transform:scale(1.05)}
-    .img-thumb .placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:36px;color:var(--muted);opacity:0.4}
-    /* 悬浮操作按钮 */
-    .img-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,0.55));opacity:0;transition:opacity .25s ease}
-    .img-card:hover .img-overlay{opacity:1}
-    .overlay-btn{width:38px;height:38px;border-radius:12px;border:0;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:transform .2s ease,background .2s ease;color:#fff;background:rgba(255,255,255,0.18);backdrop-filter:blur(8px);text-decoration:none}
-    .overlay-btn:hover{transform:translateY(-2px) scale(1.05);background:rgba(255,255,255,0.32)}
-    .overlay-btn.copy:hover{background:linear-gradient(135deg,#67b7ff,#59e3ff)}
-    .overlay-btn.view:hover{background:linear-gradient(135deg,#8e7dff,#c67dff)}
-    .overlay-btn.delete:hover{background:linear-gradient(135deg,#ff7fa8,#ff9d6c)}
-    /* 元信息 */
-    .img-meta{padding:12px 14px;flex:1;display:flex;flex-direction:column;gap:6px}
-    .img-meta .name{font-size:0.86rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
-    .img-meta .info{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:0.76rem;color:var(--muted)}
-    .img-meta .info span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
-    .img-meta .info .api-tag{padding:1px 7px;border-radius:999px;background:rgba(123,140,255,0.12);color:var(--primary);font-weight:600;font-size:0.72rem}
-    .gallery-empty{text-align:center;padding:40px 20px;color:var(--muted);grid-column:1/-1}
-    .gallery-empty .icon{font-size:40px;margin-bottom:8px;opacity:0.5}
-    .gallery-empty .title{font-size:0.92rem;font-weight:600;color:var(--text)}
-    .gallery-empty .desc{font-size:0.82rem;margin-top:4px}
-    .pagination{display:flex;gap:6px;justify-content:center;margin-top:18px;flex-wrap:wrap}
-    .pagination button{padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,0.7);color:var(--text);cursor:pointer;font:inherit;font-size:0.84rem}
-    .pagination button.active{background:var(--gradient-main);color:#fff;border-color:transparent}
-    .pagination button:disabled{opacity:0.4;cursor:not-allowed}
-
-    /* API 密钥列表 */
-    .ak-item{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,0.75);border:1px solid rgba(128,139,194,0.12);margin-bottom:10px;transition:transform .2s ease,box-shadow .2s ease}
-    [data-theme="dark"] .ak-item{background:rgba(30,26,46,0.72)}
-    .ak-item:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(126,129,188,0.1)}
-    .ak-item .ak-icon{width:40px;height:40px;border-radius:12px;background:var(--gradient-soft);display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:20px;flex-shrink:0}
-    .ak-item .ak-info{flex:1;min-width:0}
-    .ak-item .ak-name{font-weight:600;font-size:0.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .ak-item .ak-meta{font-size:0.8rem;color:var(--primary);margin-top:3px;font-family:"SF Mono",Consolas,Monaco,Menlo,"Courier New",monospace}
-    .ak-item .ak-time{font-size:0.76rem;color:var(--muted);margin-top:3px}
-    .ak-item .ak-status{font-size:0.78rem;font-weight:600;min-width:60px;text-align:center;padding:4px 10px;border-radius:999px;flex-shrink:0}
-    .ak-item .ak-status.on{background:rgba(82,216,162,0.14);color:#22a36d}
-    .ak-item .ak-status.off{background:rgba(255,127,168,0.14);color:#e53e6b}
-    .ak-item .ak-actions{display:flex;gap:6px;flex-shrink:0}
-    .ak-item .ak-actions button{padding:8px 12px;border-radius:10px;border:0;background:rgba(128,139,194,0.12);color:var(--muted);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:background .2s ease,color .2s ease}
-    .ak-item .ak-actions button:hover{background:rgba(123,140,255,0.18);color:var(--primary)}
-    .ak-item .ak-actions button.danger:hover{background:rgba(255,127,168,0.18);color:#e53e6b}
-
-    /* 明文密钥突出显示 */
-    .ak-plain-key{
-      position:relative;
-      background:linear-gradient(135deg,rgba(123,140,255,0.1),rgba(155,125,255,0.06),rgba(255,122,198,0.04));
-      border:2px solid var(--primary);
-      border-radius:16px;
-      padding:18px 20px;
-      font-family:var(--font-mono);
-      font-size:1.05rem;
-      font-weight:600;
-      line-height:1.6;
-      word-break:break-all;
-      color:var(--primary);
-      box-shadow:0 0 24px rgba(123,140,255,0.18);
-      animation:akPlainPulse 2s ease-in-out infinite;
-    }
-    @keyframes akPlainPulse{
-      0%,100%{box-shadow:0 0 24px rgba(123,140,255,0.18)}
-      50%{box-shadow:0 0 36px rgba(123,140,255,0.32)}
-    }
-    [data-theme="dark"] .ak-plain-key{
-      background:linear-gradient(135deg,rgba(155,125,255,0.16),rgba(123,140,255,0.08));
-      color:#b4a3ff;
-      border-color:#9b7dff;
-    }
-
-    /* 图片查看器 */
-    .viewer-overlay{display:none;position:fixed;inset:0;z-index:6000;background:rgba(0,0,0,0.85);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:40px}
-    .viewer-overlay.show{display:flex}
-    .viewer-close{position:absolute;top:20px;right:20px;width:44px;height:44px;border-radius:14px;border:0;background:rgba(255,255,255,0.12);color:#fff;cursor:pointer;font-size:22px;display:flex;align-items:center;justify-content:center}
-    .viewer-img{max-width:90%;max-height:80vh;border-radius:16px;box-shadow:0 24px 64px rgba(0,0,0,0.5)}
-    .viewer-info{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.6);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:12px 18px;color:#fff;font-size:0.88rem;max-width:90%;text-align:center}
-
-    /* 存储卡 */
-    .storage-value{font-size:1.6rem;font-weight:800;background:var(--gradient-main);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-
-    /* 横幅 */
-    .site-warning-banner{display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:16px;background:linear-gradient(90deg,rgba(255,127,168,0.12),rgba(255,193,87,0.08));border:1px solid rgba(255,127,168,0.2);color:#e53e6b;font-size:0.88rem;margin-bottom:18px}
-
-    /* 站点通知弹窗 */
-    .notice-modal-overlay{display:none;position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);align-items:center;justify-content:center}
-    .notice-modal-overlay.show{display:flex}
-    .notice-modal{background:var(--panel-strong);backdrop-filter:blur(24px);border-radius:24px;box-shadow:var(--shadow);border:1px solid var(--line);padding:28px;max-width:480px;width:90%}
-    .notice-modal-head{display:flex;align-items:center;gap:8px;font-size:1.2rem;font-weight:800;margin-bottom:16px}
-    .notice-modal-body{color:var(--muted);line-height:1.7;white-space:pre-wrap;max-height:50vh;overflow-y:auto;margin-bottom:20px}
-    .notice-modal-foot{text-align:right}
-    .notice-modal-btn{padding:12px 24px;border-radius:14px;border:0;background:var(--gradient-main);color:#fff;font-weight:600;cursor:pointer}
-
-    /* 时钟（topbar 内） */
-    #clockDisplay{font-size:0.82rem;color:var(--muted);font-family:"SF Mono",Consolas,Monaco,Menlo,"Courier New",monospace;white-space:nowrap;display:flex;align-items:center}
-
-    /* 主题切换按钮 */
-    #themeToggle{width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,0.7);color:var(--text);cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;transition:background .2s ease;flex-shrink:0}
-    [data-theme="dark"] #themeToggle{background:rgba(30,26,46,0.7)}
-    #themeToggle:hover{background:rgba(123,140,255,0.12)}
-
-    /* 头像 */
-    .avatar-circle{width:40px;height:40px;border-radius:50%;background:var(--gradient-main);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:16px;overflow:hidden;flex-shrink:0}
-    .avatar-circle img{width:100%;height:100%;object-fit:cover}
-    .role-badge{padding:5px 12px;border-radius:999px;font-size:0.86rem;font-weight:700}
-    .role-badge.admin{background:linear-gradient(135deg,#ff7fa8,#ff9d6c);color:#fff}
-    .role-badge.user{background:linear-gradient(135deg,#67b7ff,#59e3ff);color:#fff}
-
-    /* 右上角用户下拉（与后台风格一致） */
-    .user-menu{position:relative;flex-shrink:0}
-    .user-menu-toggle{display:flex;align-items:center;gap:9px;padding:5px 10px 5px 6px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,0.72);color:var(--text);cursor:pointer;font:inherit;transition:background .2s ease,border-color .2s ease}
-    [data-theme="dark"] .user-menu-toggle{background:rgba(30,26,46,0.72)}
-    .user-menu-toggle:hover{border-color:var(--primary);background:rgba(123,140,255,0.08)}
-    .user-menu .avatar-circle{width:32px;height:32px;font-size:14px}
-    .user-menu-meta{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;max-width:130px}
-    .user-menu-meta strong{font-size:0.84rem;font-weight:700;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .user-menu-meta small{font-size:0.7rem;color:var(--muted);margin-top:2px}
-    .user-menu-arrow{font-size:18px;color:var(--muted);transition:transform .2s ease}
-    .user-menu.open .user-menu-arrow{transform:rotate(180deg)}
-    .user-menu-dropdown{position:absolute;right:0;top:calc(100% + 8px);min-width:190px;padding:6px;border-radius:14px;background:var(--panel-strong);border:1px solid var(--line);box-shadow:var(--shadow);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .16s ease,transform .16s ease,visibility .16s;z-index:1500}
-    .user-menu.open .user-menu-dropdown{opacity:1;visibility:visible;transform:translateY(0)}
-    .user-menu-item{display:flex;align-items:center;gap:9px;width:100%;padding:10px 12px;border-radius:9px;border:0;background:transparent;color:var(--text);font:inherit;font-size:0.9rem;text-align:left;cursor:pointer;text-decoration:none}
-    .user-menu-item i{font-size:18px;width:20px;text-align:center;flex-shrink:0}
-    .user-menu-item:hover{background:rgba(123,140,255,0.1);color:var(--primary)}
-    .user-menu-item.danger{color:var(--danger)}
-    .user-menu-item.danger:hover{background:rgba(255,127,168,0.12);color:var(--danger)}
-    .user-menu-divider{height:1px;background:var(--line);margin:5px 8px}
-
-    /* 修改信息页 */
-    .profile-edit-card{padding:28px}
-    .profile-edit-grid{display:grid;grid-template-columns:220px 1fr;gap:32px;align-items:start}
-    .profile-edit-side{border-right:1px solid var(--line);padding-right:28px;text-align:center}
-    .profile-edit-side .profile-avatar{width:76px;height:76px;margin:0 auto 14px}
-    .profile-edit-side h3{margin:0 0 6px;font-size:1.1rem;color:var(--text)}
-    .profile-edit-side .role-badge{display:inline-flex;margin-bottom:16px}
-    .profile-edit-meta{display:flex;flex-direction:column;gap:8px;color:var(--muted);font-size:0.82rem;text-align:left}
-    .profile-edit-meta div{display:flex;justify-content:space-between;gap:10px}
-    .profile-edit-meta span{color:var(--text);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .profile-edit-form .pwd-form-group{margin-bottom:16px}
-    .profile-edit-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-    @media (max-width:768px){
-      .user-menu-meta{display:none}
-      .user-menu-toggle{padding:4px}
-      .profile-edit-grid{grid-template-columns:1fr;gap:22px}
-      .profile-edit-side{border-right:0;border-bottom:1px solid var(--line);padding:0 0 20px}
-      .profile-edit-meta{max-width:320px;margin:0 auto}
-    }
-
-    /* 页脚 */
-    .footer{margin-top:32px;padding:24px;text-align:center;color:var(--muted);font-size:0.84rem;border-top:1px solid var(--line)}
-    .footer a{color:var(--primary);text-decoration:none}
-    .footer a:hover{text-decoration:underline}
-
-    /* 套餐购买 AJAX 加载区域 */
-    .pricing-section-wrap{padding:20px 0}
-    .pricing-loading,.pricing-error{text-align:center;padding:60px 20px;color:var(--muted)}
-    .pricing-loading i,.pricing-error i{font-size:36px;display:block;margin-bottom:12px}
-    .pricing-loading i{color:var(--primary)}
-    .pricing-error i{color:var(--danger)}
-    .pricing-error p{margin:8px 0 16px;font-size:0.92rem}
-    .pricing-content{animation:pricing-fade-in .3s ease}
-    @keyframes pricing-fade-in{from{opacity:0}to{opacity:1}}
+  /* 用户中心页面级布局（仅使用 ui3.css 设计 token） */
+  .spin{animation:uc-spin .9s linear infinite}
+  @keyframes uc-spin{to{transform:rotate(360deg)}}
+  #menuToggle,#sidebarOverlay{display:none}
+  .app{min-height:100vh}
+  .main{display:flex;flex-direction:column;min-height:100vh}
+  .main>*{width:100%}
+  .foot-note{margin-top:auto}
+  .kpis.metrics3{grid-template-columns:repeat(3,1fr)}
+  .side{top:0;height:100vh}
+  @media(max-width:960px){.side{position:static;height:auto}}
+  .side a.mi.active{background:var(--surface2);color:var(--ink);box-shadow:inset 3px 0 0 var(--brand)}
+  .side a.mi.active svg{color:var(--brand-text)}
+  .side-card .val{font:800 22px var(--mono);margin:4px 0}
+  .side-card .btn{width:100%}
+  .side-card p{margin:0}
+  /* 账号菜单 */
+  .umenu{position:relative}
+  .umenu .dropdown{position:absolute;right:0;top:calc(100% + 8px);min-width:212px;display:none;z-index:60;
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:6px}
+  .umenu.open .dropdown{display:block}
+  .umenu .di{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:none;border:0;
+    border-radius:6px;padding:9px 11px;font-weight:700;color:var(--ink);min-height:38px}
+  .umenu .di:hover{background:var(--surface2)}
+  .umenu .di.danger{color:var(--bad)}
+  .umenu .dsep{height:1px;background:var(--line);margin:6px 4px}
+  .topbar .eyebrow{display:block;margin-bottom:2px}
+  /* 首页 */
+  .pcard-face{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .pcard-face .avatar{width:58px;height:58px;font-size:24px;border-radius:12px}
+  .pcard-face .grow{flex:1;min-width:200px}
+  .pcard-face h3{font-size:20px;margin:0 0 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .plan-name{font:800 24px var(--mono);margin:8px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .plan .code-row .btn{width:auto;margin-top:0}
+  /* 上传卡 */
+  .drop .vf{position:absolute;width:22px;height:22px;border:2.5px solid var(--brand);pointer-events:none;z-index:2}
+  .drop .vf.tl{top:9px;left:9px;border-right:0;border-bottom:0}
+  .drop .vf.tr{top:9px;right:9px;border-left:0;border-bottom:0}
+  .drop .vf.bl{bottom:9px;left:9px;border-right:0;border-top:0}
+  .drop .vf.br{bottom:9px;right:9px;border-left:0;border-top:0}
+  .qitem .thumb{width:46px;height:46px;border-radius:4px;flex:none;background:var(--surface2);display:grid;place-items:center;overflow:hidden}
+  .qitem .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .qitem .bar{margin-top:6px}
+  /* 我的图片 */
+  .imgcard .veil a.btnv{width:38px;height:38px;border-radius:7px;border:1px solid rgba(255,255,255,.5);
+    background:rgba(6,8,11,.6);color:#fff;display:grid;place-items:center;padding:0}
+  .imgcard .veil a.btnv:hover{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+  .imgcard .thumb .ph{position:absolute;inset:0;display:none;place-items:center;color:var(--muted)}
+  .imgcard .thumb .ph svg{width:34px;height:34px}
+  .imgcard .meta .sub{font-size:12.5px;color:var(--muted);line-height:1.6}
+  .imgcard .meta .sub span{display:inline-flex;align-items:center;gap:4px;margin-right:8px;white-space:nowrap}
+  .imgcard .meta .sub svg{width:13px;height:13px}
+  .pager .page-btn{display:inline-flex;align-items:center;justify-content:center;min-width:38px;min-height:34px;
+    border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:0 9px;font-weight:700;color:var(--muted)}
+  .pager .page-btn:hover{border-color:var(--brand);color:var(--brand-text)}
+  .pager .page-btn.active{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+  .pager .page-btn[disabled]{opacity:.45;cursor:default}
+  .pager .page-info{color:var(--muted);font-size:13px}
+  /* 密钥 */
+  .kwrap{margin-top:4px}
+  .kwrap .setrow{align-items:flex-start}
+  .kacts{display:flex;gap:6px;flex-wrap:wrap}
+  /* 套餐 */
+  .pricing-loading{padding:40px 16px;text-align:center;color:var(--muted)}
+  .pricing-error{padding:32px 16px;text-align:center;color:var(--bad);border:1px dashed var(--line);border-radius:var(--radius)}
+  /* 弹窗 / 预览 */
+  .modal-bg{display:none}
+  .modal-bg.show{display:grid}
+  .modal .field{margin-bottom:14px}
+  .preview-bg{display:none}
+  .preview-bg.show{display:grid}
+  .preview-bg .viewer-close{position:fixed;top:18px;right:18px;width:42px;height:42px;border-radius:8px;
+    border:1px solid rgba(255,255,255,.4);background:rgba(6,8,11,.6);color:#fff;display:grid;place-items:center}
+  .preview-bg .viewer-close:hover{background:var(--brand);color:var(--brand-ink)}
+  .kv{grid-template-columns:120px 1fr}
+  .foot-note{border-top:1px solid var(--line);margin-top:auto;padding-top:20px;color:var(--muted);font-size:12.5px}
+  .foot-note a{color:var(--brand-text);font-weight:700}
+  @media(max-width:680px){.kpis.metrics3{grid-template-columns:1fr}}
+  @media(max-width:960px){.umenu .dropdown{right:0}}
   </style>
 </head>
 <body>
-  <button class="menu-toggle" id="menuToggle"><i class="mdi mdi-menu"></i></button>
-  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <button class="btn sm" id="menuToggle" aria-label="展开菜单"><?php echo $ic('menu', 16);?></button>
+  <div id="sidebarOverlay"></div>
 
 <?php if($siteNotice !== ''): ?>
   <!-- 站内通知弹窗 -->
-  <div class="notice-modal-overlay" id="noticeModalOverlay">
-    <div class="notice-modal" role="dialog" aria-modal="true">
-      <div class="notice-modal-head">
-        <i class="mdi mdi-bullhorn-outline"></i>
-        <span>站内通知</span>
-      </div>
-      <div class="notice-modal-body"><?php echo htmlspecialchars($siteNotice);?></div>
-      <div class="notice-modal-foot">
-        <button type="button" class="notice-modal-btn" id="noticeModalClose">知道了</button>
+  <div class="modal-bg" id="noticeModalOverlay">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3><?php echo $ic('alert', 18);?> 站内通知</h3>
+      <div class="warnbox"><?php echo htmlspecialchars($siteNotice);?></div>
+      <div class="mfoot">
+        <button type="button" class="btn primary" id="noticeModalClose">知道了</button>
       </div>
     </div>
   </div>
 <?php endif; ?>
 
-  <div class="page-shell">
+  <div class="app">
     <!-- ============ SIDEBAR ============ -->
-    <aside class="sidebar" id="sidebar">
-      <div class="brand">
-        <div class="brand-mark"><span></span><span></span><span></span></div>
-        <div>
-          <strong><?php echo htmlspecialchars($siteName);?></strong>
-          <p>个人中心</p>
+    <aside class="side" id="sidebar">
+      <div class="who">
+        <span class="avatar"><?php echo htmlspecialchars($firstChar, ENT_QUOTES, 'UTF-8');?></span>
+        <div style="min-width:0">
+          <b><?php echo htmlspecialchars($siteName);?></b>
+          <div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">个人中心</div>
         </div>
       </div>
 
-      <nav class="side-nav">
-        <a class="active" href="#home-section"><i class="mdi mdi-home-outline"></i> 首页</a>
-        <a href="#gallery-section"><i class="mdi mdi-image-multiple-outline"></i> 我的图片</a>
-        <a href="#pricing-section"><i class="mdi mdi-package-variant"></i> 套餐中心</a>
-        <a href="#apikeys-section"><i class="mdi mdi-key-variant"></i> API 密钥</a>
+      <nav class="menu side-nav">
+        <a class="mi active" href="#home-section"><?php echo $ic('home');?> 首页</a>
+        <a class="mi" href="#gallery-section"><?php echo $ic('image');?> 我的图片</a>
+        <a class="mi" href="#pricing-section"><?php echo $ic('crown');?> 套餐中心</a>
+        <a class="mi" href="#apikeys-section"><?php echo $ic('key');?> API 密钥</a>
         <?php if($isSuperAdmin): ?>
-        <a href="../admin/index.php"><i class="mdi mdi-shield-account-outline"></i> 管理后台</a>
-        <a href="../admin/user.php"><i class="mdi mdi-account-edit-outline"></i> 修改信息</a>
-        <a href="../admin/setting.php"><i class="mdi mdi-cog-outline"></i> 系统设置</a>
+        <div class="grp">超级管理员</div>
+        <a class="mi" href="../admin/index.php"><?php echo $ic('shield');?> 管理后台</a>
+        <a class="mi" href="../admin/user.php"><?php echo $ic('user');?> 修改信息</a>
+        <a class="mi" href="../admin/setting.php"><?php echo $ic('gear');?> 系统设置</a>
         <?php endif; ?>
-        <a href="../index.php"><i class="mdi mdi-home-outline"></i> 返回首页</a>
+        <a class="mi" href="../index.php"><?php echo $ic('globe');?> 返回首页</a>
       </nav>
 
-      <div class="storage-card soft-card">
-        <div class="section-caption">我的存储</div>
-        <div class="storage-value" id="storageTag">--</div>
-        <div class="meter"><span id="storageFill" style="width:0%"></span></div>
-        <p>已使用 <span id="storageUsed">0 B</span> / <span id="storageTotal">0 B</span></p>
-      </div>
-
-      <div class="tag-cluster">
-        <span>CDN</span>
-        <span>水印</span>
-        <span>防盗链</span>
-        <span>WebP</span>
+      <div class="side-card">
+        <div class="small muted" style="font-weight:800">我的存储</div>
+        <div class="val" id="storageTag">--</div>
+        <div class="bar"><i id="storageFill" style="width:0%"></i></div>
+        <p class="small muted" style="margin-top:6px"><span id="storageUsed">已用 0 B</span> / <span id="storageTotal">上限 0 B</span></p>
+        <div class="chiprow"><span>CDN</span><span>水印</span><span>防盗链</span><span>WebP</span></div>
       </div>
 
       <?php if(!empty($siteEmail)): ?>
-      <div class="contact-card soft-card">
-        <div class="section-caption">联系我们</div>
-        <div class="contact-email" onclick="copyContactEmail('<?php echo htmlspecialchars($siteEmail, ENT_QUOTES); ?>')">
-          <i class="mdi mdi-email-outline"></i>
-          <span><?php echo htmlspecialchars($siteEmail); ?></span>
-          <i class="mdi mdi-content-copy contact-copy-icon"></i>
-        </div>
+      <div class="side-card">
+        <div class="small muted" style="font-weight:800;margin-bottom:6px">联系我们</div>
+        <button class="btn sm" type="button" onclick="copyContactEmail('<?php echo htmlspecialchars($siteEmail, ENT_QUOTES); ?>')">
+          <?php echo $ic('mail', 15);?><span><?php echo htmlspecialchars($siteEmail); ?></span><span class="contact-copy-icon" style="display:inline-flex"><?php echo $ic('copy', 14);?></span>
+        </button>
       </div>
       <?php endif; ?>
     </aside>
 
     <!-- ============ MAIN ============ -->
-    <main class="main-content">
+    <section class="main">
       <!-- TOPBAR -->
       <header class="topbar">
         <div>
-          <p class="eyebrow">USER CENTER</p>
-          <h1>个人中心</h1>
+          <span class="eyebrow">User Center</span>
+          <h2 class="pt">个人中心</h2>
         </div>
-        <div class="topbar-actions">
-          <div id="clockDisplay"><span></span></div>
-          <button id="themeToggle" type="button" title="切换主题"><i class="mdi mdi-weather-night"></i></button>
-          <a class="ghost-btn" href="../api_doc.php" title="API 文档"><i class="mdi mdi-file-document-outline"></i> API 文档</a>
-          <div class="user-menu" id="userMenu">
-            <button type="button" class="user-menu-toggle" id="userMenuToggle" aria-haspopup="true" aria-expanded="false">
-              <span class="avatar-circle">
-                <?php if($userAvatar): ?>
-                <img src="<?php echo htmlspecialchars($userAvatar);?>" alt="avatar">
-                <?php else: ?>
-                <span id="userMenuInitial"><?php echo htmlspecialchars($firstChar);?></span>
-                <?php endif; ?>
-              </span>
-              <span class="user-menu-meta">
-                <strong id="userMenuName"><?php echo htmlspecialchars($username, ENT_QUOTES, 'UTF-8');?></strong>
-                <small><?php echo $isSuperAdmin ? '超级管理员' : '普通用户';?></small>
-              </span>
-              <i class="mdi mdi-chevron-down user-menu-arrow"></i>
+        <span class="sp"></span>
+        <span class="clock" id="clockDisplay"><span></span></span>
+        <button class="btn sm" id="themeToggle" type="button" title="切换主题" aria-label="切换主题"><?php echo $ic('moon', 15);?></button>
+        <a class="btn sm" href="../api_doc.php" title="API 文档"><?php echo $ic('book', 15);?> API 文档</a>
+        <div class="umenu" id="userMenu">
+          <button type="button" class="userchip" id="userMenuToggle" aria-haspopup="true" aria-expanded="false">
+            <span class="avatar">
+              <?php if($userAvatar): ?>
+              <img src="<?php echo htmlspecialchars($userAvatar);?>" alt="avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%">
+              <?php else: ?>
+              <span id="userMenuInitial"><?php echo htmlspecialchars($firstChar);?></span>
+              <?php endif; ?>
+            </span>
+            <span id="userMenuName"><?php echo htmlspecialchars($username, ENT_QUOTES, 'UTF-8');?></span>
+            <?php echo $ic('chevron-down', 15);?>
+          </button>
+          <div class="dropdown" id="userMenuDropdown" role="menu">
+            <a href="#profile-section" class="di" id="menuProfile" role="menuitem">
+              <?php echo $ic('user', 16);?> 修改信息
+            </a>
+            <button type="button" class="di" id="menuChangePwd" role="menuitem">
+              <?php echo $ic('lock', 16);?> 修改密码
             </button>
-            <div class="user-menu-dropdown" id="userMenuDropdown" role="menu">
-              <a href="#profile-section" class="user-menu-item" id="menuProfile" role="menuitem">
-                <i class="mdi mdi-account-edit-outline"></i> 修改信息
-              </a>
-              <button type="button" class="user-menu-item" id="menuChangePwd" role="menuitem">
-                <i class="mdi mdi-lock-reset"></i> 修改密码
-              </button>
-              <div class="user-menu-divider"></div>
-              <button type="button" class="user-menu-item danger" id="menuLogout" role="menuitem">
-                <i class="mdi mdi-logout"></i> 退出登录
-              </button>
-            </div>
+            <div class="dsep"></div>
+            <button type="button" class="di danger" id="menuLogout" role="menuitem">
+              <?php echo $ic('logout', 16);?> 退出登录
+            </button>
           </div>
         </div>
       </header>
 
       <?php if($siteWarning): ?>
-      <div class="site-warning-banner">
-        <i class="mdi mdi-alert-circle-outline"></i>
-        <span><?php echo htmlspecialchars($siteWarning);?></span>
-      </div>
+      <div class="warnbox" style="margin:0 0 18px"><?php echo htmlspecialchars($siteWarning);?></div>
       <?php endif; ?>
 
       <!-- 首页聚合：个人信息 + 统计 + 套餐 + 上传 -->
       <section id="home-section" class="page-section">
       <!-- 个人信息卡片 -->
-      <article class="profile-card soft-card" id="profileCard">
-        <div class="profile-avatar-wrap">
-          <div class="profile-avatar">
+      <article class="card" id="profileCard" style="margin-bottom:16px">
+        <div class="pcard-face">
+          <span class="avatar">
             <?php if($userAvatar !== ''): ?>
-              <img src="<?php echo htmlspecialchars($userAvatar, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($username, ENT_QUOTES, 'UTF-8'); ?>">
+              <img src="<?php echo htmlspecialchars($userAvatar, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($username, ENT_QUOTES, 'UTF-8'); ?>" style="width:100%;height:100%;object-fit:cover;border-radius:12px">
             <?php else: ?>
               <span><?php echo htmlspecialchars($firstChar, ENT_QUOTES, 'UTF-8'); ?></span>
             <?php endif; ?>
-          </div>
-        </div>
-        <div class="profile-info">
-          <div class="profile-head">
-            <div class="profile-name-row">
-              <h3 class="profile-name" id="profileNameText"><?php echo htmlspecialchars($username, ENT_QUOTES, 'UTF-8'); ?></h3>
-              <span class="role-badge <?php echo $isSuperAdmin ? 'admin' : 'user'; ?>"><?php echo $isSuperAdmin ? '超级管理员' : '普通用户'; ?></span>
+          </span>
+          <div class="grow">
+            <h3>
+              <span id="profileNameText"><?php echo htmlspecialchars($username, ENT_QUOTES, 'UTF-8'); ?></span>
+              <span class="tag <?php echo $isSuperAdmin ? 'warn' : 'blue'; ?>"><?php echo $isSuperAdmin ? '超级管理员' : '普通用户'; ?></span>
+            </h3>
+            <div class="small muted">
+              邮箱 <span id="profileEmailText"><?php echo $userEmailDisplay; ?></span>
+              · 套餐 <span id="profilePkgName">-</span>
+              · 注册 <?php echo $userCreatedText; ?>
+              · 最后登录 <?php echo $userLastLoginText; ?>
             </div>
           </div>
-          <div class="profile-meta">
-            <div class="profile-meta-item">
-              <i class="mdi mdi-email-outline"></i>
-              <span class="profile-meta-label">邮箱</span>
-              <span class="profile-meta-value" id="profileEmailText"><?php echo $userEmailDisplay; ?></span>
-            </div>
-            <div class="profile-meta-item">
-              <i class="mdi mdi-package-variant-closed"></i>
-              <span class="profile-meta-label">套餐</span>
-              <span class="profile-meta-value" id="profilePkgName">-</span>
-            </div>
-            <div class="profile-meta-item">
-              <i class="mdi mdi-calendar-account-outline"></i>
-              <span class="profile-meta-label">注册时间</span>
-              <span class="profile-meta-value"><?php echo $userCreatedText; ?></span>
-            </div>
-            <div class="profile-meta-item">
-              <i class="mdi mdi-login-variant"></i>
-              <span class="profile-meta-label">最后登录</span>
-              <span class="profile-meta-value"><?php echo $userLastLoginText; ?></span>
-            </div>
-          </div>
+          <button class="btn" type="button" onclick="switchSection('profile-section')"><?php echo $ic('user', 15);?> 修改信息</button>
         </div>
       </article>
 
       <!-- 统计卡片 -->
-      <section class="stats-grid" id="stats-section">
-        <article class="stat-card soft-card">
-          <div class="stat-top"><span class="stat-chip blue">我的上传</span></div>
-          <div class="stat-val" id="statMyImages">0</div>
-          <div class="stat-lbl">累计图片数</div>
-        </article>
-        <article class="stat-card soft-card">
-          <div class="stat-top"><span class="stat-chip green">存储</span></div>
-          <div class="stat-val" id="statMySize">0</div>
-          <div class="stat-lbl">已用空间</div>
-        </article>
+      <div class="kpis<?php echo $isSuperAdmin ? '' : ' metrics3'; ?>" id="stats-section">
+        <div class="kpi">
+          <div class="lab">我的上传 <?php echo $ic('image');?></div>
+          <b id="statMyImages">0</b>
+          <div class="sub">累计图片数</div>
+        </div>
+        <div class="kpi">
+          <div class="lab">已用空间 <?php echo $ic('db');?></div>
+          <b id="statMySize">0</b>
+          <div class="sub">按套餐配额统计</div>
+        </div>
         <?php if($isSuperAdmin): ?>
-        <article class="stat-card soft-card">
-          <div class="stat-top"><span class="stat-chip violet">总用户</span></div>
-          <div class="stat-val" id="statTotalUsers">0</div>
-          <div class="stat-lbl">注册用户</div>
-        </article>
-        <article class="stat-card soft-card">
-          <div class="stat-top"><span class="stat-chip rose">今日</span></div>
-          <div class="stat-val" id="statTodayUploads">0</div>
-          <div class="stat-lbl">今日上传</div>
-        </article>
+        <div class="kpi">
+          <div class="lab">总用户 <?php echo $ic('users');?></div>
+          <b id="statTotalUsers">0</b>
+          <div class="sub">注册用户</div>
+        </div>
+        <div class="kpi">
+          <div class="lab">今日上传 <?php echo $ic('upload');?></div>
+          <b id="statTodayUploads">0</b>
+          <div class="sub">全站今日新增</div>
+        </div>
         <?php else: ?>
-        <article class="stat-card soft-card">
-          <div class="stat-top"><span class="stat-chip violet">图片数</span></div>
-          <div class="stat-val" id="statTotalImages">0</div>
-          <div class="stat-lbl">我的图片</div>
-        </article>
-        <article class="stat-card soft-card">
-          <div class="stat-top"><span class="stat-chip rose">状态</span></div>
-          <div class="stat-val">在线</div>
-          <div class="stat-lbl">账户状态</div>
-        </article>
+        <div class="kpi">
+          <div class="lab">账号状态 <?php echo $ic('check');?></div>
+          <b style="font-size:19px"><span class="dot"></span> 在线</b>
+          <div class="sub">账号启用中<span id="statTotalImages" style="display:none">0</span></div>
+        </div>
         <?php endif; ?>
-      </section>
+      </div>
 
       <!-- 套餐中心 + 上传区 -->
-      <section class="hero-grid">
-        <article class="subscription-card soft-card" id="package-section">
-          <div class="section-heading">
-            <div>
-              <p class="section-caption">Current Plan</p>
-              <h3>我的套餐</h3>
-            </div>
-            <span class="stat-chip violet" id="pkgStatusBadge" style="display:none;">活跃中</span>
+      <div class="grid2" style="align-items:stretch">
+        <div class="card plan" id="package-section">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <h3 style="flex:1">我的套餐</h3>
+            <span class="tag ok" id="pkgStatusBadge" style="display:none;">生效中</span>
           </div>
-          <div class="plan-row">
-            <div>
-              <strong class="price-row"><i class="mdi mdi-crown-outline"></i> <span id="pkgName">加载中...</span></strong>
-              <p>等级 <span id="pkgLevelBadge">-</span> · <span id="pkgExpireText">到期时间：-</span></p>
-              <input type="hidden" id="pkgExpireWrap" value="">
-            </div>
+          <div class="plan-name">
+            <?php echo $ic('crown', 20);?> <span id="pkgName">加载中...</span>
+            <span class="tag" id="pkgLevelBadge">-</span>
           </div>
-          <div class="usage-list">
-            <div class="usage-item">
-              <div class="usage-top">
-                <span>存储空间</span>
-                <b id="pkgStorageNum">0 B / 0 B</b>
-              </div>
-              <div class="meter"><span id="pkgStorageFill" style="width:0%"></span></div>
-              <div class="usage-top" style="margin-top:6px;">
-                <span id="pkgStorageUsed">已用 0 B</span>
-                <span id="pkgStorageTotal">总量 0 B</span>
-              </div>
+          <div class="small muted"><span id="pkgExpireText">到期时间：-</span></div>
+          <input type="hidden" id="pkgExpireWrap" value="">
+          <div style="margin-top:16px">
+            <div class="small muted" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+              <span>存储空间</span>
+              <b class="mono" id="pkgStorageNum">0 B / 0 B</b>
+            </div>
+            <div class="bar"><i id="pkgStorageFill" style="width:0%"></i></div>
+            <div class="small muted" style="display:flex;justify-content:space-between;gap:10px;margin-top:6px;flex-wrap:wrap">
+              <span id="pkgStorageUsed">已用 0 B</span>
+              <span id="pkgStorageTotal">总量 0 B</span>
             </div>
           </div>
-          <div class="redeem-row">
-            <input type="text" id="redeemCodeInput" placeholder="请输入兑换码" autocomplete="off">
-            <button class="primary-btn small" id="redeemBtn" type="button"><i class="mdi mdi-ticket-confirmation-outline"></i> 兑换</button>
+          <div class="field" style="margin-top:18px">
+            <label class="fl">兑换码开通 / 续期</label>
+            <div class="code-row">
+              <input type="text" id="redeemCodeInput" placeholder="请输入兑换码" autocomplete="off">
+              <button class="btn primary" id="redeemBtn" type="button"><?php echo $ic('ticket', 15);?> 兑换</button>
+            </div>
+            <div class="hint">同级顺延到期时间，更高等级覆盖，降级默认拦截。</div>
           </div>
-        </article>
+          <button class="btn" type="button" onclick="switchSection('pricing-section')"><?php echo $ic('crown', 15);?> 查看全部套餐</button>
+        </div>
 
-        <article class="upload-card soft-card" id="upload-section">
-          <div class="section-heading">
-            <div>
-              <p class="section-caption">Upload Center</p>
-              <h3>上传图片</h3>
-            </div>
-            <span class="max-size-hint" id="selectedHostName">-</span>
+        <article class="card" id="upload-section">
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+            <h3 style="flex:1">上传图片</h3>
+            <span class="tag blue" id="selectedHostName">-</span>
           </div>
 
-          <div class="api-select-wrap">
-            <label>选择图床</label>
-            <select class="api-select" id="apiSelect">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;align-items:center">
+            <label class="fl" for="apiSelect" style="margin:0">选择图床</label>
+            <select id="apiSelect" style="flex:1;min-width:170px;width:auto">
               <?php
               $apiIdx = 0;
               foreach($apiConfig as $key => $cfg):
@@ -788,104 +474,104 @@ if(!$isSuperAdmin) {
               <?php endif; ?>
               <?php endif; ?>
             </select>
-            <span class="max-size-hint">最大 <span id="maxSizeDisplay">10 MB</span></span>
+            <span class="tag warn">最大 <span id="maxSizeDisplay">10 MB</span></span>
           </div>
 
-          <div class="upload-zone" id="dropZone">
-            <div class="dropzone-icon" id="dropZoneIcon"><i class="mdi mdi-cloud-upload-outline"></i></div>
-            <h3 id="dropZoneTitle">点击选择或拖拽图片到此处</h3>
-            <p id="dropZoneSubtitle">支持 JPG / PNG / GIF / WEBP · 单文件最大 <span id="maxSizeDisplay">10 MB</span></p>
-            <div class="file-names" id="dropZoneFileNames" style="display:none;"></div>
-            <button class="primary-btn" id="browseBtn" type="button"><i class="mdi mdi-folder-open-outline"></i> 浏览文件</button>
-            <div class="upload-formats">
-              <span class="format-tag">JPG</span>
-              <span class="format-tag">PNG</span>
-              <span class="format-tag">GIF</span>
-              <span class="format-tag">WebP</span>
-              <span class="format-tag">SVG</span>
-              <span class="format-tag">BMP</span>
+          <div class="drop" id="dropZone">
+            <span class="vf tl"></span><span class="vf tr"></span><span class="vf bl"></span><span class="vf br"></span>
+            <span class="vf-tag">REC · UPLOAD</span>
+            <div class="big" id="dropZoneIcon"><?php echo $ic('upload', 27);?></div>
+            <h3 id="dropZoneTitle">拖拽图片到这里</h3>
+            <p class="muted small" id="dropZoneSubtitle" style="margin:0 0 16px">或 Ctrl+V 粘贴截图 · 支持批量多图 · 超出接口上限的文件会被跳过</p>
+            <div class="file-names small muted" id="dropZoneFileNames" style="display:none;margin-bottom:12px"></div>
+            <button class="btn primary" id="browseBtn" type="button" style="position:relative;z-index:3"><?php echo $ic('folder', 15);?> 浏览文件</button>
+            <div class="chiprow" style="justify-content:center;position:relative;z-index:3">
+              <span>JPG</span><span>PNG</span><span>GIF</span><span>WebP</span><span>SVG</span><span>BMP</span>
             </div>
             <input type="file" id="fileInput" accept="image/*" multiple style="display:none;">
-            <div id="fileHint" style="margin-top:10px;font-size:12px;color:var(--muted);"></div>
+            <div id="fileHint" class="small muted" style="margin-top:10px;position:relative;z-index:3"></div>
           </div>
 
-          <div class="queue-section" id="fileListWrap" style="display:none;">
-            <div class="queue-head">
-              <span class="queue-title"><i class="mdi mdi-file-multiple"></i> 已选文件 <span class="count" id="fileCountEl">0</span></span>
-              <button class="queue-clear" id="clearFilesBtn" type="button"><i class="mdi mdi-close"></i> 清空</button>
+          <div id="fileListWrap" style="display:none;">
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px">
+              <b style="flex:1">已选文件 <span class="tag" id="fileCountEl">0</span></b>
+              <button class="btn sm" id="clearFilesBtn" type="button"><?php echo $ic('x', 14);?> 清空</button>
             </div>
-            <div class="queue-list" id="fileListEl"></div>
+            <div class="queue" id="fileListEl"></div>
           </div>
 
-          <div class="upload-actions">
-            <button class="primary-btn" id="uploadBtn" type="button" disabled>
-              <i class="mdi mdi-upload" id="btnIcon"></i>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px">
+            <button class="btn primary" id="uploadBtn" type="button" disabled>
+              <span id="btnIcon"><?php echo $ic('upload', 15);?></span>
               <span id="btnLabel">上传</span>
               (<span id="uploadCountEl">0</span>)
             </button>
-            <button class="ghost-btn" id="clearAllBtn" type="button" style="display:none;"><i class="mdi mdi-trash-can-outline"></i> 清空</button>
-          </div>
-          <div class="status-text" id="statusText">未选择文件</div>
-
-          <div class="progress-wrap" id="progressWrap">
-            <div class="progress-title" id="progressTitle">正在上传...</div>
-            <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
-            <div class="progress-detail" id="progressDetail"></div>
+            <button class="btn" id="clearAllBtn" type="button" style="display:none;"><?php echo $ic('trash', 15);?> 清空</button>
+            <span class="small muted" id="statusText">未选择文件</span>
           </div>
 
-          <div class="result-wrap" id="resultWrap">
-            <div class="result-success" id="successBox" style="display:none;">
-              <div class="result-link">
-                <input type="text" id="resultLinkText" readonly>
-                <button class="ghost-btn small" id="copyBtn" type="button"><i class="mdi mdi-content-copy"></i> 复制</button>
+          <div id="progressWrap" style="display:none;margin-top:14px">
+            <div class="small muted" id="progressTitle">正在上传...</div>
+            <div class="bar"><i id="progressBar" style="width:0%"></i></div>
+            <div class="small muted" id="progressDetail" style="margin-top:6px"></div>
+          </div>
+
+          <div id="resultWrap" style="display:none;margin-top:14px">
+            <div class="result-ok" id="successBox" style="display:none;">
+              <b><?php echo $ic('check', 16);?> 上传成功</b>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px">
+                <input type="text" id="resultLinkText" readonly style="flex:1;min-width:200px;font-family:var(--mono);font-size:12.5px">
+                <button class="btn sm" id="copyBtn" type="button"><?php echo $ic('copy', 14);?> 复制</button>
               </div>
             </div>
-            <div class="result-error" id="errorBox" style="display:none;">
-              <p id="errorMsg"></p>
+            <div class="result-bad" id="errorBox" style="display:none;">
+              <b><?php echo $ic('alert', 16);?> 上传失败</b>
+              <p id="errorMsg" class="small" style="margin:8px 0 0;white-space:pre-wrap"></p>
             </div>
           </div>
         </article>
-      </section>
+      </div>
       </section><!-- /home-section -->
 
       <!-- 修改信息 -->
       <section id="profile-section" class="page-section" style="display:none">
-        <div class="soft-card profile-edit-card">
-          <div class="section-heading">
-            <div>
-              <h3>修改信息</h3>
-            </div>
+        <h3 style="font-size:21px;margin:0 0 18px">修改信息</h3>
+        <div class="grid2" style="align-items:start">
+          <div class="card" style="text-align:center">
+            <span class="avatar" style="width:72px;height:72px;font-size:30px;border-radius:14px;margin:0 auto">
+              <?php if($userAvatar !== ''): ?>
+              <img src="<?php echo htmlspecialchars($userAvatar, ENT_QUOTES, 'UTF-8');?>" alt="<?php echo htmlspecialchars($username, ENT_QUOTES, 'UTF-8');?>" style="width:100%;height:100%;object-fit:cover;border-radius:14px">
+              <?php else: ?>
+              <span id="profileAvatarInitial"><?php echo htmlspecialchars($firstChar, ENT_QUOTES, 'UTF-8');?></span>
+              <?php endif; ?>
+            </span>
+            <h3 style="margin-top:14px;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap">
+              <span id="profileSideName"><?php echo htmlspecialchars($username, ENT_QUOTES, 'UTF-8');?></span>
+              <span class="tag <?php echo $isSuperAdmin ? 'warn' : 'blue';?>"><?php echo $isSuperAdmin ? '超级管理员' : '普通用户';?></span>
+            </h3>
+            <dl class="kv" style="text-align:left;margin-top:16px">
+              <dt>用户名</dt><dd id="profileSideUsername"><?php echo htmlspecialchars($username, ENT_QUOTES, 'UTF-8');?></dd>
+              <dt>邮箱</dt><dd id="profileSideEmail"><?php echo $userEmailDisplay;?></dd>
+              <dt>注册时间</dt><dd><?php echo htmlspecialchars($userCreatedText, ENT_QUOTES, 'UTF-8');?></dd>
+              <dt>最后登录</dt><dd><?php echo htmlspecialchars($userLastLoginText, ENT_QUOTES, 'UTF-8');?></dd>
+            </dl>
           </div>
-          <div class="profile-edit-grid">
-            <div class="profile-edit-side">
-              <div class="profile-avatar">
-                <?php if($userAvatar !== ''): ?>
-                <img src="<?php echo htmlspecialchars($userAvatar, ENT_QUOTES, 'UTF-8');?>" alt="<?php echo htmlspecialchars($username, ENT_QUOTES, 'UTF-8');?>">
-                <?php else: ?>
-                <span id="profileAvatarInitial"><?php echo htmlspecialchars($firstChar, ENT_QUOTES, 'UTF-8');?></span>
-                <?php endif; ?>
-              </div>
-              <h3 id="profileSideName"><?php echo htmlspecialchars($username, ENT_QUOTES, 'UTF-8');?></h3>
-              <span class="role-badge <?php echo $isSuperAdmin ? 'admin' : 'user';?>"><?php echo $isSuperAdmin ? '超级管理员' : '普通用户';?></span>
-              <div class="profile-edit-meta">
-                <div><span>用户名</span><span id="profileSideUsername"><?php echo htmlspecialchars($username, ENT_QUOTES, 'UTF-8');?></span></div>
-                <div><span>邮箱</span><span id="profileSideEmail"><?php echo $userEmailDisplay;?></span></div>
-                <div><span>注册时间</span><span><?php echo htmlspecialchars($userCreatedText, ENT_QUOTES, 'UTF-8');?></span></div>
-                <div><span>最后登录</span><span><?php echo htmlspecialchars($userLastLoginText, ENT_QUOTES, 'UTF-8');?></span></div>
-              </div>
-            </div>
-            <form id="profileForm" class="profile-edit-form" autocomplete="off">
+          <div class="card">
+            <form id="profileForm" autocomplete="off">
               <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8');?>">
-              <div class="pwd-form-group">
-                <label for="profileUsername">用户名</label>
+              <div class="field">
+                <label class="fl" for="profileUsername">用户名</label>
                 <input type="text" id="profileUsername" name="username" maxlength="32" value="<?php echo htmlspecialchars($username, ENT_QUOTES, 'UTF-8');?>">
+                <div class="hint">3-32 个字符，支持字母、数字、下划线与中文。</div>
               </div>
-              <div class="pwd-form-group">
-                <label for="profileEmail">邮箱</label>
+              <div class="field">
+                <label class="fl" for="profileEmail">邮箱</label>
                 <input type="email" id="profileEmail" name="email" maxlength="120" value="<?php echo htmlspecialchars($userEmail, ENT_QUOTES, 'UTF-8');?>">
+                <div class="hint">用于接收账号相关通知，可留空。</div>
               </div>
-              <div class="profile-edit-actions">
-                <button type="button" class="primary-btn" id="profileSaveBtn"><i class="mdi mdi-content-save-outline"></i> 保存修改</button>
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <button type="button" class="btn primary" id="profileSaveBtn"><?php echo $ic('check', 15);?> 保存修改</button>
+                <button type="button" class="btn" id="profileChangePwdBtn"><?php echo $ic('lock', 15);?> 修改密码</button>
               </div>
             </form>
           </div>
@@ -893,185 +579,151 @@ if(!$isSuperAdmin) {
       </section>
 
       <!-- 图片管理 -->
-      <section class="gallery-section soft-card page-section" id="gallery-section" style="display:none">
-        <div class="section-heading">
-          <div>
-            <p class="section-caption">Image Gallery</p>
-            <h3>图片管理</h3>
+      <section class="page-section" id="gallery-section" style="display:none">
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
+          <div style="flex:1;min-width:200px">
+            <span class="eyebrow">Image Gallery</span>
+            <h3 style="font-size:21px;margin:4px 0 0">我的图片</h3>
           </div>
-          <button class="ghost-btn small" id="refreshGallery" type="button"><i class="mdi mdi-refresh"></i> 刷新</button>
+          <button class="btn" id="refreshGallery" type="button"><?php echo $ic('refresh', 15);?> 刷新</button>
+          <button class="btn primary" type="button" onclick="switchSection('home-section')"><?php echo $ic('upload', 15);?> 上传图片</button>
         </div>
-        <div class="gallery-toolbar">
-          <div class="gallery-search">
-            <i class="mdi mdi-magnify"></i>
-            <input type="text" id="gallerySearch" placeholder="搜索文件名...">
+        <div class="toolbar">
+          <div class="grow" style="position:relative;display:flex;align-items:center">
+            <span style="position:absolute;left:12px;display:flex;color:var(--muted)"><?php echo $ic('search', 15);?></span>
+            <input type="text" id="gallerySearch" placeholder="搜索文件名…" style="padding-left:36px">
           </div>
           <?php if($isSuperAdmin): ?>
-          <div class="user-filter-wrap">
-            <label><i class="mdi mdi-filter-variant"></i> 筛选用户</label>
-            <select class="user-filter" id="userFilter">
-              <option value="0">全部用户</option>
-            </select>
-          </div>
+          <label class="small muted" for="userFilter" style="display:inline-flex;align-items:center;gap:6px"><?php echo $ic('users', 15);?> 筛选用户</label>
+          <select id="userFilter" style="width:auto">
+            <option value="0">全部用户</option>
+          </select>
           <?php endif; ?>
+          <span class="tag" id="galleryTotal">共 0 张</span>
         </div>
-        <div class="gallery-grid" id="galleryGrid">
-          <div class="gallery-empty">
-            <div class="icon"><i class="mdi mdi-image-off-outline"></i></div>
-            <div>加载中...</div>
-          </div>
+        <div class="imggrid" id="galleryGrid">
+          <div class="empty" style="grid-column:1/-1"><?php echo $ic('image', 42);?><div>加载中...</div></div>
         </div>
-        <div class="pagination" id="pagination"></div>
+        <div class="pager" id="pagination"></div>
       </section>
 
       <!-- API 密钥管理 -->
-      <section class="soft-card page-section" id="apikeys-section" style="padding:28px;display:none;">
-        <div class="section-heading">
-          <div>
-            <p class="section-caption">API Keys</p>
-            <h3>API 密钥管理</h3>
-          </div>
-          <button class="primary-btn" onclick="akOpenCreate()" type="button"><i class="mdi mdi-plus"></i> 生成新密钥</button>
+      <section class="page-section" id="apikeys-section" style="display:none">
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+          <h3 style="font-size:21px;margin:0;flex:1">API 密钥</h3>
+          <button class="btn primary" onclick="akOpenCreate()" type="button"><?php echo $ic('key', 15);?> 生成新密钥</button>
         </div>
-        <p style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;line-height:1.6;">
-          <i class="mdi mdi-information-outline"></i> 用于对外 API 上传，请求头携带 <code style="background:var(--surface-2);padding:2px 6px;border-radius:4px;font-family:var(--font-mono);color:var(--primary);">Authorization: Bearer sk-xxx</code> 即可鉴权。
-          <span style="color:var(--warning);font-weight:600;">明文仅在生成/重置时展示一次；之后可在列表中点击复制，但不会再显示明文。</span>
+        <p class="muted small" style="margin:0 0 14px">
+          <?php echo $ic('info', 15);?> 用于 Bearer API 上传（<span class="mono">Authorization: Bearer sk-xxx</span>）。
+          <b style="color:var(--warn)">明文仅展示一次</b>；之后可在列表中点击复制，但不会再显示明文。
         </p>
         <div id="akListContainer">
-          <div style="text-align:center;padding:32px;color:var(--muted);"><i class="mdi mdi-loading mdi-spin"></i> 加载中...</div>
+          <div class="empty"><?php echo $ic('refresh', 18);?> 加载中...</div>
         </div>
       </section>
 
       <!-- 套餐购买（AJAX 加载 pricing.php?embed=1） -->
-      <section id="pricing-section" class="page-section pricing-section-wrap" style="display:none">
-        <div class="pricing-loading" id="pricingLoading">
-          <i class="mdi mdi-loading mdi-spin"></i> 正在加载套餐购买页面...
-        </div>
+      <section id="pricing-section" class="page-section" style="display:none">
+        <div class="pricing-loading" id="pricingLoading"><?php echo $ic('refresh', 16);?> 正在加载套餐购买页面...</div>
         <div class="pricing-error" id="pricingError" style="display:none">
-          <i class="mdi mdi-alert-circle-outline"></i>
-          <p>加载失败，请重试</p>
-          <button type="button" class="ghost-btn" id="pricingRetry"><i class="mdi mdi-refresh"></i> 重试</button>
+          <p><?php echo $ic('alert', 16);?> 加载失败，请重试</p>
+          <button type="button" class="btn sm" id="pricingRetry"><?php echo $ic('refresh', 14);?> 重试</button>
         </div>
-        <div class="pricing-content" id="pricingContent"></div>
+        <div id="pricingContent"></div>
       </section>
 
       <!-- 页脚 -->
-      <footer class="footer">
-        <div>&copy; <?php echo date('Y');?> <?php echo htmlspecialchars($siteName);?> 版权所有</div>
-        <?php if(!empty($conf['time'])):
-          $startTime = strtotime($conf['time']);
-          $diff = time() - $startTime;
-          if ($diff > 0) {
-              $years = floor($diff / (365*24*3600));
-              $rem = $diff % (365*24*3600);
-              $months = floor($rem / (30*24*3600));
-              $rem = $rem % (30*24*3600);
-              $days = floor($rem / (24*3600));
-              $rt = '';
-              if ($years > 0) $rt .= $years.'年';
-              if ($months > 0) $rt .= $months.'个月';
-              if ($days > 0) $rt .= $days.'天';
-              if ($rt === '') $rt = '1天';
-          } else { $rt = '0天'; }
-        ?>
-        <div style="margin-top:4px;"><i class="mdi mdi-clock-outline"></i> 已稳定运营 <strong><?php echo $rt;?></strong></div>
-        <?php endif; ?>
+      <div class="foot-note">
+        <div>&copy; <?php echo date('Y');?> <?php echo htmlspecialchars($siteName);?> 版权所有 · 已稳定运营 <strong><?php echo isset($rt) ? $rt : '0天';?></strong></div>
         <?php if(!empty($conf['icp'])): ?>
         <div style="margin-top:4px;"><a target="_blank" href="https://beian.miit.gov.cn/" rel="noopener"><?php echo htmlspecialchars($conf['icp']);?></a></div>
         <?php endif; ?>
-      </footer>
-    </main>
+      </div>
+    </section>
   </div>
 
   <!-- Toast 容器 -->
-  <div class="notif-container" id="notifContainer"></div>
-
-  <!-- qd 设计系统通用交互 -->
-  <script src="../assets/js/qd.js"></script>
+  <div id="toast"></div>
 
   <!-- 确认弹窗 -->
-  <div class="modal-overlay" id="modalOverlay">
-    <div class="modal-box">
-      <h3 class="modal-title" id="modalTitle"></h3>
-      <p class="modal-body" id="modalBody"></p>
-      <div class="modal-actions">
-        <button class="modal-btn cancel" id="modalCancel">取消</button>
-        <button class="modal-btn confirm" id="modalConfirm">确认</button>
+  <div class="modal-bg" id="modalOverlay">
+    <div class="modal">
+      <h3 id="modalTitle"></h3>
+      <p class="muted" id="modalBody" style="margin:10px 0 0"></p>
+      <div class="mfoot">
+        <button class="btn" id="modalCancel" type="button">取消</button>
+        <button class="btn primary" id="modalConfirm" type="button">确认</button>
       </div>
     </div>
   </div>
 
   <!-- 修改密码弹窗 -->
-  <div class="modal-overlay" id="pwdModalOverlay">
-    <div class="modal-box">
-      <h3 class="modal-title"><i class="mdi mdi-lock-reset"></i> 修改密码</h3>
-      <div class="modal-body">
-        <form id="pwdForm" autocomplete="off">
-          <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8');?>">
-          <div class="pwd-form-group">
-            <label for="oldPassword">原密码</label>
-            <input type="password" id="oldPassword" name="old_password" placeholder="请输入原密码" required>
-          </div>
-          <div class="pwd-form-group">
-            <label for="newPassword">新密码</label>
-            <input type="password" id="newPassword" name="new_password" placeholder="6-64位字符" required>
-          </div>
-          <div class="pwd-form-group">
-            <label for="confirmNewPassword">确认新密码</label>
-            <input type="password" id="confirmNewPassword" name="confirm_new_password" placeholder="请再次输入新密码" required>
-          </div>
-        </form>
-      </div>
-      <div class="modal-actions">
-        <button class="modal-btn cancel" id="pwdCancel">取消</button>
-        <button class="modal-btn primary" id="pwdConfirm"><i class="mdi mdi-check"></i> 确认修改</button>
+  <div class="modal-bg" id="pwdModalOverlay">
+    <div class="modal">
+      <h3><?php echo $ic('lock', 18);?> 修改密码</h3>
+      <form id="pwdForm" autocomplete="off" style="margin-top:12px">
+        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8');?>">
+        <div class="field">
+          <label class="fl" for="oldPassword">原密码</label>
+          <input type="password" id="oldPassword" name="old_password" placeholder="请输入原密码" required>
+        </div>
+        <div class="field">
+          <label class="fl" for="newPassword">新密码</label>
+          <input type="password" id="newPassword" name="new_password" placeholder="6-64位字符" required>
+        </div>
+        <div class="field">
+          <label class="fl" for="confirmNewPassword">确认新密码</label>
+          <input type="password" id="confirmNewPassword" name="confirm_new_password" placeholder="请再次输入新密码" required>
+        </div>
+      </form>
+      <div class="mfoot">
+        <button class="btn" id="pwdCancel" type="button">取消</button>
+        <button class="btn primary" id="pwdConfirm" type="button"><?php echo $ic('check', 15);?> 确认修改</button>
       </div>
     </div>
   </div>
 
   <!-- 生成 API 密钥弹窗 -->
-  <div class="modal-overlay" id="createKeyOverlay">
-    <div class="modal-box">
-      <h3 class="modal-title"><i class="mdi mdi-key-plus"></i> 生成新 API 密钥</h3>
-      <div class="modal-body">
-        <div class="pwd-form-group">
-          <label for="akKeyName">密钥名称</label>
+  <div class="modal-bg" id="createKeyOverlay">
+    <div class="modal">
+      <h3><?php echo $ic('key', 18);?> 生成新 API 密钥</h3>
+      <div style="margin-top:12px">
+        <div class="field">
+          <label class="fl" for="akKeyName">密钥名称</label>
           <input type="text" id="akKeyName" placeholder="如：CLI 上传工具 / 个人博客" maxlength="100" required>
+          <div class="hint">名称用于区分不同用途的密钥，最多 100 字符。生成后明文仅展示一次。</div>
         </div>
-        <p style="font-size:0.84rem;color:var(--muted);margin-top:8px;">
-          <i class="mdi mdi-alert-circle-outline"></i> 名称用于区分不同用途的密钥，最多 100 字符。生成后明文仅展示一次，之后可点击列表中的复制按钮获取。
-        </p>
       </div>
-      <div class="modal-actions">
-        <button class="modal-btn cancel" id="akCreateCancel">取消</button>
-        <button class="modal-btn primary" id="akCreateConfirm"><i class="mdi mdi-check"></i> 生成</button>
+      <div class="mfoot">
+        <button class="btn" id="akCreateCancel" type="button">取消</button>
+        <button class="btn primary" id="akCreateConfirm" type="button"><?php echo $ic('check', 15);?> 生成</button>
       </div>
     </div>
   </div>
 
   <!-- 明文密钥展示弹窗（仅展示一次） -->
-  <div class="modal-overlay" id="plainKeyOverlay">
-    <div class="modal-box">
-      <h3 class="modal-title" style="color:var(--warning);"><i class="mdi mdi-alert"></i> 密钥已生成（仅展示一次）</h3>
-      <div class="modal-body">
-        <p style="color:var(--danger);font-size:0.88rem;margin-bottom:10px;">
-          <i class="mdi mdi-alert-circle"></i> 请立即复制保存；关闭后不再显示明文，可在列表中点击复制。
-        </p>
-        <div id="akPlainBox" class="ak-plain-key"></div>
-        <p style="font-size:0.84rem;color:var(--muted);margin-top:8px;">前缀：<span id="akPlainPrefix" style="font-family:var(--font-mono);color:var(--primary);font-weight:600;"></span></p>
+  <div class="modal-bg" id="plainKeyOverlay">
+    <div class="modal">
+      <h3><?php echo $ic('alert', 18);?> 密钥已生成（仅展示一次）</h3>
+      <div style="margin-top:10px">
+        <div class="warnbox" style="margin:0">请立即复制保存；关闭后不再显示明文，可在列表中点击复制。</div>
+        <div id="akPlainBox" class="code blk mono" style="margin-top:12px;word-break:break-all"></div>
+        <p class="small muted" style="margin-top:8px">前缀：<span id="akPlainPrefix" class="mono" style="color:var(--brand-text);font-weight:700"></span></p>
       </div>
-      <div class="modal-actions">
-        <button class="modal-btn primary" id="akCopyBtn"><i class="mdi mdi-content-copy"></i> 复制密钥</button>
-        <button class="modal-btn confirm" id="akPlainClose">我已保存</button>
+      <div class="mfoot">
+        <button class="btn primary" id="akCopyBtn" type="button"><?php echo $ic('copy', 15);?> 复制密钥</button>
+        <button class="btn" id="akPlainClose" type="button">我已保存</button>
       </div>
     </div>
   </div>
 
   <!-- 图片查看器 -->
-  <div class="viewer-overlay" id="viewerOverlay">
-    <button class="viewer-close" id="viewerClose"><i class="mdi mdi-close"></i></button>
-    <img class="viewer-img" id="viewerImg" src="" alt="">
-    <div class="viewer-info" id="viewerInfo"></div>
+  <div class="preview-bg" id="viewerOverlay">
+    <button class="viewer-close" id="viewerClose" type="button" aria-label="关闭"><?php echo $ic('x', 18);?></button>
+    <div>
+      <img class="viewer-img" id="viewerImg" alt="">
+      <div class="cap" id="viewerInfo"></div>
+    </div>
   </div>
 <script>
 // ===== 全局配置 =====
@@ -1079,6 +731,11 @@ var csrfToken = <?php echo json_encode($csrfToken);?>;
 var isSuperAdmin = <?php echo $isSuperAdmin ? 'true' : 'false';?>;
 var username = <?php echo json_encode($username);?>;
 
+// ===== 图标（复用 assets/js/ui3.js 的内联 SVG 图标集） =====
+function ic(name, size, cls){
+  var h = window.UI3.icon(name, size);
+  return cls ? h.replace('class="ic"', 'class="ic ' + cls + '"') : h;
+}
 // ===== 全局工具 =====
 function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML;}
 // 复制联系邮箱到剪贴板
@@ -1086,13 +743,13 @@ function copyContactEmail(email) {
   var icon = event.currentTarget.querySelector('.contact-copy-icon');
   if (navigator.clipboard) {
     navigator.clipboard.writeText(email).then(function() {
-      if (icon) { icon.className = 'mdi mdi-check contact-copy-icon'; }
-      setTimeout(function() { if (icon) { icon.className = 'mdi mdi-content-copy contact-copy-icon'; } }, 1500);
+      if (icon) { icon.innerHTML = ic('check', 14); }
+      setTimeout(function() { if (icon) { icon.innerHTML = ic('copy', 14); } }, 1500);
     });
   } else {
     var ta = document.createElement('textarea');
     ta.value = email; document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); if (icon) { icon.className = 'mdi mdi-check contact-copy-icon'; } setTimeout(function() { if (icon) { icon.className = 'mdi mdi-content-copy contact-copy-icon'; } }, 1500); } catch(e) {}
+    try { document.execCommand('copy'); if (icon) { icon.innerHTML = ic('check', 14); } setTimeout(function() { if (icon) { icon.innerHTML = ic('copy', 14); } }, 1500); } catch(e) {}
     document.body.removeChild(ta);
   }
 }
@@ -1117,24 +774,20 @@ function formatDate(str){
   return str.replace('T',' ').substring(0,16);
 }
 
-// ===== 自定义通知 =====
-function notify(msg, type){
-  type = type || 'info';
-  var icons = {success:'mdi-check-circle',error:'mdi-alert-circle',warning:'mdi-alert',info:'mdi-information'};
-  var el = document.createElement('div');
-  el.className = 'notif ' + type;
-  el.innerHTML = '<i class="mdi '+(icons[type]||icons.info)+'"></i><span>'+esc(msg)+'</span>';
-  document.getElementById('notifContainer').appendChild(el);
-  setTimeout(function(){
-    el.classList.add('notif-out');
-    setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 300);
-  }, 2800);
+// ===== 自定义通知（设计稿 #toast） =====
+function notify(msg){
+  var t = document.getElementById('toast');
+  if(!t){ t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._h);
+  t._h = setTimeout(function(){ t.classList.remove('show'); }, 2800);
 }
 
 // ===== 自定义确认框 =====
 function showConfirm(title, msg, confirmText){
   return new Promise(function(resolve){
-    document.getElementById('modalTitle').innerHTML = '<i class="mdi mdi-help-circle-outline"></i> ' + esc(title);
+    document.getElementById('modalTitle').innerHTML = ic('alert', 18) + ' ' + esc(title);
     document.getElementById('modalBody').textContent = msg;
     var confirmBtn = document.getElementById('modalConfirm');
     if(confirmText) confirmBtn.textContent = confirmText;
@@ -1154,15 +807,14 @@ function showConfirm(title, msg, confirmText){
 (function initTheme(){
   var saved = localStorage.getItem('theme') || 'light';
   document.documentElement.setAttribute('data-theme', saved);
-  var icon = document.querySelector('#themeToggle i');
-  if(icon) icon.className = saved === 'dark' ? 'mdi mdi-weather-sunny' : 'mdi mdi-weather-night';
+  document.getElementById('themeToggle').innerHTML = ic(saved === 'dark' ? 'sun' : 'moon', 15);
 })();
 document.getElementById('themeToggle').addEventListener('click', function(){
   var cur = document.documentElement.getAttribute('data-theme');
   var next = cur === 'dark' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', next);
   localStorage.setItem('theme', next);
-  this.querySelector('i').className = next === 'dark' ? 'mdi mdi-weather-sunny' : 'mdi mdi-weather-night';
+  this.innerHTML = ic(next === 'dark' ? 'sun' : 'moon', 15);
 });
 
 // ===== 时钟 =====
@@ -1421,23 +1073,24 @@ function renderFiles(){
   if(files.length === 0){
     fileListWrap.style.display = 'none';
     // 恢复拖拽区默认状态
-    document.getElementById('dropZoneTitle').textContent = '点击选择或拖拽图片到此处';
+    document.getElementById('dropZoneTitle').textContent = '拖拽图片到这里';
     document.getElementById('dropZoneSubtitle').style.display = '';
     var dzFileNames = document.getElementById('dropZoneFileNames');
     dzFileNames.style.display = 'none';
     dzFileNames.innerHTML = '';
-    document.getElementById('dropZoneIcon').querySelector('i').className = 'mdi mdi-cloud-upload-outline';
-    document.getElementById('browseBtn').innerHTML = '<i class="mdi mdi-folder-open-outline"></i> 浏览文件';
+    document.getElementById('dropZoneIcon').innerHTML = ic('upload', 27);
+    document.getElementById('browseBtn').innerHTML = ic('folder', 15) + ' 浏览文件';
   }
   else {
     fileListWrap.style.display = 'block';
     fileCountEl.textContent = files.length;
     var h = '';
     files.forEach(function(f, i){
-      h += '<div class="queue-item">' +
-        '<i class="mdi mdi-file-image file-icon"></i>' +
-        '<div class="queue-info"><div class="name">'+esc(f.name)+'</div><div class="meta">'+(f.size/1024).toFixed(1)+' KB</div></div>' +
-        '<button class="queue-cancel" data-idx="'+i+'"><i class="mdi mdi-close"></i></button></div>';
+      h += '<div class="qitem">' +
+        '<span class="thumb">' + ic('image', 20) + '</span>' +
+        '<div class="grow"><b class="small">'+esc(f.name)+'</b>' +
+        '<div class="small muted">'+(f.size/1024).toFixed(1)+' KB</div></div>' +
+        '<button class="btn sm queue-cancel" type="button" data-idx="'+i+'" aria-label="移除">' + ic('x', 14) + '</button></div>';
     });
     fileListEl.innerHTML = h;
     fileListEl.querySelectorAll('.queue-cancel').forEach(function(el){
@@ -1452,30 +1105,28 @@ function renderFiles(){
     var dzTitle = document.getElementById('dropZoneTitle');
     var dzSubtitle = document.getElementById('dropZoneSubtitle');
     var dzFileNames2 = document.getElementById('dropZoneFileNames');
-    var dzIcon = document.getElementById('dropZoneIcon').querySelector('i');
+    var dzIcon = document.getElementById('dropZoneIcon');
 
     if(files.length === 1){
       dzTitle.textContent = files[0].name;
       dzSubtitle.style.display = 'none';
-      dzIcon.className = 'mdi mdi-file-image-outline';
+      dzIcon.innerHTML = ic('image', 27);
     } else {
       dzTitle.textContent = '已选择 ' + files.length + ' 个文件';
       dzSubtitle.style.display = 'none';
-      dzIcon.className = 'mdi mdi-file-multiple-outline';
+      dzIcon.innerHTML = ic('grid', 27);
     }
-    document.getElementById('browseBtn').innerHTML = '<i class="mdi mdi-check-circle-outline"></i> 已选中文件';
+    document.getElementById('browseBtn').innerHTML = ic('check', 15) + ' 已选中文件';
 
     // 显示文件名列表（最多5个）
     var nameHtml = '';
     var showCount = Math.min(files.length, 5);
     for(var i = 0; i < showCount; i++){
       var size = (files[i].size / 1024).toFixed(1);
-      nameHtml += '<div style="font-size:12px;color:var(--text-muted);padding:2px 0;border-bottom:1px solid var(--border-2);">' +
-        '<i class="mdi mdi-image-outline" style="color:var(--primary);margin-right:4px;"></i>' + esc(files[i].name) +
-        ' <span style="color:var(--text-muted);">(' + size + ' KB)</span></div>';
+      nameHtml += '<div>' + esc(files[i].name) + ' <span>(' + size + ' KB)</span></div>';
     }
     if(files.length > 5){
-      nameHtml += '<div style="font-size:11px;color:var(--text-muted);padding:2px 0;">还有 ' + (files.length - 5) + ' 个文件...</div>';
+      nameHtml += '<div>还有 ' + (files.length - 5) + ' 个文件…</div>';
     }
     dzFileNames2.innerHTML = nameHtml;
     dzFileNames2.style.display = 'block';
@@ -1499,9 +1150,9 @@ async function clearFiles(){
 
 // ===== 拖拽/粘贴 =====
 dropZone.addEventListener('click', function(){ fileInput.click(); });
-dropZone.addEventListener('dragover', function(e){ e.preventDefault(); dropZone.classList.add('dragover'); });
-dropZone.addEventListener('dragleave', function(){ dropZone.classList.remove('dragover'); });
-dropZone.addEventListener('drop', function(e){ e.preventDefault(); dropZone.classList.remove('dragover'); if(e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+dropZone.addEventListener('dragover', function(e){ e.preventDefault(); dropZone.classList.add('over'); });
+dropZone.addEventListener('dragleave', function(){ dropZone.classList.remove('over'); });
+dropZone.addEventListener('drop', function(e){ e.preventDefault(); dropZone.classList.remove('over'); if(e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
 fileInput.addEventListener('change', function(e){ if(e.target.files.length) addFiles(e.target.files); });
 document.addEventListener('paste', function(e){
   var items = e.clipboardData && e.clipboardData.items; if(!items) return;
@@ -1528,7 +1179,7 @@ uploadBtn.addEventListener('click', function(){
 
   uploading = true;
   updateBtn();
-  btnIcon.className = 'mdi mdi-loading mdi-spin';
+  btnIcon.innerHTML = ic('refresh', 15, 'spin');
   btnLabel.textContent = '上传中...';
 
   resultWrap.style.display = 'none';
@@ -1632,7 +1283,7 @@ uploadBtn.addEventListener('click', function(){
       files = [];
       renderFiles();
       uploading = false;
-      btnIcon.className = 'mdi mdi-upload';
+      btnIcon.innerHTML = ic('upload', 15);
       btnLabel.textContent = '上传';
       uploadCountEl.textContent = '0';
       uploadBtn.disabled = true;
@@ -1655,11 +1306,12 @@ copyBtn.addEventListener('click', function(){
   var text = resultLinkText._allLinks || resultLinkText.value;
   if(!text){ notify('没有可复制的链接', 'warning'); return; }
   var origHTML = copyBtn.innerHTML;
-  copyBtn.innerHTML = '<i class="mdi mdi-check"></i> 已复制';
-  copyBtn.style.background = 'var(--success)';
+  copyBtn.innerHTML = ic('check', 14) + ' 已复制';
+  copyBtn.style.borderColor = 'var(--ok)';
+  copyBtn.style.color = 'var(--ok)';
   var doneFn = function(ok){
     notify(ok ? '链接已复制到剪贴板！' : '复制失败，请手动复制', ok ? 'success' : 'error');
-    setTimeout(function(){ copyBtn.innerHTML = origHTML; copyBtn.style.background = ''; }, 2000);
+    setTimeout(function(){ copyBtn.innerHTML = origHTML; copyBtn.style.borderColor = ''; copyBtn.style.color = ''; }, 2000);
   };
   try {
     if(navigator.clipboard && navigator.clipboard.writeText){
@@ -1713,17 +1365,19 @@ function loadImages(page){
   var url = '../api/user_api.php?action=images&page='+currentPage+'&per_page=20&_t='+Date.now();
   if(isSuperAdmin && filterUserId > 0) url += '&user_id='+filterUserId;
 
-  galleryGrid.innerHTML = '<div class="gallery-empty"><div class="icon"><i class="mdi mdi-loading mdi-spin"></i></div><div class="title">加载中...</div></div>';
+  galleryGrid.innerHTML = '<div class="empty" style="grid-column:1/-1">' + ic('refresh', 18, 'spin') + '<div>加载中...</div></div>';
 
   fetch(url)
     .then(function(r){ return r.json(); })
     .then(function(d){
       if(d.code !== 0){
-        galleryGrid.innerHTML = '<div class="gallery-empty"><div class="icon"><i class="mdi mdi-alert-circle-outline"></i></div><div class="title">加载失败</div><div class="desc">'+esc(d.msg||'')+'</div></div>';
+        galleryGrid.innerHTML = '<div class="empty" style="grid-column:1/-1">' + ic('alert', 42) + '<div>加载失败</div><div class="small">'+esc(d.msg||'')+'</div></div>';
         return;
       }
       totalImages = d.total || 0;
       totalPages = d.total_pages || 1;
+      var totalEl = document.getElementById('galleryTotal');
+      if(totalEl) totalEl.textContent = '共 ' + totalImages + ' 张';
 
       // 填充用户筛选器
       if(isSuperAdmin && d.users && d.users.length > 0){
@@ -1746,7 +1400,7 @@ function loadImages(page){
       }
 
       if(images.length === 0){
-        galleryGrid.innerHTML = '<div class="gallery-empty"><div class="icon"><i class="mdi mdi-image-off-outline"></i></div><div class="title">暂无图片</div><div class="desc">上传你的第一张图片吧</div></div>';
+        galleryGrid.innerHTML = '<div class="empty" style="grid-column:1/-1">' + ic('image', 42) + '<div>暂无图片，去首页上传第一张吧。</div></div>';
         pagination.innerHTML = '';
         return;
       }
@@ -1756,24 +1410,24 @@ function loadImages(page){
         var previewUrl = getPreviewUrl(img.url);
         var thumb = escAttr(safeUrl(previewUrl));
         var fullUrl = escAttr(safeUrl(img.url));
-        html += '<div class="img-card" data-id="'+img.id+'">' +
-          '<div class="img-thumb">' +
-            '<img src="'+thumb+'" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'\';">' +
-            '<i class="mdi mdi-file-image placeholder" style="display:none;"></i>' +
-            '<div class="img-overlay">' +
-              '<button class="overlay-btn copy" data-url="'+fullUrl+'" title="复制链接"><i class="mdi mdi-content-copy"></i></button>' +
-              '<a class="overlay-btn view" href="'+fullUrl+'" target="_blank" rel="noopener" title="新窗口打开"><i class="mdi mdi-open-in-new"></i></a>' +
-              '<button class="overlay-btn view" data-view="'+fullUrl+'" data-name="'+escAttr(img.filename)+'" title="预览"><i class="mdi mdi-eye-outline"></i></button>' +
-              '<button class="overlay-btn delete" data-id="'+img.id+'" data-name="'+escAttr(img.filename)+'" title="删除"><i class="mdi mdi-trash-can-outline"></i></button>' +
+        html += '<div class="imgcard" data-id="'+img.id+'">' +
+          '<div class="thumb" data-view="'+fullUrl+'" data-name="'+escAttr(img.filename)+'">' +
+            '<img src="'+thumb+'" alt="'+escAttr(img.filename)+'" loading="lazy" onerror="this.style.display=\'none\';this.parentNode.querySelector(\'.ph\').style.display=\'grid\';">' +
+            '<span class="ph">' + ic('image', 34) + '</span>' +
+            (img.api_type ? '<span class="tag st">'+esc(img.api_type)+'</span>' : '') +
+            '<div class="veil">' +
+              '<button class="overlay-btn copy" type="button" data-url="'+fullUrl+'" title="复制链接" aria-label="复制链接">' + ic('copy', 17) + '</button>' +
+              '<a class="overlay-btn view btnv" href="'+fullUrl+'" target="_blank" rel="noopener" title="新窗口打开" aria-label="新窗口打开" onclick="event.stopPropagation()">' + ic('ext', 17) + '</a>' +
+              '<button class="overlay-btn view" type="button" data-view="'+fullUrl+'" data-name="'+escAttr(img.filename)+'" title="预览" aria-label="预览">' + ic('eye', 17) + '</button>' +
+              '<button class="overlay-btn delete" type="button" data-id="'+img.id+'" data-name="'+escAttr(img.filename)+'" title="删除" aria-label="删除">' + ic('trash', 17) + '</button>' +
             '</div>' +
           '</div>' +
-          '<div class="img-meta">' +
+          '<div class="meta">' +
             '<div class="name" title="'+escAttr(img.filename)+'">'+esc(img.filename)+'</div>' +
-            '<div class="info">' +
-              (isSuperAdmin ? '<span><i class="mdi mdi-account-outline"></i>'+esc(img.username||'匿名')+'</span>' : '') +
-              '<span><i class="mdi mdi-file-outline"></i>'+formatSize(img.size)+'</span>' +
-              (img.api_type ? '<span class="api-tag">'+esc(img.api_type)+'</span>' : '') +
-              '<span><i class="mdi mdi-clock-outline"></i>'+formatDate(img.created_at)+'</span>' +
+            '<div class="sub">' +
+              (isSuperAdmin ? '<span>' + ic('user', 13) + esc(img.username||'匿名') + '</span>' : '') +
+              '<span>' + ic('image', 13) + formatSize(img.size) + '</span>' +
+              '<span>' + ic('info', 13) + formatDate(img.created_at) + '</span>' +
             '</div>' +
           '</div>' +
         '</div>';
@@ -1783,10 +1437,10 @@ function loadImages(page){
 
       // 绑定事件
       galleryGrid.querySelectorAll('.overlay-btn.copy').forEach(function(btn){
-        btn.addEventListener('click', function(){ copyToClipboard(this.dataset.url); });
+        btn.addEventListener('click', function(e){ e.stopPropagation(); copyToClipboard(this.dataset.url); });
       });
       galleryGrid.querySelectorAll('.overlay-btn.delete').forEach(function(btn){
-        btn.addEventListener('click', function(){ handleDeleteImage(this.dataset.id, this.dataset.name); });
+        btn.addEventListener('click', function(e){ e.stopPropagation(); handleDeleteImage(this.dataset.id, this.dataset.name); });
       });
       galleryGrid.querySelectorAll('[data-view]').forEach(function(btn){
         btn.addEventListener('click', function(){
@@ -1795,7 +1449,7 @@ function loadImages(page){
       });
     })
     .catch(function(err){
-      galleryGrid.innerHTML = '<div class="gallery-empty"><div class="icon"><i class="mdi mdi-alert-circle-outline"></i></div><div class="title">网络错误</div><div class="desc">请稍后重试</div></div>';
+      galleryGrid.innerHTML = '<div class="empty" style="grid-column:1/-1">' + ic('alert', 42) + '<div>网络错误</div><div class="small">请稍后重试</div></div>';
     });
 }
 
@@ -1803,22 +1457,22 @@ function loadImages(page){
 function renderPagination(){
   if(totalPages <= 1){ pagination.innerHTML = ''; return; }
   var html = '';
-  html += '<button class="page-btn" '+(currentPage<=1?'disabled':'')+' data-page="'+(currentPage-1)+'"><i class="mdi mdi-chevron-left"></i></button>';
+  html += '<button class="page-btn" type="button" '+(currentPage<=1?'disabled':'')+' data-page="'+(currentPage-1)+'">上一页</button>';
   var start = Math.max(1, currentPage - 2);
   var end = Math.min(totalPages, currentPage + 2);
   if(start > 1){
-    html += '<button class="page-btn" data-page="1">1</button>';
-    if(start > 2) html += '<span class="page-info">...</span>';
+    html += '<button class="page-btn" type="button" data-page="1">1</button>';
+    if(start > 2) html += '<span class="page-info">…</span>';
   }
   for(var i = start; i <= end; i++){
-    html += '<button class="page-btn '+(i===currentPage?'active':'')+'" data-page="'+i+'">'+i+'</button>';
+    html += '<button class="page-btn '+(i===currentPage?'active':'')+'" type="button" data-page="'+i+'">'+i+'</button>';
   }
   if(end < totalPages){
-    if(end < totalPages-1) html += '<span class="page-info">...</span>';
-    html += '<button class="page-btn" data-page="'+totalPages+'">'+totalPages+'</button>';
+    if(end < totalPages-1) html += '<span class="page-info">…</span>';
+    html += '<button class="page-btn" type="button" data-page="'+totalPages+'">'+totalPages+'</button>';
   }
-  html += '<button class="page-btn" '+(currentPage>=totalPages?'disabled':'')+' data-page="'+(currentPage+1)+'"><i class="mdi mdi-chevron-right"></i></button>';
-  html += '<span class="page-info">'+currentPage+' / '+totalPages+' 页</span>';
+  html += '<button class="page-btn" type="button" '+(currentPage>=totalPages?'disabled':'')+' data-page="'+(currentPage+1)+'">下一页</button>';
+  html += '<span class="page-info">第 '+currentPage+' / '+totalPages+' 页</span>';
   pagination.innerHTML = html;
   pagination.querySelectorAll('.page-btn').forEach(function(btn){
     btn.addEventListener('click', function(){
@@ -1880,12 +1534,12 @@ function openViewer(url, name){
 }
 document.getElementById('viewerClose').addEventListener('click', function(){
   document.getElementById('viewerOverlay').classList.remove('show');
-  document.getElementById('viewerImg').src = '';
+  document.getElementById('viewerImg').removeAttribute('src');
 });
 document.getElementById('viewerOverlay').addEventListener('click', function(e){
   if(e.target === this){
     this.classList.remove('show');
-    document.getElementById('viewerImg').src = '';
+    document.getElementById('viewerImg').removeAttribute('src');
   }
 });
 
@@ -1921,6 +1575,12 @@ document.getElementById('viewerOverlay').addEventListener('click', function(e){
     closeMenu();
     document.getElementById('pwdModalOverlay').classList.add('show');
   });
+  var profilePwdBtn = document.getElementById('profileChangePwdBtn');
+  if(profilePwdBtn){
+    profilePwdBtn.addEventListener('click', function(){
+      document.getElementById('pwdModalOverlay').classList.add('show');
+    });
+  }
   document.getElementById('menuLogout').addEventListener('click', function(){
     closeMenu();
     showConfirm('退出登录', '确定要退出当前账号吗？退出后需要重新登录。', '退出登录').then(function(ok){
@@ -1950,7 +1610,7 @@ document.getElementById('viewerOverlay').addEventListener('click', function(e){
 
     var origHTML = saveBtn.innerHTML;
     saveBtn.disabled = true;
-    saveBtn.innerHTML = '<i class="mdi mdi-loading mdi-spin"></i> 保存中...';
+    saveBtn.innerHTML = ic('refresh', 15, 'spin') + ' 保存中...';
 
     var fd = new FormData();
     fd.append('username', username);
@@ -2017,7 +1677,7 @@ document.getElementById('pwdConfirm').addEventListener('click', function(){
   var btn = this;
   var origHTML = btn.innerHTML;
   btn.disabled = true;
-  btn.innerHTML = '<i class="mdi mdi-loading mdi-spin"></i> 提交中...';
+  btn.innerHTML = ic('refresh', 15, 'spin') + ' 提交中...';
 
   var fd = new FormData();
   fd.append('old_password', oldPwd);
@@ -2066,11 +1726,11 @@ if(isSuperAdmin){
 
 // ===== 刷新按钮 =====
 document.getElementById('refreshGallery').addEventListener('click', function(){
-  var icon = this.querySelector('i');
-  icon.classList.add('mdi-spin');
+  var icon = this.querySelector('svg');
+  if(icon) icon.classList.add('spin');
   loadImages(currentPage);
   loadStats();
-  setTimeout(function(){ icon.classList.remove('mdi-spin'); }, 800);
+  setTimeout(function(){ if(icon) icon.classList.remove('spin'); }, 800);
 });
 
 // ===== 事件绑定 =====
@@ -2117,14 +1777,14 @@ function loadPackageInfo(){
       }
 
       // 等级徽章
-      badgeEl.className = 'pkg-level-badge';
+      badgeEl.className = 'tag';
       if(info.is_expired){
-        badgeEl.classList.add('expired');
+        badgeEl.classList.add('bad');
         badgeEl.textContent = '已过期';
       } else if(info.level > 0){
+        badgeEl.classList.add('blue');
         badgeEl.textContent = 'VIP' + info.level;
       } else {
-        badgeEl.classList.add('free');
         badgeEl.textContent = '免费版';
       }
 
@@ -2132,12 +1792,11 @@ function loadPackageInfo(){
       if(statusBadge){
         if(info.is_expired){
           statusBadge.style.display = '';
-          statusBadge.style.background = 'rgba(255,71,87,0.1)';
-          statusBadge.style.color = 'var(--danger)';
-          statusBadge.style.borderColor = 'rgba(255,71,87,0.15)';
+          statusBadge.className = 'tag bad';
           statusBadge.textContent = '套餐已过期';
         } else if(info.level > 0){
           statusBadge.style.display = '';
+          statusBadge.className = 'tag ok';
           statusBadge.textContent = '生效中';
         } else {
           statusBadge.style.display = 'none';
@@ -2150,7 +1809,7 @@ function loadPackageInfo(){
       } else if(info.expire_time){
         var expStr = formatDate(info.expire_time);
         if(info.is_expired){
-          expireTextEl.innerHTML = '到期时间：' + esc(expStr) + ' <span class="expired-warn">已过期，请兑换续期</span>';
+          expireTextEl.innerHTML = '到期时间：' + esc(expStr) + ' <span class="tag bad">已过期，请兑换续期</span>';
         } else {
           expireTextEl.textContent = '到期时间：' + expStr;
         }
@@ -2172,12 +1831,12 @@ function loadPackageInfo(){
       document.getElementById('pkgStorageTotal').textContent = isUnlimited ? '总量 无限制' : '总量 ' + formatSize(limit);
 
       var fillEl = document.getElementById('pkgStorageFill');
-      fillEl.className = 'pkg-progress-fill';
+      fillEl.className = '';
       if(isUnlimited){
         fillEl.style.width = '100%';
       } else {
         if(pct >= 90){
-          fillEl.classList.add('full');
+          fillEl.classList.add('bad');
         } else if(pct >= 70){
           fillEl.classList.add('warn');
         }
@@ -2193,10 +1852,10 @@ function loadPackageInfo(){
         sideFill.style.width = isUnlimited ? '100%' : Math.max(pct, 4) + '%';
       }
       if(sideTag){
-        if(isUnlimited){ sideTag.textContent = '无限'; sideTag.style.background = ''; sideTag.style.color = ''; }
-        else if(pct >= 90){ sideTag.textContent = '已满'; sideTag.style.background = 'rgba(255,71,87,0.12)'; sideTag.style.color = 'var(--danger)'; }
-        else if(pct >= 70){ sideTag.textContent = '紧张'; sideTag.style.background = 'rgba(255,166,0,0.12)'; sideTag.style.color = 'var(--warning)'; }
-        else { sideTag.textContent = '正常'; sideTag.style.background = ''; sideTag.style.color = ''; }
+        if(isUnlimited){ sideTag.textContent = '无限'; sideTag.style.color = ''; }
+        else if(pct >= 90){ sideTag.textContent = '已满'; sideTag.style.color = 'var(--bad)'; }
+        else if(pct >= 70){ sideTag.textContent = '紧张'; sideTag.style.color = 'var(--warn)'; }
+        else { sideTag.textContent = '正常'; sideTag.style.color = ''; }
       }
       if(sideUsed){ sideUsed.textContent = '已用 ' + formatSize(used); }
       if(sideTotal){ sideTotal.textContent = isUnlimited ? '上限 无限制' : '上限 ' + formatSize(limit); }
@@ -2211,7 +1870,7 @@ document.getElementById('redeemBtn').addEventListener('click', function(){
   var btn = this;
   var origHTML = btn.innerHTML;
   btn.disabled = true;
-  btn.innerHTML = '<i class="mdi mdi-loading mdi-spin"></i> 兑换中...';
+  btn.innerHTML = ic('refresh', 15, 'spin') + ' 兑换中...';
 
   var fd = new FormData();
   fd.append('code', code);
@@ -2276,48 +1935,45 @@ var akCurrentPlain = '';
 
 function akLoadList(){
   var c = document.getElementById('akListContainer');
-  c.innerHTML = '<div style="text-align:center;padding:32px;color:var(--text-muted);"><i class="mdi mdi-loading mdi-spin"></i> 加载中...</div>';
+  c.innerHTML = '<div class="empty">' + ic('refresh', 18, 'spin') + ' 加载中...</div>';
   fetch('../api/api_keys.php?action=list&_t='+Date.now())
     .then(function(r){return r.json();})
     .then(function(res){
-      if(res.code !== 0){ c.innerHTML = '<div style="text-align:center;padding:24px;color:var(--danger);">'+esc(res.msg)+'</div>'; return; }
+      if(res.code !== 0){ c.innerHTML = '<div class="warnbox">'+esc(res.msg)+'</div>'; return; }
       akRenderList(res.data || []);
     })
-    .catch(function(){ c.innerHTML = '<div style="text-align:center;padding:24px;color:var(--danger);">网络错误</div>'; });
+    .catch(function(){ c.innerHTML = '<div class="warnbox">网络错误</div>'; });
 }
 
 function akRenderList(list){
   var c = document.getElementById('akListContainer');
   if(!list || list.length === 0){
-    c.innerHTML = '<div class="gallery-empty"><div class="icon"><i class="mdi mdi-key-remove"></i></div><div class="title">暂无 API 密钥</div><div class="desc">点击上方「生成新密钥」按钮创建</div></div>';
+    c.innerHTML = '<div class="empty">' + ic('key', 42) + '<div>暂无 API 密钥，点击右上角生成。</div></div>';
     return;
   }
   var html = '';
   list.forEach(function(k){
     var isOn = k.status===1;
     var stHtml = isOn
-      ? '<span class="ak-status on"><i class="mdi mdi-check-circle"></i> 启用</span>'
-      : '<span class="ak-status off"><i class="mdi mdi-close-circle"></i> 禁用</span>';
-    var toggleIcon = isOn?'mdi-pause':'mdi-play';
-    var toggleTitle = isOn?'禁用':'启用';
-    var toggleClass = isOn?'':'danger';
-    html += '<div class="ak-item">'
-      + '<div class="ak-icon"><i class="mdi mdi-key-variant"></i></div>'
-      + '<div class="ak-info">'
-      + '  <div class="ak-name">'+esc(k.name)+'</div>'
-      + '  <div class="ak-meta">'+esc(k.key_prefix)+'</div>'
-      + '  <div class="ak-time"><i class="mdi mdi-clock-outline"></i> 创建 '+esc(k.created_at||'-')+' · 使用 '+(k.last_used_at?esc(k.last_used_at):'未使用')+'</div>'
+      ? '<span class="tag ok">' + ic('check', 13) + ' 启用</span>'
+      : '<span class="tag bad">' + ic('x', 13) + ' 停用</span>';
+    var toggleTitle = isOn?'停用':'启用';
+    html += '<div class="setrow">'
+      + '<span class="avatar" style="width:38px;height:38px;border-radius:8px">' + ic('key', 18) + '</span>'
+      + '<div class="grow">'
+      + '  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>'+esc(k.name)+'</b>'+stHtml+'</div>'
+      + '  <div class="mono muted">'+esc(k.key_prefix)+'••••••••</div>'
+      + '  <div class="small muted">创建 '+esc(k.created_at||'-')+' · 最后使用 '+(k.last_used_at?esc(k.last_used_at):'未使用')+'</div>'
       + '</div>'
-      + stHtml
-      + '<div class="ak-actions">'
-      + '  <button onclick="akCopyExisting('+k.id+')" title="复制密钥"><i class="mdi mdi-content-copy"></i></button>'
-      + '  <button onclick="akRegen('+k.id+')" title="重新生成"><i class="mdi mdi-refresh"></i></button>'
-      + '  <button onclick="akToggle('+k.id+','+k.status+')" title="'+toggleTitle+'"><i class="mdi '+toggleIcon+'"></i></button>'
-      + '  <button class="danger" onclick="akDelete('+k.id+')" title="删除"><i class="mdi mdi-delete"></i></button>'
+      + '<div class="kacts">'
+      + '  <button class="btn sm" type="button" onclick="akCopyExisting('+k.id+')" title="复制密钥">' + ic('copy', 14) + ' 复制</button>'
+      + '  <button class="btn sm" type="button" onclick="akRegen('+k.id+')" title="重新生成">' + ic('refresh', 14) + ' 重生成</button>'
+      + '  <button class="btn sm" type="button" onclick="akToggle('+k.id+','+k.status+')" title="'+toggleTitle+'">'+toggleTitle+'</button>'
+      + '  <button class="btn sm danger" type="button" onclick="akDelete('+k.id+')" title="删除">删除</button>'
       + '</div>'
       + '</div>';
   });
-  c.innerHTML = html;
+  c.innerHTML = '<div class="listcard kwrap">' + html + '</div>';
 }
 
 function akOpenCreate(){
@@ -2331,21 +1987,21 @@ document.getElementById('akCreateConfirm').addEventListener('click', function(){
   if(name === ''){ notify('请输入密钥名称', 'warning'); return; }
   if(name.length > 100){ notify('名称不能超过 100 字符', 'warning'); return; }
   var btn = document.getElementById('akCreateConfirm');
-  btn.disabled = true; btn.innerHTML = '<i class="mdi mdi-loading mdi-spin"></i> 生成中';
+  btn.disabled = true; btn.innerHTML = ic('refresh', 15, 'spin') + ' 生成中';
   var fd = new FormData();
   fd.append('csrf_token', csrfToken);
   fd.append('name', name);
   fetch('../api/api_keys.php?action=create', {method:'POST', body:fd})
     .then(function(r){return r.json();})
     .then(function(res){
-      btn.disabled = false; btn.innerHTML = '<i class="mdi mdi-check"></i> 生成';
+      btn.disabled = false; btn.innerHTML = ic('check', 15) + ' 生成';
       if(res.code !== 0){ notify(res.msg, 'error'); return; }
       akHideOverlay('createKeyOverlay');
       akShowPlain(res.api_key, res.key_prefix);
       akLoadList();
       notify('密钥已生成，请立即复制保存', 'success');
     })
-    .catch(function(){ btn.disabled = false; btn.innerHTML = '<i class="mdi mdi-check"></i> 生成'; notify('网络错误', 'error'); });
+    .catch(function(){ btn.disabled = false; btn.innerHTML = ic('check', 15) + ' 生成'; notify('网络错误', 'error'); });
 });
 
 function akShowPlain(plain, prefix){

@@ -211,130 +211,117 @@ if(isset($_POST['action'])) {
 <script>(function(){try{var t=localStorage.getItem('admin_theme')||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>套餐管理 - <?php echo $lang->admin->title;?></title>
-<link rel="stylesheet" href="style/css/admin.css?v=20261208b">
-<style>html,body{height:100%;margin:0}body{overflow:auto}.admin-content{padding:16px 28px!important}</style>
+<link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261214d">
 </head>
 <body>
 <?php echo icon_sprite(); ?>
-<div class="admin-content">
+<main class="main">
 
-  <div class="page-title">
-    <?php echo icon('package-variant-closed'); ?> 套餐管理
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Admin</span>
+      <h2>套餐管理</h2>
+    </div>
+    <span class="sp"></span>
+    <button type="button" class="btn primary" onclick="openCreate()"><?php echo icon('plus'); ?> 新增套餐</button>
   </div>
 
   <!-- 统计卡片 -->
-  <div class="row g-2 mb-2">
-    <div class="col-md-4">
-      <div class="stat-card">
-        <div class="stat-icon blue"><?php echo icon('package-variant'); ?></div>
-        <div class="stat-info">
-          <div class="stat-label">套餐总数</div>
-          <div class="stat-value" id="statTotal">0</div>
-        </div>
-      </div>
+  <div class="kpis kpis-3">
+    <div class="kpi">
+      <div class="lab">套餐总数 <?php echo icon('package-variant'); ?></div>
+      <b id="statTotal">0</b>
+      <div class="sub">当前在售套餐</div>
     </div>
-    <div class="col-md-4">
-      <div class="stat-card">
-        <div class="stat-icon green"><?php echo icon('star-circle'); ?></div>
-        <div class="stat-info">
-          <div class="stat-label">默认套餐</div>
-          <div class="stat-value" id="statDefault">0</div>
-        </div>
-      </div>
+    <div class="kpi">
+      <div class="lab">默认套餐 <?php echo icon('star-circle'); ?></div>
+      <b id="statDefault">0</b>
+      <div class="sub">新用户注册自动获得</div>
     </div>
-    <div class="col-md-4">
-      <div class="stat-card">
-        <div class="stat-icon orange"><?php echo icon('crown'); ?></div>
-        <div class="stat-info">
-          <div class="stat-label">VIP套餐数</div>
-          <div class="stat-value" id="statVip">0</div>
-        </div>
-      </div>
+    <div class="kpi">
+      <div class="lab">VIP套餐数 <?php echo icon('crown'); ?></div>
+      <b id="statVip">0</b>
+      <div class="sub">等级权重 &gt; 0</div>
     </div>
   </div>
 
   <!-- 套餐列表 -->
-  <div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center">
-      <div class="card-title"><?php echo icon('package-variant-closed'); ?> 套餐列表</div>
-      <button type="button" class="btn btn-primary btn-sm" onclick="openCreate()"><?php echo icon('plus'); ?> 新增套餐</button>
-    </div>
-    <div class="card-body p-0">
-      <div class="table-responsive">
-        <table class="table table-hover">
-          <thead>
-            <tr>
-              <th style="width:60px;">ID</th>
-              <th>套餐名称</th>
-              <th style="width:100px;">等级</th>
-              <th style="width:120px;">存储大小</th>
-              <th style="width:100px;">有效天数</th>
-              <th style="width:140px;">绑定分组</th>
-              <th style="width:90px;">默认</th>
-              <th style="width:120px;">操作</th>
-            </tr>
-          </thead>
-          <tbody id="pkgTableBody">
-            <tr><td colspan="8" class="text-center text-muted py-5"><?php echo icon('loading', 'icon-spin'); ?> 加载中...</td></tr>
-          </tbody>
-        </table>
-      </div>
+  <div class="toolbar">
+    <span class="small muted grow">改套餐后同步官网套餐卡与用户中心套餐中心；等级权重须唯一。</span>
+  </div>
+
+  <div class="listcard">
+    <div class="table-scroll">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>套餐名称</th>
+            <th>等级</th>
+            <th>存储大小</th>
+            <th>有效天数</th>
+            <th>绑定分组</th>
+            <th>默认</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="pkgTableBody">
+          <tr><td colspan="8"><div class="empty"><?php echo icon('loading'); ?><div>加载中…</div></div></td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 
-</div>
+</main>
 
 <!-- 新增/编辑套餐 Modal -->
-<div class="modal fade" id="pkgModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="pkgModalTitle"><?php echo icon('package-plus'); ?> 新增套餐</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+<div class="modal-bg" id="pkgModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pkgModalTitle">
+    <h3 id="pkgModalTitle"><?php echo icon('package-plus'); ?> 新增套餐</h3>
+    <p class="small muted">套餐决定用户的存储配额、有效天数与可用图床接口范围。</p>
+    <form id="pkgForm">
+      <input type="hidden" id="pkgId">
+      <div class="formgrid">
+        <div class="field">
+          <label class="fl" for="pkgName">套餐名称</label>
+          <input type="text" id="pkgName" placeholder="如：免费版、VIP月卡" maxlength="64" required>
+        </div>
+        <div class="field">
+          <label class="fl" for="pkgLevel">等级权重</label>
+          <input type="number" id="pkgLevel" min="0" step="1" placeholder="0=免费版，数字越大等级越高" required>
+          <div class="hint">VIP(N) 继承所有 ≤N 等级套餐的接口权限</div>
+        </div>
+        <div class="field">
+          <label class="fl" for="pkgStorage">存储大小 (MB)</label>
+          <input type="number" id="pkgStorage" min="-1" step="1" placeholder="如：100 表示 100MB，-1 表示无限制" required>
+        </div>
+        <div class="field">
+          <label class="fl" for="pkgDays">有效天数</label>
+          <input type="number" id="pkgDays" min="0" step="1" placeholder="0=永久有效" required>
+        </div>
+        <div class="field full">
+          <label class="fl" for="pkgGroup">绑定接口分组</label>
+          <select id="pkgGroup">
+            <option value="0">不绑定分组</option>
+          </select>
+          <div class="hint">用户使用该套餐时只能上传到已绑定分组的接口</div>
+        </div>
       </div>
-      <div class="modal-body">
-        <form id="pkgForm">
-          <input type="hidden" id="pkgId">
-          <div class="mb-3">
-            <label class="form-label">套餐名称</label>
-            <input type="text" class="form-control" id="pkgName" placeholder="如：免费版、VIP月卡" maxlength="64" required>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">等级权重</label>
-            <input type="number" class="form-control" id="pkgLevel" min="0" step="1" placeholder="0=免费版，数字越大等级越高" required>
-            <small class="text-muted">VIP(N) 继承所有 ≤N 等级套餐的接口权限</small>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">存储大小 (MB)</label>
-            <input type="number" class="form-control" id="pkgStorage" min="-1" step="1" placeholder="如：100 表示 100MB，-1 表示无限制" required>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">有效天数</label>
-            <input type="number" class="form-control" id="pkgDays" min="0" step="1" placeholder="0=永久有效" required>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">绑定接口分组</label>
-            <select class="form-select" id="pkgGroup">
-              <option value="0">不绑定分组</option>
-            </select>
-            <small class="text-muted">用户使用该套餐时只能上传到已绑定分组的接口</small>
-          </div>
-          <div class="mb-0">
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" id="pkgIsDefault">
-              <label class="form-label mb-0" for="pkgIsDefault">设为默认套餐</label>
-            </div>
-            <small class="text-muted">新注册用户将自动获得默认套餐</small>
-          </div>
-        </form>
+      <div class="setrow">
+        <div class="grow">
+          <h4>设为默认套餐</h4>
+          <p>新注册用户将自动获得默认套餐；系统须至少保留一个默认套餐。</p>
+        </div>
+        <label class="switch"><input type="checkbox" id="pkgIsDefault"><i></i></label>
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
-        <button type="button" class="btn btn-primary" onclick="savePackage()"><?php echo icon('content-save'); ?> 保存</button>
+      <div class="mfoot">
+        <button type="button" class="btn" data-bs-dismiss="modal">取消</button>
+        <button type="button" class="btn primary" onclick="savePackage()"><?php echo icon('content-save'); ?> 保存</button>
       </div>
-    </div>
+    </form>
   </div>
 </div>
 
@@ -385,7 +372,7 @@ function toast(type, msg, timer){
 }
 
 function formatStorage(bytes){
-    if(bytes == -1) return '<span class="text-success">无限制</span>';
+    if(bytes == -1) return '<span class="tag ok">无限制</span>';
     if(bytes >= 1073741824){
         return (bytes / 1073741824).toFixed(2) + ' GB';
     }
@@ -393,7 +380,7 @@ function formatStorage(bytes){
 }
 
 function formatDays(days){
-    if(days == 0) return '<span class="text-muted">永久</span>';
+    if(days == 0) return '<span class="muted">永久</span>';
     return days + ' 天';
 }
 
@@ -430,36 +417,36 @@ function renderTable(data){
     var tbody = $('#pkgTableBody');
     tbody.empty();
     if(!data.packages || data.packages.length === 0){
-        tbody.append('<tr><td colspan="8" class="text-center text-muted py-5"><span style="font-size:48px;display:block;margin-bottom:8px;">'+eeIcon('package-variant-closed')+'</span>暂无套餐数据</td></tr>');
+        tbody.append('<tr><td colspan="8"><div class="empty">'+eeIcon('package-variant-closed')+'<div>暂无套餐数据</div></div></td></tr>');
         return;
     }
     $.each(data.packages, function(i, p){
         var levelBadge = p.level > 0
-            ? '<span class="badge-status" style="background:#fef3c7;color:#92400e;">'+eeIcon('crown-outline')+' LV' + p.level + '</span>'
-            : '<span class="badge-status" style="background:#e0f2fe;color:#075985;">'+eeIcon('account-outline')+' 免费版</span>';
+            ? '<span class="tag warn">'+eeIcon('crown-outline')+' LV' + p.level + '</span>'
+            : '<span class="tag blue">'+eeIcon('account-outline')+' 免费版</span>';
         var defaultBadge = p.is_default == 1
-            ? '<span class="badge-status badge-status-on">'+eeIcon('star')+' 默认</span>'
-            : '<span class="text-muted">—</span>';
-        var groupText = p.group_name ? escHtml(p.group_name) : '<span class="text-muted">未绑定</span>';
+            ? '<span class="tag ok">'+eeIcon('star')+' 默认</span>'
+            : '<span class="muted">—</span>';
+        var groupText = p.group_name ? escHtml(p.group_name) : '<span class="muted">未绑定</span>';
 
-        var actions = '<div class="btn-group btn-group-sm">';
-        actions += '<button type="button" class="btn btn-outline-primary act-edit-pkg" data-id="' + p.id + '" title="编辑">'+eeIcon('pencil')+'</button>';
+        var actions = '<div class="ops">';
+        actions += '<button type="button" class="btn sm act-edit-pkg" data-id="' + p.id + '" title="编辑">'+eeIcon('pencil')+' 编辑</button>';
         if(p.is_default == 1){
-            actions += '<button type="button" class="btn btn-outline-secondary" disabled title="默认套餐不可删除">'+eeIcon('delete')+'</button>';
+            actions += '<button type="button" class="btn sm" disabled title="默认套餐不可删除">'+eeIcon('delete')+' 删除</button>';
         } else {
-            actions += '<button type="button" class="btn btn-outline-danger act-delete-pkg" data-id="' + p.id + '" data-name="' + escHtml(p.name) + '" title="删除">'+eeIcon('delete')+'</button>';
+            actions += '<button type="button" class="btn sm danger act-delete-pkg" data-id="' + p.id + '" data-name="' + escHtml(p.name) + '" title="删除">'+eeIcon('delete')+' 删除</button>';
         }
         actions += '</div>';
 
         var row = '<tr>' +
-            '<td>' + p.id + '</td>' +
-            '<td><strong>' + escHtml(p.name) + '</strong></td>' +
-            '<td>' + levelBadge + '</td>' +
-            '<td>' + formatStorage(p.storage_limit) + '</td>' +
-            '<td>' + formatDays(p.days) + '</td>' +
-            '<td>' + groupText + '</td>' +
-            '<td>' + defaultBadge + '</td>' +
-            '<td>' + actions + '</td>' +
+            '<td data-l="ID" class="mono muted">' + p.id + '</td>' +
+            '<td data-l="套餐名称"><b>' + escHtml(p.name) + '</b></td>' +
+            '<td data-l="等级">' + levelBadge + '</td>' +
+            '<td data-l="存储大小">' + formatStorage(p.storage_limit) + '</td>' +
+            '<td data-l="有效天数">' + formatDays(p.days) + '</td>' +
+            '<td data-l="绑定分组">' + groupText + '</td>' +
+            '<td data-l="默认">' + defaultBadge + '</td>' +
+            '<td data-l="操作">' + actions + '</td>' +
             '</tr>';
         tbody.append(row);
     });

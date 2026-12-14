@@ -333,219 +333,167 @@ if(isset($_POST['action'])) {
 <script>(function(){try{var t=localStorage.getItem('admin_theme')||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>兑换码管理 - <?php echo $lang->admin->title;?></title>
-<link rel="stylesheet" href="style/css/admin.css?v=20261208b">
-<style>html,body{height:100%;margin:0}body{overflow:auto}.admin-content{padding:16px 28px!important}
-.detail-grid{display:flex;flex-direction:column}
-.detail-row{display:flex;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--color-border)}
-.detail-row:last-child{border-bottom:none}
-.detail-label{width:110px;flex-shrink:0;font-size:13px;color:var(--color-text-muted);font-weight:500}
-.detail-value{flex:1;font-size:14px;color:var(--color-text-primary);word-break:break-all}
-</style>
+<link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261214d">
 </head>
 <body>
 <?php echo icon_sprite(); ?>
-<div class="admin-content">
-
-  <div class="page-title">
-    <?php echo icon('ticket-percent-outline'); ?> 兑换码管理
+<main class="main">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Admin</span>
+      <h2>兑换码管理</h2>
+    </div>
+    <span class="sp"></span>
   </div>
 
-  <!-- 统计卡片 -->
-  <div class="row g-2 mb-2">
-    <div class="col-md-6 col-xl-3">
-      <div class="stat-card">
-        <div class="stat-icon blue"><?php echo icon('ticket-percent'); ?></div>
-        <div class="stat-info">
-          <div class="stat-label">兑换码总数</div>
-          <div class="stat-value" id="statTotal">0</div>
-        </div>
-      </div>
+  <!-- 统计 -->
+  <div class="kpis">
+    <div class="kpi">
+      <div class="lab">兑换码总数 <?php echo icon('ticket-percent'); ?></div>
+      <b id="statTotal">0</b>
+      <div class="sub">全部批次</div>
     </div>
-    <div class="col-md-6 col-xl-3">
-      <div class="stat-card">
-        <div class="stat-icon green"><?php echo icon('ticket-confirmation-outline'); ?></div>
-        <div class="stat-info">
-          <div class="stat-label">未使用</div>
-          <div class="stat-value" id="statUnused">0</div>
-        </div>
-      </div>
+    <div class="kpi">
+      <div class="lab">未使用 <?php echo icon('ticket-confirmation-outline'); ?></div>
+      <b id="statUnused">0</b>
+      <div class="sub">可正常兑换</div>
     </div>
-    <div class="col-md-6 col-xl-3">
-      <div class="stat-card">
-        <div class="stat-icon orange"><?php echo icon('check-decagram'); ?></div>
-        <div class="stat-info">
-          <div class="stat-label">已使用</div>
-          <div class="stat-value" id="statUsed">0</div>
-        </div>
-      </div>
+    <div class="kpi">
+      <div class="lab">已使用 <?php echo icon('check-decagram'); ?></div>
+      <b id="statUsed">0</b>
+      <div class="sub">已开通套餐</div>
     </div>
-    <div class="col-md-6 col-xl-3">
-      <div class="stat-card">
-        <div class="stat-icon red"><?php echo icon('clock-alert-outline'); ?></div>
-        <div class="stat-info">
-          <div class="stat-label">已过期</div>
-          <div class="stat-value" id="statExpired">0</div>
-        </div>
-      </div>
+    <div class="kpi">
+      <div class="lab">已过期 <?php echo icon('clock-alert-outline'); ?></div>
+      <b id="statExpired">0</b>
+      <div class="sub">超出有效期</div>
     </div>
   </div>
 
-  <!-- 筛选栏 -->
-  <div class="card">
-    <div class="card-body">
-      <div class="row g-2 align-items-end">
-        <div class="col-md-2">
-          <label class="form-label">状态</label>
-          <select class="form-select" id="filterSelect">
-            <option value="all">全部状态</option>
-            <option value="unused">未使用</option>
-            <option value="used">已使用</option>
-            <option value="expired">已过期</option>
-          </select>
-        </div>
-        <div class="col-md-3">
-          <label class="form-label">批次号</label>
-          <input type="text" class="form-control" id="batchInput" placeholder="输入批次号筛选" onkeydown="if(event.key==='Enter')loadCodes(1)">
-        </div>
-        <div class="col-md-2">
-          <button type="button" class="btn btn-primary w-100" onclick="loadCodes(1)"><?php echo icon('magnify'); ?> 搜索</button>
-        </div>
-        <div class="col-md-2">
-          <button type="button" class="btn btn-outline-secondary w-100" onclick="resetFilter()"><?php echo icon('refresh'); ?> 重置</button>
-        </div>
-        <div class="col-md-3 text-end">
-          <button type="button" class="btn btn-success" onclick="openGenerate()"><?php echo icon('plus-circle'); ?> 生成兑换码</button>
-          <button type="button" class="btn btn-outline-info" onclick="exportCodes()"><?php echo icon('download'); ?> 导出</button>
-        </div>
-      </div>
-      <div class="row g-2 mt-1">
-        <div class="col-12">
-          <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteBatch()"><?php echo icon('trash-can-outline'); ?> 按批次删除未使用</button>
-          <span class="text-muted" style="font-size:12px;margin-left:8px;">将删除上方「批次号」输入框中对应批次的未使用兑换码</span>
-        </div>
-      </div>
+  <!-- 筛选 -->
+  <div class="toolbar">
+    <select id="filterSelect" aria-label="状态" onchange="loadCodes(1)">
+      <option value="all">全部状态</option>
+      <option value="unused">未使用</option>
+      <option value="used">已使用</option>
+      <option value="expired">已过期</option>
+    </select>
+    <div class="grow">
+      <input type="search" id="batchInput" placeholder="批次号…" onkeydown="if(event.key==='Enter')loadCodes(1)">
     </div>
+    <button type="button" class="btn primary" onclick="loadCodes(1)"><?php echo icon('magnify'); ?> 搜索</button>
+    <button type="button" class="btn" onclick="resetFilter()"><?php echo icon('refresh'); ?> 重置</button>
+  </div>
+
+  <!-- 操作 / 批量 -->
+  <div class="toolbar">
+    <button type="button" class="btn" onclick="exportCodes()"><?php echo icon('download'); ?> 导出</button>
+    <button type="button" class="btn danger" onclick="deleteBatch()"><?php echo icon('trash-can-outline'); ?> 按批次删除未使用</button>
+    <button type="button" class="btn primary" onclick="openGenerate()"><?php echo icon('plus-circle'); ?> 生成兑换码</button>
+    <div id="batchBar" style="display:none;align-items:center;gap:10px;flex-wrap:wrap">
+      <span class="tag">已选 <strong id="selectedCount">0</strong> 项</span>
+      <button type="button" class="btn sm danger" onclick="batchDeleteSelected()"><?php echo icon('delete-sweep'); ?> 批量删除</button>
+      <button type="button" class="btn sm" onclick="clearSelection()"><?php echo icon('close'); ?> 取消选择</button>
+    </div>
+    <span class="small muted">「按批次删除未使用」将删除上方批次号输入框中对应批次的未使用兑换码。</span>
   </div>
 
   <!-- 兑换码列表 -->
   <div class="card">
-    <div class="card-header">
-      <div class="card-title"><?php echo icon('ticket-percent-outline'); ?> 兑换码列表 <span class="text-muted" style="font-size:13px;font-weight:400;" id="listCount"></span></div>
-      <div id="batchBar" class="batch-toolbar" style="display:none;">
-        <span class="batch-info"><?php echo icon('checkbox-multiple-marked-outline'); ?> 已选择 <strong id="selectedCount">0</strong> 项</span>
-        <button type="button" class="btn btn-danger btn-sm" onclick="batchDeleteSelected()"><?php echo icon('delete-sweep'); ?> 批量删除</button>
-        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearSelection()"><?php echo icon('close'); ?> 取消选择</button>
-      </div>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
+      <h3 style="flex:1;margin:0"><?php echo icon('ticket-percent-outline'); ?> 兑换码列表 <span class="small muted" id="listCount"></span></h3>
+      <label class="small" style="display:flex;gap:8px;align-items:center">
+        <input type="checkbox" class="cb" id="checkAll" onclick="toggleAll(this)" title="全选当前页"> 全选本页
+      </label>
     </div>
-    <div class="card-body p-0">
-      <div class="table-responsive">
-        <table class="table table-hover">
-          <thead>
-            <tr>
-              <th style="width:40px;"><input type="checkbox" id="checkAll" onclick="toggleAll(this)" title="全选当前页"></th>
-              <th style="width:60px;">ID</th>
-              <th>兑换码</th>
-              <th>目标套餐</th>
-              <th style="width:100px;">自定义天数</th>
-              <th style="width:90px;">状态</th>
-              <th style="width:90px;">使用者ID</th>
-              <th style="width:150px;">使用时间</th>
-              <th style="width:150px;">创建时间</th>
-              <th style="width:130px;">批次号</th>
-              <th style="width:120px;">操作</th>
-            </tr>
-          </thead>
-          <tbody id="codesTableBody">
-            <tr><td colspan="11" class="text-center text-muted py-5"><?php echo icon('loading', 'icon-spin'); ?> 加载中...</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div id="codesPagination" class="d-flex justify-content-center py-3"></div>
+    <div class="table-scroll">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th></th>
+            <th>ID</th>
+            <th>兑换码</th>
+            <th>目标套餐</th>
+            <th>自定义天数</th>
+            <th>状态</th>
+            <th>使用者ID</th>
+            <th>使用时间</th>
+            <th>创建时间</th>
+            <th>批次号</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="codesTableBody">
+          <tr><td colspan="11"><?php echo icon('loading'); ?> 加载中…</td></tr>
+        </tbody>
+      </table>
     </div>
+    <div id="codesPagination" class="pager"></div>
   </div>
-
-</div>
+</main>
 
 <!-- 生成兑换码 Modal -->
-<div class="modal fade" id="generateModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-lg">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title"><?php echo icon('ticket-plus'); ?> 生成兑换码</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
-      </div>
-      <div class="modal-body">
-        <div class="alert alert-info"><?php echo icon('information-outline'); ?> 批量生成兑换码，生成后可在下方查看、复制或导出。</div>
+<div class="modal-bg" id="generateModal" aria-hidden="true">
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="generateModalTitle">
+    <h3 id="generateModalTitle">生成兑换码</h3>
+    <p class="small muted">批量生成兑换码，生成后可在下方查看、复制或导出。</p>
 
-        <div class="row g-3">
-          <div class="col-md-6">
-            <label class="form-label">目标套餐 <span class="text-danger">*</span></label>
-            <select class="form-select" id="genPackage">
-              <option value="">请选择套餐</option>
-              <?php foreach($packages as $pkg): ?>
-              <?php $daysText = (int)$pkg['days'] === 0 ? '永久' : $pkg['days'].'天'; ?>
-              <option value="<?php echo (int)$pkg['id']; ?>"><?php echo htmlspecialchars('VIP'.$pkg['level'].' · '.$pkg['name'].'（'.$daysText.'）'); ?></option>
-              <?php endforeach; ?>
-            </select>
-          </div>
-          <div class="col-md-6">
-            <label class="form-label">生成数量 <span class="text-danger">*</span></label>
-            <input type="number" class="form-control" id="genCount" value="10" min="1" max="500" placeholder="1-500">
-          </div>
-          <div class="col-md-6">
-            <label class="form-label">自定义天数（可选）</label>
-            <input type="number" class="form-control" id="genDays" min="1" placeholder="留空则取套餐天数">
-          </div>
-          <div class="col-md-6">
-            <label class="form-label">兑换码过期时间（可选）</label>
-            <input type="datetime-local" class="form-control" id="genExpires">
-          </div>
-        </div>
-
-        <div class="mt-5">
-          <button type="button" class="btn btn-primary" id="btnGenerate" onclick="generateCodes()"><?php echo icon('plus-circle'); ?> 立即生成</button>
-        </div>
-
-        <!-- 生成结果 -->
-        <div id="genResult" style="display:none;" class="mt-3">
-          <hr>
-          <div class="d-flex align-items-center justify-content-between mb-2">
-            <div style="font-size:14px;font-weight:600;color:#1e293b;">
-              <?php echo icon('check-circle'); ?>
-              生成成功：<span id="genBatchLabel" class="text-muted"></span>（共 <span id="genCountLabel" style="color:#3b82f6;font-weight:700;">0</span> 个）
-            </div>
-            <div>
-              <button type="button" class="btn btn-outline-primary btn-sm" onclick="copyGeneratedCodes()"><?php echo icon('content-copy'); ?> 复制全部</button>
-              <button type="button" class="btn btn-outline-info btn-sm" onclick="exportGeneratedCodes()"><?php echo icon('download'); ?> 导出本批次</button>
-            </div>
-          </div>
-          <textarea class="form-control" id="genCodesArea" rows="8" readonly style="font-family:monospace;font-size:13px;"></textarea>
-        </div>
+    <div class="formgrid">
+      <div class="field">
+        <label class="fl">目标套餐 <span style="color:var(--bad)">*</span></label>
+        <select id="genPackage">
+          <option value="">请选择套餐</option>
+          <?php foreach($packages as $pkg): ?>
+          <?php $daysText = (int)$pkg['days'] === 0 ? '永久' : $pkg['days'].'天'; ?>
+          <option value="<?php echo (int)$pkg['id']; ?>"><?php echo htmlspecialchars('VIP'.$pkg['level'].' · '.$pkg['name'].'（'.$daysText.'）'); ?></option>
+          <?php endforeach; ?>
+        </select>
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">关闭</button>
+      <div class="field">
+        <label class="fl">生成数量 <span style="color:var(--bad)">*</span></label>
+        <input type="number" id="genCount" value="10" min="1" max="500" placeholder="1-500">
       </div>
+      <div class="field">
+        <label class="fl">自定义天数（可选）</label>
+        <input type="number" id="genDays" min="1" placeholder="留空则取套餐天数">
+      </div>
+      <div class="field">
+        <label class="fl">兑换码过期时间（可选）</label>
+        <input type="datetime-local" id="genExpires">
+      </div>
+    </div>
+
+    <!-- 生成结果 -->
+    <div id="genResult" style="display:none;margin-top:16px;border-top:1px solid var(--line);padding-top:16px">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+        <span style="flex:1;min-width:180px">
+          <?php echo icon('check-circle'); ?>
+          生成成功：<span id="genBatchLabel" class="small muted"></span>（共 <b class="mono" id="genCountLabel">0</b> 个）
+        </span>
+        <button type="button" class="btn sm" onclick="copyGeneratedCodes()"><?php echo icon('content-copy'); ?> 复制全部</button>
+        <button type="button" class="btn sm" onclick="exportGeneratedCodes()"><?php echo icon('download'); ?> 导出本批次</button>
+      </div>
+      <textarea id="genCodesArea" rows="8" readonly style="font-family:var(--mono);font-size:13px;"></textarea>
+    </div>
+
+    <div class="mfoot">
+      <button type="button" class="btn" data-bs-dismiss="modal">关闭</button>
+      <button type="button" class="btn primary" id="btnGenerate" onclick="generateCodes()"><?php echo icon('plus-circle'); ?> 立即生成</button>
     </div>
   </div>
 </div>
 
 <!-- 兑换码详情 Modal -->
-<div class="modal fade" id="detailModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title"><?php echo icon('information-outline'); ?> 兑换码详情</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
-      </div>
-      <div class="modal-body">
-        <div id="detailBody" class="detail-grid"></div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline-primary btn-sm" onclick="copyDetailCode()"><?php echo icon('content-copy'); ?> 复制兑换码</button>
-        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">关闭</button>
-      </div>
+<div class="modal-bg" id="detailModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <h3 id="detailModalTitle">兑换码详情</h3>
+    <dl id="detailBody" class="kv"></dl>
+    <div class="mfoot">
+      <button type="button" class="btn" onclick="copyDetailCode()"><?php echo icon('content-copy'); ?> 复制兑换码</button>
+      <button type="button" class="btn primary" data-bs-dismiss="modal">关闭</button>
     </div>
   </div>
 </div>
@@ -662,55 +610,55 @@ function renderTable(data){
     var tbody = $('#codesTableBody');
     tbody.empty();
     if(!data.codes || data.codes.length === 0){
-        tbody.append('<tr><td colspan="11" class="text-center text-muted py-5"><span style="font-size:48px;display:block;margin-bottom:8px;">'+eeIcon('ticket-outline')+'</span>暂无兑换码数据</td></tr>');
+        tbody.append('<tr><td colspan="11"><div class="empty">'+eeIcon('ticket-outline')+'<div>暂无兑换码数据</div></div></td></tr>');
         syncCheckAll();
         return;
     }
     $.each(data.codes, function(i, c){
         var statusBadge = '';
         if(c.status === 'used'){
-            statusBadge = '<span class="badge-status" style="background:#fff7ed;color:#c2410c;">'+eeIcon('check-decagram')+' 已使用</span>';
+            statusBadge = '<span class="tag warn">已使用</span>';
         } else if(c.status === 'expired'){
-            statusBadge = '<span class="badge-status" style="background:#fef2f2;color:#b91c1c;">'+eeIcon('clock-alert-outline')+' 已过期</span>';
+            statusBadge = '<span class="tag bad">已过期</span>';
         } else {
-            statusBadge = '<span class="badge-status badge-status-on">'+eeIcon('ticket-confirmation-outline')+' 未使用</span>';
+            statusBadge = '<span class="tag ok">未使用</span>';
         }
 
-        var daysCell = c.custom_days !== null ? c.custom_days + ' 天' : '<span class="text-muted">跟随套餐</span>';
-        var usedUser = c.used_user_id > 0 ? c.used_user_id : '<span class="text-muted">-</span>';
-        var usedAt = c.used_at ? escHtml(c.used_at) : '<span class="text-muted">-</span>';
-        var expiresAt = c.expires_at ? '<div style="font-size:12px;color:#94a3b8;">过期：'+escHtml(c.expires_at)+'</div>' : '';
+        var daysCell = c.custom_days !== null ? c.custom_days + ' 天' : '<span class="muted">跟随套餐</span>';
+        var usedUser = c.used_user_id > 0 ? c.used_user_id : '<span class="muted">-</span>';
+        var usedAt = c.used_at ? escHtml(c.used_at) : '<span class="muted">-</span>';
+        var expiresAt = c.expires_at ? '<div class="small muted">过期：'+escHtml(c.expires_at)+'</div>' : '';
         var batchCell = c.batch_no
             ? '<a href="javascript:void(0)" title="点击按此批次筛选" class="act-filter-batch" data-batch="'+escHtml(c.batch_no)+'">'+escHtml(c.batch_no)+'</a>'
-            : '<span class="text-muted">-</span>';
+            : '<span class="muted">-</span>';
 
         var checkDisabled = (c.status !== 'unused');
         var checkedAttr = _selectedIds.has(c.id) ? ' checked' : '';
         var checkCell = checkDisabled
-            ? '<input type="checkbox" class="row-check" disabled title="已使用/已过期不可选">'
-            : '<input type="checkbox" class="row-check" value="'+c.id+'"'+checkedAttr+' data-id="'+c.id+'">';
+            ? '<input type="checkbox" class="cb row-check" disabled title="已使用/已过期不可选">'
+            : '<input type="checkbox" class="cb row-check" value="'+c.id+'"'+checkedAttr+' data-id="'+c.id+'">';
 
-        var actions = '<div class="btn-group btn-group-sm">';
-        actions += '<button type="button" class="btn btn-outline-info act-view-code" data-id="'+c.id+'" title="查看详情">'+eeIcon('eye-outline')+'</button>';
+        var actions = '<div class="ops">';
+        actions += '<button type="button" class="btn sm act-view-code" data-id="'+c.id+'" title="查看详情">'+eeIcon('eye-outline')+' 详情</button>';
         if(c.status === 'unused'){
-            actions += '<button type="button" class="btn btn-outline-danger act-delete-code" data-id="'+c.id+'" data-code="'+escHtml(c.code)+'" title="删除">'+eeIcon('delete')+'</button>';
+            actions += '<button type="button" class="btn sm danger act-delete-code" data-id="'+c.id+'" data-code="'+escHtml(c.code)+'" title="删除">'+eeIcon('delete')+' 删除</button>';
         } else {
-            actions += '<button type="button" class="btn btn-outline-secondary" disabled title="已使用/已过期不可删除">'+eeIcon('delete-off')+'</button>';
+            actions += '<button type="button" class="btn sm" disabled title="已使用/已过期不可删除">'+eeIcon('delete-off')+' 删除</button>';
         }
         actions += '</div>';
 
         var row = '<tr>' +
-            '<td>'+checkCell+'</td>' +
-            '<td>'+c.id+'</td>' +
-            '<td><code style="font-size:13px;color:#4338ca;">'+escHtml(c.code)+'</code>'+expiresAt+'</td>' +
-            '<td>'+escHtml(c.package_name)+'</td>' +
-            '<td>'+daysCell+'</td>' +
-            '<td>'+statusBadge+'</td>' +
-            '<td>'+usedUser+'</td>' +
-            '<td class="text-muted" style="font-size:12px;">'+usedAt+'</td>' +
-            '<td class="text-muted" style="font-size:12px;">'+escHtml(c.created_at)+'</td>' +
-            '<td style="font-size:12px;">'+batchCell+'</td>' +
-            '<td>'+actions+'</td>' +
+            '<td data-l="选择">'+checkCell+'</td>' +
+            '<td data-l="ID">'+c.id+'</td>' +
+            '<td data-l="兑换码"><span class="mono"><b>'+escHtml(c.code)+'</b></span>'+expiresAt+'</td>' +
+            '<td data-l="目标套餐">'+escHtml(c.package_name)+'</td>' +
+            '<td data-l="自定义天数">'+daysCell+'</td>' +
+            '<td data-l="状态">'+statusBadge+'</td>' +
+            '<td data-l="使用者ID">'+usedUser+'</td>' +
+            '<td data-l="使用时间" class="small muted">'+usedAt+'</td>' +
+            '<td data-l="创建时间" class="small muted">'+escHtml(c.created_at)+'</td>' +
+            '<td data-l="批次号" class="mono">'+batchCell+'</td>' +
+            '<td data-l="操作">'+actions+'</td>' +
             '</tr>';
         tbody.append(row);
     });
@@ -764,7 +712,7 @@ function syncCheckAll(){
 function updateBatchBar(){
     var count = _selectedIds.size;
     $('#selectedCount').text(count);
-    $('#batchBar').toggle(count > 0);
+    $('#batchBar').css('display', count > 0 ? 'flex' : 'none');
 }
 
 function clearSelection(){
@@ -779,7 +727,7 @@ function batchDeleteSelected(){
     var ids = Array.from(_selectedIds);
     Swal.fire({
         title:'确认批量删除',
-        html:'确定要删除选中的 <strong style="color:#ef4444;">'+ids.length+'</strong> 个兑换码吗？<br><span class="text-muted" style="font-size:13px;">仅未使用的兑换码会被删除，已使用的将保留。</span><br><span class="text-danger" style="font-size:13px;">该操作不可恢复！</span>',
+        html:'确定要删除选中的 <strong style="color:#ef4444;">'+ids.length+'</strong> 个兑换码吗？<br><span style="color:var(--muted);font-size:13px;">仅未使用的兑换码会被删除，已使用的将保留。</span><br><span style="color:var(--bad);font-size:13px;">该操作不可恢复！</span>',
         icon:'warning',
         showCancelButton:true,
         confirmButtonText:'确认删除',
@@ -812,24 +760,24 @@ function renderPagination(data){
     var box = $('#codesPagination');
     box.empty();
     if(data.totalPages <= 1) return;
-    var nav = $('<nav><ul class="pagination mb-0"></ul></nav>');
-    var ul = nav.find('ul');
-    ul.append('<li class="page-item '+(data.page<=1?'disabled':'')+'"><a class="page-link" href="javascript:void(0)" data-page="'+(data.page-1)+'">上一页</a></li>');
+    var prev = '<button type="button" class="btn sm page-link" data-page="'+(data.page-1)+'"'+(data.page<=1?' disabled':'')+'>上一页</button>';
+    var next = '<button type="button" class="btn sm page-link" data-page="'+(data.page+1)+'"'+(data.page>=data.totalPages?' disabled':'')+'>下一页</button>';
+    var nums = '';
     var start = Math.max(1, data.page - 2);
     var end = Math.min(data.totalPages, data.page + 2);
     if(start > 1){
-        ul.append('<li class="page-item"><a class="page-link" href="javascript:void(0)" data-page="1">1</a></li>');
-        if(start > 2) ul.append('<li class="page-item disabled"><span class="page-link">...</span></li>');
+        nums += '<button type="button" class="btn sm page-link" data-page="1">1</button>';
+        if(start > 2) nums += '<span class="small muted">…</span>';
     }
     for(var p = start; p <= end; p++){
-        ul.append('<li class="page-item '+(p===data.page?'active':'')+'"><a class="page-link" href="javascript:void(0)" data-page="'+p+'">'+p+'</a></li>');
+        nums += '<button type="button" class="btn sm page-link'+(p===data.page?' primary':'')+'" data-page="'+p+'"'+(p===data.page?' aria-current="page"':'')+'>'+p+'</button>';
     }
     if(end < data.totalPages){
-        if(end < data.totalPages - 1) ul.append('<li class="page-item disabled"><span class="page-link">...</span></li>');
-        ul.append('<li class="page-item"><a class="page-link" href="javascript:void(0)" data-page="'+data.totalPages+'">'+data.totalPages+'</a></li>');
+        if(end < data.totalPages - 1) nums += '<span class="small muted">…</span>';
+        nums += '<button type="button" class="btn sm page-link" data-page="'+data.totalPages+'">'+data.totalPages+'</button>';
     }
-    ul.append('<li class="page-item '+(data.page>=data.totalPages?'disabled':'')+'"><a class="page-link" href="javascript:void(0)" data-page="'+(data.page+1)+'">下一页</a></li>');
-    box.append(nav);
+    var info = '<span class="small muted">第 '+data.page+' / '+data.totalPages+' 页 · 每页 '+data.perPage+'</span>';
+    box.append(prev + nums + info + next);
 }
 
 function resetFilter(){
@@ -884,7 +832,7 @@ function deleteBatch(){
     }
     Swal.fire({
         title:'按批次删除',
-        html:'确定要删除批次 <strong>'+escHtml(batchNo)+'</strong> 下所有<strong class="text-success">未使用</strong>的兑换码吗？<br>已使用的兑换码将保留以备查。<br>该操作不可恢复！',
+        html:'确定要删除批次 <strong>'+escHtml(batchNo)+'</strong> 下所有<strong style="color:var(--ok)">未使用</strong>的兑换码吗？<br>已使用的兑换码将保留以备查。<br>该操作不可恢复！',
         icon:'warning',
         showCancelButton:true,
         confirmButtonText:'确认删除',
@@ -1063,31 +1011,31 @@ function renderDetail(d){
     var pkgLevel = d.package_level !== null ? 'VIP' + d.package_level : '-';
     var pkgStorage = d.package_storage !== null ? formatBytes(d.package_storage) : '-';
     var pkgDays = d.package_days !== null ? (d.package_days === 0 ? '永久' : d.package_days + ' 天') : '-';
-    var pkgGroup = '<span class="text-muted">未绑定</span>';
+    var pkgGroup = '<span class="muted">未绑定</span>';
     if(d.package_group){
         pkgGroup = escHtml(d.package_group);
         if(d.package_group_count !== null){
-            pkgGroup += ' <span class="text-muted" style="font-size:12px;">（'+d.package_group_count+' 个接口）</span>';
+            pkgGroup += ' <span class="small muted">（'+d.package_group_count+' 个接口）</span>';
         }
     }
-    var customDays = d.custom_days !== null ? d.custom_days + ' 天' : '<span class="text-muted">跟随套餐</span>';
+    var customDays = d.custom_days !== null ? d.custom_days + ' 天' : '<span class="muted">跟随套餐</span>';
     var usedUser = d.used_user_id > 0
-        ? escHtml(d.used_username || ('UID:' + d.used_user_id)) + (d.used_email ? ' <span class="text-muted" style="font-size:12px;">('+escHtml(d.used_email)+')</span>' : '')
-        : '<span class="text-muted">-</span>';
-    var usedAt = d.used_at ? escHtml(d.used_at) : '<span class="text-muted">-</span>';
-    var expiresAt = d.expires_at ? escHtml(d.expires_at) : '<span class="text-muted">永久有效</span>';
+        ? escHtml(d.used_username || ('UID:' + d.used_user_id)) + (d.used_email ? ' <span class="small muted">('+escHtml(d.used_email)+')</span>' : '')
+        : '<span class="muted">-</span>';
+    var usedAt = d.used_at ? escHtml(d.used_at) : '<span class="muted">-</span>';
+    var expiresAt = d.expires_at ? escHtml(d.expires_at) : '<span class="muted">永久有效</span>';
 
     var statusBadge = '';
     if(d.status === 'used'){
-        statusBadge = '<span class="badge-status" style="background:#fff7ed;color:#c2410c;">'+eeIcon('check-decagram')+' 已使用</span>';
+        statusBadge = '<span class="tag warn">已使用</span>';
     } else if(d.status === 'expired'){
-        statusBadge = '<span class="badge-status" style="background:#fef2f2;color:#b91c1c;">'+eeIcon('clock-alert-outline')+' 已过期</span>';
+        statusBadge = '<span class="tag bad">已过期</span>';
     } else {
-        statusBadge = '<span class="badge-status badge-status-on">'+eeIcon('ticket-confirmation-outline')+' 未使用</span>';
+        statusBadge = '<span class="tag ok">未使用</span>';
     }
 
     var rows = [
-        ['兑换码',      '<code style="color:#4338ca;font-size:14px;">'+escHtml(d.code)+'</code>'],
+        ['兑换码',      '<span class="mono" style="font-weight:700">'+escHtml(d.code)+'</span>'],
         ['状态',        statusBadge],
         ['目标套餐',    escHtml(d.package_name) + (d.package_level !== null ? '（'+pkgLevel+'）' : '')],
         ['套餐存储',    pkgStorage],
@@ -1103,7 +1051,7 @@ function renderDetail(d){
 
     var html = '';
     for(var i = 0; i < rows.length; i++){
-        html += '<div class="detail-row"><span class="detail-label">'+rows[i][0]+'</span><span class="detail-value">'+rows[i][1]+'</span></div>';
+        html += '<dt>'+rows[i][0]+'</dt><dd class="mono">'+rows[i][1]+'</dd>';
     }
     $('#detailBody').html(html);
 }

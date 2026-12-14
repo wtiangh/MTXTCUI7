@@ -167,75 +167,71 @@ if(isset($_POST['action'])) {
 <script>(function(){try{var t=localStorage.getItem('admin_theme')||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>修改信息 - <?php echo $lang->admin->title;?></title>
-<link rel="stylesheet" href="style/css/admin.css?v=20261208b">
-<style>html,body{height:100%;margin:0}body{overflow:auto}.admin-content{padding:16px 28px!important}</style>
+<link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261214d">
 </head>
 <body>
 <?php echo icon_sprite(); ?>
-<div class="admin-content">
+<main class="main">
 
-  <div class="page-title">
-    <?php echo icon('account-outline'); ?> 修改信息
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Admin · Account</span>
+      <h2>修改信息</h2>
+    </div>
   </div>
 
-  <div class="row">
-    <div class="col-lg-6">
-      <div class="card h-100">
-        <div class="card-header">
-          <div class="card-title"><?php echo icon('account-outline'); ?> <?php echo $lang->admin->user;?></div>
+  <div class="grid2" style="align-items:start">
+    <div class="card">
+      <h3><?php echo icon('account-outline'); ?> <?php echo $lang->admin->user;?></h3>
+      <p class="small muted">如果不修改密码，请在密码输入框中留空。</p>
+      <form id="mainForm" method="post">
+        <div class="field">
+          <label class="fl">管理员账号</label>
+          <input value="<?php echo htmlspecialchars($conf['admin_user'], ENT_QUOTES, 'UTF-8');?>" type="text" name="admin_user" required>
         </div>
-        <div class="card-body">
-          <div class="alert alert-info"><?php echo icon('information-outline'); ?> 如果不修改密码，请在密码输入框中留空</div>
-          <form id="mainForm" method="post">
-            <div class="mb-3">
-              <label class="form-label">管理员账号</label>
-              <input value="<?php echo htmlspecialchars($conf['admin_user'], ENT_QUOTES, 'UTF-8');?>" type="text" class="form-control" name="admin_user" required style="max-width:400px;">
-            </div>
-            <div class="mb-3">
-              <label class="form-label">新密码</label>
-              <input value="" type="password" class="form-control" name="pwd" placeholder="不修改请留空" autocomplete="off" style="max-width:400px;">
-            </div>
-            <div class="mb-3">
-              <label class="form-label">旧密码（修改密码时必填）</label>
-              <input value="" type="password" class="form-control" name="old_pwd" placeholder="修改密码时需验证旧密码" autocomplete="off" style="max-width:400px;">
-            </div>
-            <button type="button" class="btn btn-primary" onclick="doSave()"><?php echo icon('content-save'); ?> 保存修改</button>
-            <input type="hidden" name="action" value="1">
-          </form>
+        <div class="field">
+          <label class="fl">新密码</label>
+          <input value="" type="password" name="pwd" placeholder="不修改请留空" autocomplete="off">
         </div>
-      </div>
+        <div class="field">
+          <label class="fl">旧密码（修改密码时必填）</label>
+          <input value="" type="password" name="old_pwd" placeholder="修改密码时需验证旧密码" autocomplete="off">
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <button type="button" class="btn primary" onclick="doSave()"><?php echo icon('content-save'); ?> 保存修改</button>
+          <span class="small muted">改账号 / 密码成功后强制重新登录。</span>
+        </div>
+        <input type="hidden" name="action" value="1">
+      </form>
     </div>
 
     <!-- Favicon 图标（合并自原 LOGO修改页） -->
-    <div class="col-lg-6">
-      <div class="card h-100">
-        <div class="card-header">
-          <div class="card-title"><?php echo icon('image-outline'); ?> Favicon 图标（浏览器小图标）</div>
+    <div class="card">
+      <h3><?php echo icon('image-outline'); ?> Favicon 图标（浏览器小图标）</h3>
+      <p class="small muted">仅支持上传 .ico 图标文件，大小不超过 100KB。请确保根目录可写入。</p>
+      <form id="faviconForm" method="post" enctype="multipart/form-data">
+        <div class="field">
+          <label class="fl">选择 ICO 文件</label>
+          <input type="file" name="favicon" id="faviconFile" accept=".ico">
         </div>
-        <div class="card-body">
-          <div class="alert alert-info"><?php echo icon('information-outline'); ?> 仅支持上传 .ico 图标文件，大小不超过 100KB。请确保根目录可写入。</div>
-          <form id="faviconForm" method="post" enctype="multipart/form-data">
-            <div class="mb-3">
-              <label class="form-label">选择 ICO 文件</label>
-              <input type="file" class="form-control" name="favicon" id="faviconFile" accept=".ico" style="max-width:400px;">
-            </div>
-            <div class="mb-4">
-              <label class="form-label">当前图标</label>
-              <div style="padding:12px;background:#f8fafc;border-radius:8px;display:inline-block;">
-                <img id="faviconPreview" src="../favicon.ico?v=<?php echo time();?>" style="width:32px;height:32px;">
-              </div>
-            </div>
-            <button type="button" class="btn btn-primary" onclick="uploadFavicon()"><?php echo icon('upload'); ?> 上传图标</button>
-            <input type="hidden" name="action" value="favicon">
-          </form>
+        <div class="field">
+          <label class="fl">当前图标</label>
+          <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+            <span class="avatar" style="width:32px;height:32px;border-radius:6px"><?php echo icon('image-outline'); ?></span>
+            <img id="faviconPreview" src="../favicon.ico?v=<?php echo time();?>" style="width:32px;height:32px;" alt="favicon">
+            <span class="small muted">当前图标 32×32 预览</span>
+          </div>
         </div>
-      </div>
+        <button type="button" class="btn primary" onclick="uploadFavicon()"><?php echo icon('upload'); ?> 上传图标</button>
+        <input type="hidden" name="action" value="favicon">
+      </form>
     </div>
   </div>
 
-</div>
+</main>
 
 <script src="style/js/sweetalert2.min.js"></script>
 <script src="style/js/ui3-dialog.js"></script>

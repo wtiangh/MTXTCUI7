@@ -3,86 +3,53 @@
  * @file 404.php
  * @description 404 页面不存在错误页，返回 404 状态码并渲染提示界面
  * @author AI
- * @version 1.4.0
- * @date 2026-08-04
+ * @version 1.5.0
+ * @date 2026-12-14
  */
 declare(strict_types=1);
 
 http_response_code(404);
 require (dirname(__FILE__) . '/header.php');
 $siteName404 = isset($conf['name']) ? $conf['name'] : '图床';
+$loginUrl404 = 'user/login.php';
+$homeUrl404  = './';
 ?>
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/x-icon" href="<?php echo htmlspecialchars(site_favicon_href(), ENT_QUOTES, 'UTF-8');?>">
 <title>404 - 页面不存在 - <?php echo htmlspecialchars($siteName404);?></title>
-<style>
-* { margin: 0; padding: 0; box-sizing: border-box; }
-body {
-    font-family: -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif;
-    background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-}
-.main {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: 40px 20px;
-}
-.text--line { font-size: 120px; fill: none; stroke: #e74c3c; stroke-width: 2; stroke-dasharray: 500; animation: dash 4s ease-in-out forwards; }
-.text--line2 { font-size: 30px; fill: #999; }
-.text-copy { fill: none; stroke: #e74c3c; stroke-width: 1; stroke-dasharray: 500; animation: dash 4s ease-in-out forwards; opacity: 0.3; }
-.g-ants { animation: fadeIn 1s ease-in-out; }
-@keyframes dash {
-    from { stroke-dashoffset: 500; }
-    to { stroke-dashoffset: 0; }
-}
-@keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
-.back-home {
-    margin-top: 24px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 10px 24px;
-    background: #6d4aff;
-    color: #fff;
-    text-decoration: none;
-    border-radius: 10px;
-    font-size: 14px;
-    transition: all .25s;
-}
-.back-home:hover { background: #5a3ae0; transform: translateY(-1px); }
-</style>
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link rel="stylesheet" href="assets/css/ui3.css">
 </head>
 <body>
+<header class="site">
+  <div class="wrap nav">
+    <a class="logo" href="<?php echo $homeUrl404;?>">
+      <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3 3L16 12l3 3"/></svg></span>
+      <span><?php echo htmlspecialchars($siteName404, ENT_QUOTES, 'UTF-8');?><em>聚合图床</em></span>
+    </a>
+    <span class="sp"></span>
+    <button class="btn sm" type="button" data-theme-toggle aria-label="切换深色模式"></button>
+    <a class="btn sm" href="<?php echo $loginUrl404;?>">用户登录</a>
+  </div>
+</header>
 
-<div class="main">
-    <svg viewBox="0 -40 600 320" style="max-width:480px;width:100%;">
-        <symbol id="s-text">
-            <text text-anchor="middle" x="50%" y="40%" class="text--line">404</text>
-            <text text-anchor="middle" x="50%" y="60%" class="text--line2">Not Found</text>
-        </symbol>
-        <g class="g-ants">
-            <use xlink:href="#s-text" class="text-copy"></use>
-            <use xlink:href="#s-text" class="text-copy"></use>
-            <use xlink:href="#s-text" class="text-copy"></use>
-            <use xlink:href="#s-text" class="text-copy"></use>
-            <use xlink:href="#s-text" class="text-copy"></use>
-        </g>
-    </svg>
-    <a class="back-home" href="/">返回首页</a>
+<div class="auth">
+  <div class="box" style="text-align:center">
+    <div style="font:800 72px var(--mono);color:var(--brand-text);line-height:1">404</div>
+    <h2 style="margin:10px 0 6px;font-size:24px">页面不存在</h2>
+    <p class="muted" style="margin:0 0 20px">你访问的地址可能已被移动或删除。</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <a class="btn primary" href="<?php echo $homeUrl404;?>">返回首页</a>
+      <a class="btn" href="guide.php">使用指南</a>
+      <a class="btn" href="api_doc.php">API 文档</a>
+    </div>
+  </div>
 </div>
 
-<?php require (dirname(__FILE__) . '/footer.php'); ?>
+<script src="assets/js/ui3.js"></script>
 </body>
 </html>

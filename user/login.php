@@ -43,254 +43,83 @@ if($defaultPkg) {
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" type="image/x-icon" href="<?php echo htmlspecialchars(site_favicon_href('../'), ENT_QUOTES, 'UTF-8');?>">
 <title>用户登录 - <?php echo htmlspecialchars($siteName);?></title>
-<link href="../admin/style/css/materialdesignicons.min.css" rel="stylesheet">
-<style>
-*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-html{-webkit-font-smoothing:antialiased}
-:root{
-  --primary:#00e0a4;--primary-soft:#00d084;--primary-deep:#00b873;
-  --secondary:#08b7ff;--secondary-soft:#38cfff;
-  --accent:#7dd3fc;--success:#00d084;--warning:#ffa600;--danger:#ff4757;
-  --surface:rgba(255,255,255,0.045);
-  --surface-2:rgba(255,255,255,0.03);
-  --surface-solid:#0a111c;
-  --surface-hover:rgba(255,255,255,0.07);
-  --border:rgba(255,255,255,0.08);
-  --border-strong:rgba(255,255,255,0.14);
-  --text:#f8fafc;--text-2:rgba(226,232,240,0.72);--text-muted:rgba(226,232,240,0.46);--text-light:rgba(226,232,240,0.30);
-  --shadow-sm:0 2px 10px rgba(0,0,0,0.22);
-  --shadow-lg:0 24px 60px rgba(0,0,0,0.32);
-  --shadow-xl:0 32px 80px rgba(0,0,0,0.42);
-  --radius-sm:12px;--radius-md:16px;--radius-lg:20px;--radius-xl:26px;--radius-full:999px;
-  --font-display:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
-  --font-body:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
-  --ease-out:cubic-bezier(0.16,1,0.3,1);
-  --ease-spring:cubic-bezier(0.34,1.56,0.64,1);
-}
-[data-theme="dark"]{
-  --primary:#9b7dff;--primary-soft:#b4a3ff;--primary-deep:#7b8cff;
-  --secondary:#ff7fa8;
-  --accent:#7dd3fc;--success:#10d99c;--warning:#ffb84d;--danger:#ff5a6a;
-  --surface:rgba(30,26,46,0.65);
-  --surface-2:rgba(30,26,46,0.42);
-  --surface-solid:#1e1a2e;
-  --surface-hover:rgba(40,35,60,0.75);
-  --border:rgba(123,140,255,0.12);
-  --border-strong:rgba(123,140,255,0.25);
-  --text:#f0edf8;--text-2:#c8c4d6;--text-muted:#8a85a0;--text-light:#605c70;
-  --shadow-sm:0 2px 10px rgba(0,0,0,0.2);
-  --shadow-lg:0 16px 48px rgba(0,0,0,0.3);
-  --shadow-xl:0 24px 64px rgba(0,0,0,0.35);
-}
-body{
-  font-family:var(--font-body);
-  min-height:100vh;display:flex;align-items:center;justify-content:center;color:var(--text);
-  position:relative;overflow-x:hidden;
-  transition:background .4s ease,color .4s ease;
-}
-[data-theme="light"] body{background:radial-gradient(circle at 12% 8%,rgba(0,208,132,.16),transparent 34%),radial-gradient(circle at 88% 90%,rgba(8,183,255,.12),transparent 34%),linear-gradient(135deg,#04120e 0%,#050a12 50%,#041018 100%)}
-[data-theme="dark"] body{background:radial-gradient(circle at 12% 8%,rgba(0,208,132,.14),transparent 34%),linear-gradient(135deg,#03080c 0%,#05101a 50%,#02070b 100%)}
-/* 浮动光球 */
-.orb{position:fixed;border-radius:50%;filter:blur(60px);opacity:.5;pointer-events:none;z-index:0;animation:orbFloat 20s ease-in-out infinite}
-.orb.o1{width:420px;height:420px;background:radial-gradient(circle,rgba(0,208,132,.38),transparent 70%);top:-120px;right:-100px;animation-delay:0s}
-.orb.o2{width:380px;height:380px;background:radial-gradient(circle,rgba(8,183,255,.26),transparent 70%);bottom:-120px;left:-80px;animation-delay:-7s}
-.orb.o3{width:300px;height:300px;background:radial-gradient(circle,rgba(0,224,164,.22),transparent 70%);top:40%;left:50%;animation-delay:-14s}
-@keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(30px,-40px) scale(1.08)}66%{transform:translate(-25px,30px) scale(0.95)}}
-[data-theme="dark"] .orb{opacity:.35}
-::-webkit-scrollbar{width:6px}
-::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:999px}
-
-/* 登录卡片 */
-.login-wrap{position:relative;z-index:1;width:420px;max-width:92%;padding:0 10px}
-.login-card{
-  background:var(--surface);
-  backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5);
-  border:1px solid var(--border);
-  border-radius:var(--radius-xl);
-  padding:40px 38px;
-  box-shadow:var(--shadow-xl);
-  animation:cardIn .5s var(--ease-spring);
-}
-@keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
-
-/* 顶部品牌 */
-.brand-area{display:flex;align-items:center;gap:12px;margin-bottom:8px;justify-content:center}
-.brand-logo{
-  width:48px;height:48px;border-radius:14px;
-  background:linear-gradient(135deg,#00e0a4,#00b873);
-  display:grid;place-items:center;color:#03110c;font-size:24px;font-weight:800;
-  box-shadow:0 14px 34px rgba(0,224,164,.24);position:relative;overflow:hidden;
-  font-family:var(--font-display);
-}
-.brand-logo::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 35%,rgba(255,255,255,.4) 50%,transparent 65%);animation:shine 4s ease-in-out infinite}
-@keyframes shine{0%,100%{transform:translateX(-120%)}50%{transform:translateX(120%)}}
-.brand-name{font-family:var(--font-display);font-weight:800;font-size:22px;letter-spacing:-.5px}
-.login-title{text-align:center;font-family:var(--font-display);font-size:24px;font-weight:800;margin:22px 0 28px;letter-spacing:-.5px}
-
-/* 表单 */
-.form-group{margin-bottom:18px;position:relative}
-.form-label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:7px;letter-spacing:.2px}
-.input-wrap{position:relative}
-.input-wrap .mdi{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-size:20px;color:var(--text-light);z-index:2;pointer-events:none;transition:color .2s}
-.form-input{
-  width:100%;padding:13px 16px 13px 46px;border-radius:var(--radius-sm);
-  background:var(--surface-solid);border:1.5px solid var(--border-strong);
-  color:var(--text);font-size:14px;font-family:var(--font-body);
-  transition:all .2s var(--ease-out);outline:none;
-}
-.form-input:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(0,224,164,.14)}
-.form-input:focus + .mdi,.input-wrap:focus-within .mdi{color:var(--primary)}
-.form-input::placeholder{color:var(--text-light)}
-
-/* 按钮 */
-.btn-submit{
-  width:100%;padding:14px;border-radius:var(--radius-sm);border:none;cursor:pointer;
-  background:#00e0a4;color:#03110c;
-  font-size:15px;font-weight:700;font-family:var(--font-body);
-  box-shadow:0 14px 34px rgba(0,224,164,.24);transition:all .25s var(--ease-out);
-  display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;
-}
-.btn-submit:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 18px 44px rgba(0,224,164,.34)}
-.btn-submit:active{transform:translateY(0)}
-.btn-submit:disabled{opacity:.6;cursor:not-allowed}
-.btn-submit .mdi-spin{animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-/* 底部链接 */
-.login-footer{margin-top:24px;text-align:center;font-size:13px;color:var(--text-muted)}
-.login-footer a{color:var(--primary);font-weight:600;text-decoration:none;transition:opacity .2s}
-.login-footer a:hover{opacity:.8;text-decoration:underline}
-.divider{display:flex;align-items:center;gap:12px;margin:22px 0;color:var(--text-light);font-size:11px;font-weight:600}
-.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border-strong)}
-.back-home{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:16px;padding:10px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface-2);color:var(--text-2);font-size:13px;font-weight:600;text-decoration:none;transition:all .2s}
-.back-home:hover{background:var(--surface-hover);color:var(--primary);border-color:var(--primary)}
-.auth-perks{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:-10px 0 22px}
-.auth-perks span{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);font-size:12px;font-weight:600;color:var(--text-2)}
-.auth-perks i{font-size:15px;color:var(--primary)}
-.auth-links{display:flex;justify-content:center;gap:10px;margin-top:12px;font-size:12.5px;color:var(--text-muted)}
-.auth-links a{color:var(--primary);text-decoration:none;font-weight:600}
-.auth-links a:hover{text-decoration:underline}
-
-/* 主题切换 */
-.theme-toggle{position:fixed;top:20px;right:20px;z-index:10;width:44px;height:44px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);backdrop-filter:blur(12px);display:grid;place-items:center;cursor:pointer;color:var(--text-2);font-size:20px;transition:all .2s}
-.theme-toggle:hover{background:var(--surface-hover);color:var(--primary);transform:translateY(-2px)}
-
-/* 通知 */
-.notif-container{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;flex-direction:column;gap:10px;pointer-events:none;width:90%;max-width:400px}
-.notif{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:13px 20px;border-radius:var(--radius-sm);background:var(--surface-solid);border:1px solid var(--border-strong);box-shadow:var(--shadow-lg);font-size:13.5px;font-weight:600;color:var(--text);animation:notifIn .35s var(--ease-spring)}
-@keyframes notifIn{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
-.notif.notif-out{animation:notifOut .3s var(--ease-out) forwards}
-@keyframes notifOut{to{opacity:0;transform:translateY(-20px)}}
-.notif i{font-size:20px;flex-shrink:0}
-.notif.success i{color:var(--success)}
-.notif.error i{color:var(--danger)}
-.notif.warning i{color:var(--warning)}
-.notif.info i{color:var(--primary)}
-
-@media(max-width:480px){
-  .login-card{padding:30px 24px}
-  .login-title{font-size:21px}
-}
-</style>
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link href="../assets/css/ui3.css" rel="stylesheet">
 </head>
 <body>
-<button class="theme-toggle" id="themeToggle" title="切换主题">
-  <i class="mdi mdi-weather-night"></i>
-</button>
+<header class="site">
+  <div class="wrap nav" id="authNav">
+    <a class="logo" href="../index.php"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3 3L16 12l3 3"/></svg></span><span><?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');?><em>聚合图床</em></span></a>
+    <button class="btn sm burger" type="button" aria-label="展开菜单" data-nav-toggle></button>
+    <nav>
+      <a href="../index.php">首页</a>
+      <a href="../index.php#features">产品功能</a>
+      <a href="../index.php#providers">图床接口</a>
+      <a href="../api_doc.php">API 文档</a>
+      <a href="../guide.php">使用指南</a>
+      <a href="../index.php#pricing">套餐配额</a>
+    </nav>
+    <span class="sp"></span>
+    <button class="btn sm" type="button" data-theme-toggle id="themeToggle" aria-label="切换深浅色"></button>
+    <a class="btn sm primary" href="register.php">免费注册</a>
+  </div>
+</header>
 
-<div class="orb o1"></div>
-<div class="orb o2"></div>
-<div class="orb o3"></div>
-
-<div class="login-wrap">
-  <div class="login-card">
-    <div class="brand-area">
-      <div class="brand-logo"><?php echo htmlspecialchars(mb_substr($siteName, 0, 1, 'UTF-8'));?></div>
-      <div class="brand-name"><?php echo htmlspecialchars($siteName);?></div>
+<div class="auth">
+  <div class="box">
+    <div class="brandrow">
+      <a class="logo" href="../index.php"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3 3L16 12l3 3"/></svg></span><span><?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');?><em>聚合图床</em></span></a>
     </div>
-    <h1 class="login-title">欢迎回来</h1>
 
-    <div class="auth-perks" aria-label="平台特性">
-      <span><i class="mdi mdi-image-multiple-outline"></i><?php echo (int)$apiCount;?> 个图床</span>
-      <span><i class="mdi mdi-harddisk-outline"></i>默认 <?php echo htmlspecialchars($defaultStorageText, ENT_QUOTES, 'UTF-8');?></span>
-      <span><i class="mdi mdi-api"></i>API 接入</span>
+    <div class="seg" style="display:flex;margin-bottom:22px">
+      <a class="on" href="login.php" style="flex:1;text-align:center;text-decoration:none">登录</a>
+      <a href="register.php" style="flex:1;text-align:center;text-decoration:none">注册</a>
+    </div>
+
+    <h2 style="margin:0 0 6px;font-size:24px">欢迎回来</h2>
+    <p class="muted small" style="margin:0 0 14px">登录后进入用户中心上传与管理图片。</p>
+
+    <div class="chiprow" style="margin:0 0 20px">
+      <span><?php echo (int)$apiCount;?> 个接口</span>
+      <span>默认配额 <?php echo htmlspecialchars($defaultStorageText, ENT_QUOTES, 'UTF-8');?></span>
+      <span>API 接入</span>
     </div>
 
     <form id="loginForm" autocomplete="off">
       <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8');?>">
-      <div class="form-group">
-        <label class="form-label" for="username">用户名</label>
-        <div class="input-wrap">
-          <input type="text" class="form-input" id="username" name="username" placeholder="请输入用户名" required autofocus>
-          <i class="mdi mdi-account-outline"></i>
-        </div>
+      <div class="field">
+        <label class="fl" for="username">用户名</label>
+        <input type="text" id="username" name="username" placeholder="请输入用户名" required autofocus autocomplete="username">
       </div>
-      <div class="form-group">
-        <label class="form-label" for="password">密码</label>
-        <div class="input-wrap">
-          <input type="password" class="form-input" id="password" name="password" placeholder="请输入密码" required>
-          <i class="mdi mdi-lock-outline"></i>
-        </div>
+      <div class="field">
+        <label class="fl" for="password">密码</label>
+        <input type="password" id="password" name="password" placeholder="请输入密码" required autocomplete="current-password">
       </div>
-      <button type="submit" class="btn-submit" id="submitBtn">
-        <i class="mdi mdi-login"></i> <span>登 录</span>
+      <button type="submit" class="btn primary" id="submitBtn" style="width:100%;padding:11px">
+        <span>登 录</span>
       </button>
     </form>
 
-    <div class="divider">或</div>
-
     <?php if($regEnabled): ?>
-    <div class="login-footer">
-      还没有账号？ <a href="register.php">立即注册 &rarr;</a>
-    </div>
+    <p class="small muted" style="text-align:center;margin:16px 0 0">还没有账号？<a href="register.php" style="color:var(--brand-text);font-weight:800">立即注册 →</a></p>
     <?php endif; ?>
 
-    <a href="../index.php" class="back-home">
-      <i class="mdi mdi-home-outline"></i> 返回首页
-    </a>
-
-    <div class="auth-links">
-      <a href="../guide.php">使用指南</a>
-      <span>·</span>
-      <a href="../api_doc.php">API 文档</a>
-    </div>
+    <p class="small" style="text-align:center;margin:18px 0 0">
+      <a href="../index.php" class="muted">返回首页</a> ·
+      <a href="../guide.php" class="muted">使用指南</a> ·
+      <a href="../api_doc.php" class="muted">API 文档</a>
+    </p>
   </div>
 </div>
 
-<div class="notif-container" id="notifContainer"></div>
-
+<script src="../assets/js/ui3.js"></script>
 <script>
 var csrfToken = <?php echo json_encode($csrfToken);?>;
 var regEnabled = <?php echo $regEnabled ? 'true' : 'false';?>;
 
-// ===== 主题切换 =====
-(function initTheme(){
-  var saved = localStorage.getItem('theme') || 'light';
-  document.documentElement.setAttribute('data-theme', saved);
-  var icon = document.querySelector('#themeToggle i');
-  if(icon) icon.className = saved === 'dark' ? 'mdi mdi-weather-sunny' : 'mdi mdi-weather-night';
-})();
-document.getElementById('themeToggle').addEventListener('click', function(){
-  var cur = document.documentElement.getAttribute('data-theme');
-  var next = cur === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', next);
-  localStorage.setItem('theme', next);
-  this.querySelector('i').className = next === 'dark' ? 'mdi mdi-weather-sunny' : 'mdi mdi-weather-night';
-});
-
-// ===== 通知 =====
-function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+// ===== 通知（设计稿 Toast） =====
 function notify(msg, type){
-  type = type || 'info';
-  var icons = {success:'mdi-check-circle',error:'mdi-alert-circle',warning:'mdi-alert',info:'mdi-information'};
-  var el = document.createElement('div');
-  el.className = 'notif ' + type;
-  el.innerHTML = '<i class="mdi '+(icons[type]||icons.info)+'"></i><span>'+esc(msg)+'</span>';
-  document.getElementById('notifContainer').appendChild(el);
-  setTimeout(function(){
-    el.classList.add('notif-out');
-    setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 300);
-  }, 3000);
+  if(window.UI3) UI3.toast(msg);
 }
 
 // ===== 回车提交 =====
@@ -311,7 +140,7 @@ document.getElementById('loginForm').addEventListener('submit', function(e){
   var btn = document.getElementById('submitBtn');
   var origHTML = btn.innerHTML;
   btn.disabled = true;
-  btn.innerHTML = '<i class="mdi mdi-loading mdi-spin"></i> <span>登录中...</span>';
+  btn.innerHTML = '<span>登录中…</span>';
 
   var fd = new FormData();
   fd.append('username', username);
@@ -336,6 +165,12 @@ document.getElementById('loginForm').addEventListener('submit', function(e){
       btn.innerHTML = origHTML;
     });
 });
+
+// 移动端菜单
+(function(){
+  var t = document.querySelector('[data-nav-toggle]');
+  if(t) t.addEventListener('click', function(){ document.getElementById('authNav').classList.toggle('open'); });
+})();
 </script>
 </body>
 </html>
