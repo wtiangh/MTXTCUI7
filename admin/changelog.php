@@ -2568,7 +2568,7 @@ $localVersion = get_local_version();
 <link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css?v=20261215b">
-<link rel="stylesheet" href="style/css/admin-page.css?v=20261215c">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261215d">
 <style>
 /* 在线更新页：仅补设计稿类未覆盖的布局细节，颜色一律取设计稿 token */
 .ou-checking{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--muted);padding:4px 0}

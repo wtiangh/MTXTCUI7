@@ -107,7 +107,7 @@ unset($g);
 <link rel="stylesheet" href="../assets/css/ui3.css">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css?v=20261215b">
-<link rel="stylesheet" href="style/css/admin-page.css?v=20261215c">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261215d">
 </head>
 <body>
 <?php echo icon_sprite(); ?>

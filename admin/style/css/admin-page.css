@@ -285,6 +285,18 @@ body.admin-auth .auth {
 .app.admin .side a.mi {
   cursor: pointer;
 }
+/* 选中态：app.js 切换的是 .active，设计稿写的是 .on，两种类名都要有样式 */
+.app.admin .side a.mi.active,
+.app.admin .side a.mi.on {
+  background: var(--surface2);
+  color: var(--ink);
+  box-shadow: inset 3px 0 0 var(--brand);
+  font-weight: 750;
+}
+.app.admin .side a.mi.active svg,
+.app.admin .side a.mi.on svg {
+  color: var(--brand-text);
+}
 
 /* 顶栏主题图标与账号菜单 */
 .icon-sun {
