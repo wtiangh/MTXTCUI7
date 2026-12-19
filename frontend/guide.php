@@ -120,7 +120,7 @@ $jsonLd = json_encode($articleJsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SL
 <link rel="icon" type="image/x-icon" href="<?php echo htmlspecialchars(site_favicon_href(), ENT_QUOTES, 'UTF-8');?>">
 <script type="application/ld+json"><?php echo $jsonLd; ?></script>
 <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-<link href="assets/css/ui3.css" rel="stylesheet">
+<link href="assets/css/ui3.css?v=20261219a" rel="stylesheet">
 </head>
 <body>
 <header class="site">
@@ -129,6 +129,7 @@ $jsonLd = json_encode($articleJsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SL
     <button class="btn sm burger" type="button" aria-label="展开菜单" data-nav-toggle></button>
     <nav>
       <a href="./">首页</a>
+      <a href="./#features">产品功能</a>
       <a href="./#providers">图床接口</a>
       <a href="api_doc.php">API 文档</a>
       <a href="guide.php" aria-current="page">使用指南</a>
@@ -136,7 +137,16 @@ $jsonLd = json_encode($articleJsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SL
     </nav>
     <span class="sp"></span>
     <button class="btn sm" type="button" data-theme-toggle aria-label="切换深色模式" title="深色 / 浅色"></button>
-    <a class="btn sm primary" href="<?php echo $ctaUrl;?>"><?php echo $ctaText;?></a>
+    <?php if ($isUser): ?>
+    <a class="btn sm" href="user/">进入个人中心</a>
+    <?php else: ?>
+    <a class="btn sm" href="<?php echo $loginUrl;?>">登录</a>
+    <?php if ($regEnabled): ?>
+    <a class="btn sm primary" href="<?php echo $registerUrl;?>">免费注册</a>
+    <?php else: ?>
+    <a class="btn sm primary" href="<?php echo $loginUrl;?>">登录使用</a>
+    <?php endif; ?>
+    <?php endif; ?>
   </div>
 </header>
 
@@ -244,7 +254,7 @@ $jsonLd = json_encode($articleJsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SL
   </div>
 </footer>
 
-<script src="assets/js/ui3.js"></script>
+<script src="assets/js/ui3.js?v=20261219a"></script>
 <script>
 (function(){
   var nav = document.getElementById('siteNav');

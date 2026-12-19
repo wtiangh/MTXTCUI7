@@ -239,7 +239,7 @@ $flowFrames = array_slice($ifaceNames, 0, 12);
 <link rel="icon" type="image/x-icon" href="<?php echo htmlspecialchars(site_favicon_href(), ENT_QUOTES, 'UTF-8');?>">
 <script type="application/ld+json"><?php echo $jsonLdJson; ?></script>
 <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-<link rel="stylesheet" href="assets/css/ui3.css">
+<link rel="stylesheet" href="assets/css/ui3.css?v=20261219a">
 </head>
 <body>
 <?php if($siteWarning !== ''): ?>
@@ -515,7 +515,7 @@ print(r.json()["data"]["url"])</code>
   </div>
 </footer>
 
-<script src="assets/js/ui3.js"></script>
+<script src="assets/js/ui3.js?v=20261219a"></script>
 <script>
 (function(){
   var nav = document.getElementById('siteNav');

@@ -126,7 +126,7 @@ if($docUserId > 0) {
   <link rel="icon" type="image/x-icon" href="<?php echo htmlspecialchars(site_favicon_href(), ENT_QUOTES, 'UTF-8');?>">
   <title>API 对接文档 - <?php echo htmlspecialchars($siteName);?></title>
 <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-<link href="assets/css/ui3.css" rel="stylesheet">
+<link href="assets/css/ui3.css?v=20261219a" rel="stylesheet">
 </head>
 <body>
 <header class="site">
@@ -135,6 +135,7 @@ if($docUserId > 0) {
     <button class="btn sm burger" type="button" aria-label="展开菜单" data-nav-toggle></button>
     <nav>
       <a href="index.php">首页</a>
+      <a href="index.php#features">产品功能</a>
       <a href="index.php#providers">图床接口</a>
       <a href="api_doc.php" aria-current="page">API 文档</a>
       <a href="guide.php">使用指南</a>
@@ -142,7 +143,12 @@ if($docUserId > 0) {
     </nav>
     <span class="sp"></span>
     <button class="btn sm" type="button" data-theme-toggle aria-label="切换深色模式" title="深色 / 浅色"></button>
-    <a class="btn sm" href="index.php">返回首页</a>
+    <?php if (!empty($isUserLoggedIn)): ?>
+    <a class="btn sm" href="user/">进入个人中心</a>
+    <?php else: ?>
+    <a class="btn sm" href="user/login.php">登录</a>
+    <a class="btn sm primary" href="user/register.php">免费注册</a>
+    <?php endif; ?>
   </div>
 </header>
 
@@ -483,6 +489,6 @@ if (result.code === 200) {
     b.addEventListener('click', function(){ var n=document.getElementById('siteNav'); if(n) n.classList.toggle('open'); });
   });
   </script>
-<script src="assets/js/ui3.js"></script>
+<script src="assets/js/ui3.js?v=20261219a"></script>
 </body>
 </html>

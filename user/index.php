@@ -146,8 +146,8 @@ $ic = function ($n, $s = 0) use ($P) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/x-icon" href="<?php echo htmlspecialchars(site_favicon_href('../'), ENT_QUOTES, 'UTF-8');?>">
   <title>用户中心 - <?php echo htmlspecialchars($siteName);?></title>
-  <link href="../assets/css/ui3.css" rel="stylesheet">
-  <script src="../assets/js/ui3.js"></script>
+  <link href="../assets/css/ui3.css?v=20261219a" rel="stylesheet">
+  <script src="../assets/js/ui3.js?v=20261219a"></script>
   <style>
   /* 用户中心页面级布局（仅使用 ui3.css 设计 token） */
   .spin{animation:uc-spin .9s linear infinite}

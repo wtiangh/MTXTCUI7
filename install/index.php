@@ -114,7 +114,7 @@ $stepPercent = isset($stepPercents[$currentStep-1]) ? $stepPercents[$currentStep
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>安装向导 - 图床系统</title>
 <link rel="stylesheet" href="../admin/style/css/sweetalert2.min.css">
-<link href="../assets/css/ui3.css" rel="stylesheet">
+<link href="../assets/css/ui3.css?v=20261219a" rel="stylesheet">
 </head>
 <body>
 <header class="site">

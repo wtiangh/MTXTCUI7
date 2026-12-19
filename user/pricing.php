@@ -287,7 +287,7 @@ if(typeof window.__pricingEmbedInit === 'undefined'){
   <link rel="icon" type="image/x-icon" href="<?php echo htmlspecialchars(site_favicon_href('../'), ENT_QUOTES, 'UTF-8');?>">
   <title>套餐中心 - <?php echo htmlspecialchars($siteName);?></title>
   <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-  <link href="../assets/css/ui3.css" rel="stylesheet">
+  <link href="../assets/css/ui3.css?v=20261219a" rel="stylesheet">
 </head>
 <body>
 <header class="site">
@@ -320,7 +320,7 @@ if(typeof window.__pricingEmbedInit === 'undefined'){
   </div>
 </footer>
 
-<script src="../assets/js/ui3.js"></script>
+<script src="../assets/js/ui3.js?v=20261219a"></script>
 <?php pricing_scripts((string)$csrfToken); ?>
 </body>
 </html>

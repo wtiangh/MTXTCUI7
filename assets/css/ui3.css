@@ -145,6 +145,9 @@ section.block{padding:56px 0}section.block h2{font-size:29px;margin:0 0 8px;lett
 .chiprow{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}
 .chiprow span{font:700 11.5px var(--mono);border:1px solid var(--line);color:var(--muted);padding:3px 9px;border-radius:3px}
 code.blk{display:block;background:var(--code-bg);color:var(--code-ink);border:1px solid var(--code-line);border-radius:7px;padding:15px 16px;font:12.5px/1.75 var(--mono);overflow:auto;white-space:pre}
+/* hidden 属性必须生效：否则 code.blk 的 display:block 会盖掉浏览器默认的 [hidden]{display:none}，
+   首页「开发接入」的 cURL / JavaScript / Python 三个代码块会同时显示 */
+code.blk[hidden]{display:none}
 .codebox{position:relative}
 .codebox .copybtn{position:absolute;top:9px;right:9px;z-index:2}
 .steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
@@ -460,7 +463,7 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 .kpi .sub{margin-top:4px;line-height:1.55}
 .toolbar{gap:12px;margin-bottom:18px}
 .toolbar .grow{min-width:200px}
-.toolbar select,.toolbar input[type=date]{min-height:40px}
+.toolbar select,.toolbar input[type=date],.toolbar input[type=search],.toolbar input[type=text]{min-height:40px}
 .seg{padding:4px;border-radius:8px;gap:3px}
 .seg button,.seg>a{min-height:34px;padding:0 15px;border-radius:6px;font-size:13.5px}
 /* 表格：表头、行高、数字、操作列 */

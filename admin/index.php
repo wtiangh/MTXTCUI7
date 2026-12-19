@@ -38,7 +38,7 @@ $appVersion = defined('APP_VERSION') ? (string)APP_VERSION : '';
 // 注入网站名称，供 app.js 设置浏览器标题使用（与 $conf['name'] 一致）
 window.ADMIN_SITE_NAME = '<?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');?>';
 </script>
-<link rel="stylesheet" href="../assets/css/ui3.css">
+<link rel="stylesheet" href="../assets/css/ui3.css?v=20261219a">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css?v=20261215b">
 <link rel="stylesheet" href="style/css/admin-page.css?v=20261215d">
