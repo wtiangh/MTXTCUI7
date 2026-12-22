@@ -56,8 +56,11 @@ class SmtpMailer {
         if(empty($fromEmail)) $fromEmail = $this->username;
 
         // 连接服务器
-        $remote = ($this->encryption === 'ssl') ? 'ssl://' . $this->host : $this->host;
-        $this->socket = @fsockopen($remote, $this->port, $errno, $errstr, $this->timeout);
+        $remote = (($this->encryption === 'ssl') ? 'ssl://' : 'tcp://') . $this->host . ':' . $this->port;
+        $sslCtx = $this->buildSslContext();
+        $this->socket = $sslCtx
+            ? @stream_socket_client($remote, $errno, $errstr, (float)$this->timeout, STREAM_CLIENT_CONNECT, $sslCtx)
+            : @stream_socket_client($remote, $errno, $errstr, (float)$this->timeout);
         if(!$this->socket) {
             return ['success' => false, 'error' => "连接 SMTP 服务器失败: {$errstr} ({$errno})"];
         }
@@ -171,6 +174,23 @@ class SmtpMailer {
         $this->close();
 
         return ['success' => true, 'error' => ''];
+    }
+
+    /**
+     * 构建 SSL 上下文：使用项目内置 CA 包，避免缺少系统 CA 时 TLS 握手失败
+     */
+    private function buildSslContext() {
+        $ca = defined('SYSTEM_ROOT') ? SYSTEM_ROOT . 'cacert.pem' : dirname(__FILE__) . '/cacert.pem';
+        if(!is_file($ca)) return null;
+        return stream_context_create([
+            'ssl' => [
+                'cafile'               => $ca,
+                'verify_peer'          => true,
+                'verify_peer_name'     => true,
+                'allow_self_signed'    => false,
+                'peer_name'            => $this->host,
+            ],
+        ]);
     }
 
     /**

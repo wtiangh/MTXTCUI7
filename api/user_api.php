@@ -178,9 +178,9 @@ case 'send_code':
     $result = send_verification_email($email, $code, $siteName);
 
     if($result['success']) {
-        echo json_encode(['code' => 0, 'msg' => '验证码已发送至 ' . $email . '，请查收邮件（10 分钟内有效）']);
+        echo json_encode(['code' => 0, 'msg' => '验证码已发送至 ' . $email . '，请查收邮件（10 分钟内有效）'], JSON_INVALID_UTF8_SUBSTITUTE);
     } else {
-        echo json_encode(['code' => 1, 'msg' => '验证码发送失败：' . $result['error']]);
+        echo json_encode(['code' => 1, 'msg' => '验证码发送失败：' . $result['error']], JSON_INVALID_UTF8_SUBSTITUTE);
     }
     exit;
 

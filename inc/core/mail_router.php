@@ -188,18 +188,30 @@ function mail_http_request(string $method, string $url, array $headers, ?string 
             CURLOPT_HTTPHEADER     => $headers,
             CURLOPT_TIMEOUT        => $timeout,
             CURLOPT_CONNECTTIMEOUT => 10,
-            CURLOPT_SSL_VERIFYPEER => true,
-            CURLOPT_SSL_VERIFYHOST => 2,
         ];
         if($body !== null) $opts[CURLOPT_POSTFIELDS] = $body;
         curl_setopt_array($ch, $opts);
+        // 使用项目内置 CA 包校验 HTTPS，避免 Windows / 精简环境缺少系统 CA 时报
+        // "unable to get local issuer certificate (20)"
+        if(function_exists('curl_setup_ssl')) {
+            curl_setup_ssl($ch);
+        } else {
+            $ca = __DIR__ . '/cacert.pem';
+            if(is_file($ca)) {
+                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+                curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+                curl_setopt($ch, CURLOPT_CAINFO, $ca);
+            }
+        }
         $resp = curl_exec($ch);
         $err  = curl_error($ch);
         $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
         if($resp === false) return ['status' => 0, 'body' => '', 'error' => $err ?: '请求失败'];
         return ['status' => $status, 'body' => (string)$resp, 'error' => ''];
     }
+    $ssl = ['verify_peer' => true, 'verify_peer_name' => true];
+    $ca = defined('SYSTEM_ROOT') ? SYSTEM_ROOT . 'cacert.pem' : __DIR__ . '/cacert.pem';
+    if(is_file($ca)) $ssl['cafile'] = $ca;
     $ctx = stream_context_create([
         'http' => [
             'method'        => $method,
@@ -208,6 +220,7 @@ function mail_http_request(string $method, string $url, array $headers, ?string 
             'timeout'       => $timeout,
             'ignore_errors' => true,
         ],
+        'ssl' => $ssl,
     ]);
     $resp = @file_get_contents($url, false, $ctx);
     if($resp === false) return ['status' => 0, 'body' => '', 'error' => '请求失败（无法连接发信接口）'];
@@ -284,7 +297,9 @@ function mail_send_via_provider(string $key, array $p, string $to, string $subje
         $url = $def['api'];
     }
 
-    $resp = mail_http_request('POST', $url, $headers, json_encode($payload, JSON_UNESCAPED_UNICODE));
+    $jsonBody = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+    if($jsonBody === false) return ['success' => false, 'error' => $def['name'].' 邮件内容编码失败', 'id' => ''];
+    $resp = mail_http_request('POST', $url, $headers, $jsonBody);
     if($resp['error'] !== '') {
         return ['success' => false, 'error' => $def['name'].' 请求失败：' . $resp['error'], 'id' => ''];
     }
@@ -296,10 +311,18 @@ function mail_send_via_provider(string $key, array $p, string $to, string $subje
     $errMsg = '';
     $id = '';
     if($key === 'cyberpersons') {
-        $ok = $status >= 200 && $status < 300 && (!is_array($data) || (isset($data['success']) ? $data['success'] : true));
+        $ok = $status >= 200 && $status < 300 && is_array($data) && (!isset($data['success']) || $data['success'] === true);
         if(is_array($data)) {
             $id = (string)($data['data']['message_id'] ?? ($data['message_id'] ?? ''));
-            if(!$ok) $errMsg = (string)($data['error']['message'] ?? ($data['message'] ?? ($data['error'] ?? '')));
+            if(!$ok) {
+                if(isset($data['error']) && is_array($data['error'])) {
+                    $errMsg = (string)($data['error']['message'] ?? ($data['error']['type'] ?? ''));
+                } elseif(isset($data['error']) && is_string($data['error'])) {
+                    $errMsg = $data['error'];
+                } elseif(isset($data['message'])) {
+                    $errMsg = (string)$data['message'];
+                }
+            }
         }
     } elseif($key === 'resend') {
         $ok = $status >= 200 && $status < 300 && is_array($data) && !empty($data['id']);
@@ -308,7 +331,7 @@ function mail_send_via_provider(string $key, array $p, string $to, string $subje
             if(!$ok) $errMsg = (string)($data['message'] ?? ($data['name'] ?? ''));
         }
     } else {
-        $ok = $status >= 200 && $status < 300 && is_array($data) && (!isset($data['success']) || $data['success'] === true) && (!isset($data['code']) || (int)$data['code'] === 0);
+        $ok = $status >= 200 && $status < 300 && is_array($data) && isset($data['success']) && $data['success'] === true && isset($data['code']) && (int)$data['code'] === 0;
         if(is_array($data)) {
             $id = (string)($data['data']['emailId'] ?? ($data['data']['emilId'] ?? ''));
             if(!$ok) $errMsg = (string)($data['message'] ?? '');
@@ -316,7 +339,11 @@ function mail_send_via_provider(string $key, array $p, string $to, string $subje
     }
     if(!$ok) {
         if($errMsg === '') {
-            $errMsg = 'HTTP ' . $status . ($resp['body'] !== '' ? '：' . mb_substr($resp['body'], 0, 160) : '');
+            $snippet = (string)mb_substr($resp['body'], 0, 160);
+            if(function_exists('mb_check_encoding') && !mb_check_encoding($snippet, 'UTF-8')) {
+                $snippet = (string)mb_convert_encoding($snippet, 'UTF-8', 'UTF-8');
+            }
+            $errMsg = 'HTTP ' . $status . ($snippet !== '' ? '：' . $snippet : '');
         }
         return ['success' => false, 'error' => $def['name'].' 发送失败：' . $errMsg, 'id' => ''];
     }
@@ -449,7 +476,13 @@ function mail_domain_check(string $key, string $apiKey, string $domain): array {
         if($r['error'] !== '') return ['ok' => false, 'msg' => 'CyberPersons 接口请求失败：' . $r['error']];
         $data = json_decode($r['body'], true);
         if($r['status'] < 200 || $r['status'] >= 300 || !is_array($data)) {
-            return ['ok' => false, 'msg' => 'CyberPersons 返回错误（HTTP ' . $r['status'] . '）'];
+            $msg = '';
+            if(is_array($data)) {
+                if(isset($data['error']) && is_array($data['error'])) $msg = (string)($data['error']['message'] ?? '');
+                elseif(isset($data['error']) && is_string($data['error'])) $msg = $data['error'];
+                elseif(isset($data['message'])) $msg = (string)$data['message'];
+            }
+            return ['ok' => false, 'msg' => 'CyberPersons 返回错误（HTTP ' . $r['status'] . '）' . ($msg !== '' ? '：' . $msg : '')];
         }
         $verified = (int)($data['data']['domains_verified'] ?? 0);
         if($verified > 0) return ['ok' => true, 'msg' => 'CyberPersons 账号已验证域名数：' . $verified];

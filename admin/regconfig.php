@@ -125,7 +125,7 @@ if($__action !== '') {
             $conf = conf_reload($DB);
             echo json_encode(['code' => 0, 'msg' => '测试邮件已通过 ' . $p['name'] . ' 发送至 ' . $to . '，请查收', 'data' => mail_provider_conf($key)]);
         } else {
-            echo json_encode(['code' => 1, 'msg' => $r['error'] ?: '发送失败']);
+            echo json_encode(['code' => 1, 'msg' => $r['error'] ?: '发送失败'], JSON_INVALID_UTF8_SUBSTITUTE);
         }
         exit;
     }

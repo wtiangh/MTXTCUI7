@@ -141,9 +141,9 @@ function is_smtp_configured() {
  */
 function generate_email_code() {
     try {
-        return str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        return str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
     } catch (Throwable $e) {
-        return str_pad(mt_rand(0, 999999), 6, '0', STR_PAD_LEFT);
+        return str_pad((string)mt_rand(0, 999999), 6, '0', STR_PAD_LEFT);
     }
 }
 
