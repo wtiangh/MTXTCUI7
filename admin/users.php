@@ -572,10 +572,10 @@ if(isset($_POST['action'])) {
 <script>(function(){try{var t=localStorage.getItem('admin_theme')||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>用户管理 - <?php echo $lang->admin->title;?></title>
-<link rel="stylesheet" href="../assets/css/ui3.css?v=20261219a">
+<link rel="stylesheet" href="../assets/css/ui3.css?v=20261222a">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css?v=20261215b">
-<link rel="stylesheet" href="style/css/admin-page.css?v=20261215d">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261222a">
 <style>
 /* 用户表为 11 列，固定列宽保证桌面端一屏内完整可见；移动端由设计稿堆叠规则接管 */
 .users-tbl{font-size:12.5px;table-layout:fixed;min-width:1080px}

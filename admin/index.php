@@ -38,10 +38,10 @@ $appVersion = defined('APP_VERSION') ? (string)APP_VERSION : '';
 // 注入网站名称，供 app.js 设置浏览器标题使用（与 $conf['name'] 一致）
 window.ADMIN_SITE_NAME = '<?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');?>';
 </script>
-<link rel="stylesheet" href="../assets/css/ui3.css?v=20261219a">
+<link rel="stylesheet" href="../assets/css/ui3.css?v=20261222a">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css?v=20261215b">
-<link rel="stylesheet" href="style/css/admin-page.css?v=20261215d">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261222a">
 </head>
 <body>
 <div class="app admin">
@@ -89,7 +89,7 @@ window.ADMIN_SITE_NAME = '<?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UT
         <?php echo icon('key-variant'); ?><span>API密钥管理</span>
       </a>
       <a class="mi nav-item" data-view="regconfig" data-url="regconfig.php" href="javascript:void(0)">
-        <?php echo icon('account-plus-outline'); ?><span>注册设置</span>
+        <?php echo icon('account-plus-outline'); ?><span>注册与邮件</span>
       </a>
 
       <div class="grp">套餐与权限</div>
@@ -167,7 +167,7 @@ window.ADMIN_SITE_NAME = '<?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UT
       <iframe data-src="apikeys.php" title="API密钥管理"></iframe>
     </section>
     <section class="view" id="view-regconfig">
-      <iframe data-src="regconfig.php" title="注册设置"></iframe>
+      <iframe data-src="regconfig.php" title="注册与邮件"></iframe>
     </section>
     <section class="view" id="view-packages">
       <iframe data-src="packages.php" title="套餐管理"></iframe>

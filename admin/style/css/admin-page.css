@@ -232,31 +232,31 @@ body.admin-auth .auth {
   }
 }
 
-/* ---------- 注册设置：注册设置 + 常见邮箱同排，SMTP 表单整行铺开，消除高差与空白 ---------- */
+/* ---------- 注册与邮件：注册设置 + 发信总览同排；SMTP 兜底 + 常见配置同排 ---------- */
 .reggrid {
   grid-template-columns: 1.35fr 1fr;
-  grid-template-areas: "reg mail" "smtp smtp";
-  align-items: stretch;
+  align-items: start;
   gap: 16px;
 }
-.reggrid .reg-card {
-  grid-area: reg;
+.reggrid.smtp-reg {
+  grid-template-columns: 1.55fr 1fr;
+  align-items: stretch;
 }
-.reggrid .mail-card {
-  grid-area: mail;
+.reggrid .reg-card {
+  grid-area: auto;
+}
+.reggrid .mail-card,
+.reggrid .smtp-card {
   display: flex;
   flex-direction: column;
-}
-.reggrid .smtp-card {
-  grid-area: smtp;
 }
 .reggrid .mail-card > p.small.muted {
   margin-top: auto;
 }
 @media (max-width: 960px) {
-  .reggrid {
+  .reggrid,
+  .reggrid.smtp-reg {
     grid-template-columns: 1fr;
-    grid-template-areas: "reg" "smtp" "mail";
   }
 }
 .reggrid .listcard {
@@ -273,6 +273,144 @@ body.admin-auth .auth {
 .reggrid .listcard .tbl .mono {
   white-space: normal;
   word-break: break-word;
+}
+/* 发信通道卡片网格与路由链（对齐设计稿 .mailgrid / .prov-card / .chain） */
+.mailgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 16px;
+}
+.prov-card {
+  min-width: 0;
+}
+.prov-card.off {
+  opacity: 0.72;
+}
+.prov-card .btn {
+  padding-inline: 12px;
+}
+.prov-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.prov-head h3 {
+  flex: 1;
+  margin: 0;
+  font-size: 17px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.prov-head h3 svg {
+  width: 17px;
+  height: 17px;
+  color: var(--brand-text);
+  flex: none;
+}
+.quota-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 14px;
+}
+.quota-line b {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 13.5px;
+}
+.chain {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.chain .hop {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--line);
+  background: var(--surface2);
+  border-radius: 6px;
+  padding: 6px 11px;
+  font-weight: 700;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.chain .hop.off {
+  color: var(--muted);
+  border-style: dashed;
+}
+.chain > svg {
+  width: 15px;
+  height: 15px;
+  color: var(--brand-text);
+  flex: none;
+}
+.route-row {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.route-row h4 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.mail-test {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+.mail-test .field {
+  flex: 1;
+  min-width: min(240px, 100%);
+  margin-bottom: 0;
+}
+.mail-common .tbl {
+  min-width: 0;
+}
+.mail-common .tbl th,
+.mail-common .tbl td {
+  padding: 10px 12px;
+  white-space: normal;
+}
+.mail-common .mono {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.mail-common .tbl th:last-child,
+.mail-common .tbl td:last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+.mail-common .host {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+}
+.mail-common > p {
+  margin-top: auto;
+  margin-bottom: 0;
+  padding-top: 14px;
+}
+.smtp-actions {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+@media (max-width: 680px) {
+  .smtp-actions .btn {
+    flex: 1;
+  }
 }
 .app.admin .side .code-row {
   margin-bottom: 12px;

@@ -14,8 +14,16 @@ require('../inc/core/common.php');
 require('../inc/core/icon.php');
 if(!isset($islogin) || $islogin!=1) exit('<script>parent.location.href="login.php";</script>');
 
+// 配置字段归一化为字符串，避免未设置或 NULL 值时 htmlspecialchars 报错
+$normalizeConf = static function(array $c): array {
+    foreach(['name', 'title', 'email', 'icp', 'time', 'keywords', 'description', 'jieshao', 'Copyright'] as $k) {
+        if(!isset($c[$k]) || !is_string($c[$k])) $c[$k] = '';
+    }
+    return $c;
+};
+
 // 初始化配置（GET 首次访问时也需要读取）
-$conf = conf_reload($DB);
+$conf = $normalizeConf(conf_reload($DB));
 
 $toast_icon = ''; $toast_title = '';
 if(isset($_POST['action'])) {
@@ -44,7 +52,7 @@ if(isset($_POST['action'])) {
     }
     $toast_icon = 'success'; $toast_title = '网站设置已保存';
     // 重新读取最新配置（覆盖表单前的旧值）
-    $conf = conf_reload($DB);
+    $conf = $normalizeConf(conf_reload($DB));
 }
 ?>
 <!DOCTYPE html>
@@ -54,10 +62,10 @@ if(isset($_POST['action'])) {
 <script>(function(){try{var t=localStorage.getItem('admin_theme')||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>网站设置 - <?php echo $lang->admin->title;?></title>
-<link rel="stylesheet" href="../assets/css/ui3.css?v=20261219a">
+<link rel="stylesheet" href="../assets/css/ui3.css?v=20261222a">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css?v=20261215b">
-<link rel="stylesheet" href="style/css/admin-page.css?v=20261215d">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261222a">
 </head>
 <body>
 <?php echo icon_sprite(); ?>

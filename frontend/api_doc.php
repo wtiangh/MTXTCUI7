@@ -126,7 +126,7 @@ if($docUserId > 0) {
   <link rel="icon" type="image/x-icon" href="<?php echo htmlspecialchars(site_favicon_href(), ENT_QUOTES, 'UTF-8');?>">
   <title>API 对接文档 - <?php echo htmlspecialchars($siteName);?></title>
 <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-<link href="assets/css/ui3.css?v=20261219a" rel="stylesheet">
+<link href="assets/css/ui3.css?v=20261222a" rel="stylesheet">
 </head>
 <body>
 <header class="site">
@@ -463,14 +463,20 @@ if (result.code === 200) {
 
 <footer class="site">
   <div class="wrap">
-    <div class="foot">
+    <?php
+      $docDesc = trim((string)($conf['description'] ?? ''));
+      $docEmail = trim((string)($conf['email'] ?? ''));
+    ?>
+    <div class="foot<?php echo $docEmail === '' ? ' cols3' : ''; ?>">
       <div>
         <a class="logo" href="index.php"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3 3L16 12l3 3"/></svg></span><span><?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');?><em>聚合图床</em></span></a>
+        <?php if ($docDesc !== ''): ?><p class="muted small" style="max-width:300px"><?php echo htmlspecialchars($docDesc, ENT_QUOTES, 'UTF-8');?></p><?php endif; ?>
       </div>
       <div><h5>产品</h5><a href="index.php">首页</a><a href="index.php#features">产品功能</a><a href="index.php#pricing">套餐配额</a></div>
       <div><h5>开发者</h5><a href="api_doc.php">API 文档</a><a href="guide.php">使用指南</a></div>
-      <div><h5>账户</h5><a href="user/login.php">用户登录</a><a href="user/register.php">免费注册</a><a href="user/">个人中心</a></div>
-      <div><h5>联系</h5><a href="install/index.php">安装向导</a><a href="404.php">404 页</a></div>
+      <?php if ($docEmail !== ''): ?>
+      <div><h5>联系</h5><a href="mailto:<?php echo htmlspecialchars($docEmail, ENT_QUOTES, 'UTF-8');?>"><?php echo htmlspecialchars($docEmail, ENT_QUOTES, 'UTF-8');?></a></div>
+      <?php endif; ?>
     </div>
     <div style="border-top:1px solid var(--film-line);margin-top:28px;padding-top:18px" class="small muted">
       <span>© <?php echo date('Y');?> <?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');?></span>
@@ -489,6 +495,6 @@ if (result.code === 200) {
     b.addEventListener('click', function(){ var n=document.getElementById('siteNav'); if(n) n.classList.toggle('open'); });
   });
   </script>
-<script src="assets/js/ui3.js?v=20261219a"></script>
+<script src="assets/js/ui3.js?v=20261222a"></script>
 </body>
 </html>

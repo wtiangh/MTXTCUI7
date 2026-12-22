@@ -146,8 +146,8 @@ case 'send_code':
         echo json_encode(['code' => 1, 'msg' => '安全校验失败，请刷新页面后重试']);
         exit;
     }
-    if(!is_smtp_configured()) {
-        echo json_encode(['code' => 1, 'msg' => '管理员尚未配置 SMTP 邮箱服务，无法发送验证码']);
+    if(!is_mail_ready()) {
+        echo json_encode(['code' => 1, 'msg' => '管理员尚未配置可用的发信通道，无法发送验证码']);
         exit;
     }
 

@@ -59,6 +59,7 @@ $primaryCtaText = $isUser ? '进入个人中心' : ($isAdmin ? '用户登录' : 
 
 $contactEmail = trim((string)($conf['email'] ?? ''));
 $icp          = trim((string)($conf['icp'] ?? ''));
+$siteDesc     = trim((string)($conf['description'] ?? ''));
 
 // ========== 真实数据（用于首页信任栏，服务端渲染便于 SEO 抓取） ==========
 $totalUsers       = pkg_safe_count($DB, "SELECT COUNT(*) FROM eecms_users");
@@ -195,7 +196,6 @@ $enabledApiCount = 0;
 foreach ($apiConfig as $ak => $ac) { if (api_config_enabled($conf, $ak)) $enabledApiCount++; }
 $siteWarning = trim((string)($conf['Copyright'] ?? ''));
 $year = date('Y');
-$appVersion = defined('APP_VERSION') ? APP_VERSION : '';
 $flowThumb = function ($h1, $h2, $label, $seed) {
     $sun = '<circle cx="' . (440 + $seed * 13 % 140) . '" cy="' . (92 + $seed * 29 % 80) . '" r="44" fill="rgba(255,244,214,.92)"/>';
     $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480">'
@@ -239,7 +239,7 @@ $flowFrames = array_slice($ifaceNames, 0, 12);
 <link rel="icon" type="image/x-icon" href="<?php echo htmlspecialchars(site_favicon_href(), ENT_QUOTES, 'UTF-8');?>">
 <script type="application/ld+json"><?php echo $jsonLdJson; ?></script>
 <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-<link rel="stylesheet" href="assets/css/ui3.css?v=20261219a">
+<link rel="stylesheet" href="assets/css/ui3.css?v=20261222a">
 </head>
 <body>
 <?php if($siteWarning !== ''): ?>
@@ -495,27 +495,25 @@ print(r.json()["data"]["url"])</code>
 
 <footer class="site">
   <div class="wrap">
-    <div class="foot">
+    <div class="foot<?php echo $contactEmail === '' ? ' cols3' : ''; ?>">
       <div>
         <a class="logo" href="index.php"><span class="mark"><?php echo $ic('image');?></span><span><?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');?><em>聚合图床</em></span></a>
-        <p class="muted small" style="max-width:300px"><?php echo htmlspecialchars($metaDescription, ENT_QUOTES, 'UTF-8');?></p>
+        <?php if ($siteDesc !== ''): ?><p class="muted small" style="max-width:300px"><?php echo htmlspecialchars($siteDesc, ENT_QUOTES, 'UTF-8');?></p><?php endif; ?>
       </div>
       <div><h5>产品</h5><a href="#features">产品功能</a><a href="#providers">图床接口</a><a href="#pricing">套餐配额</a><a href="#faq">常见问题</a></div>
       <div><h5>开发者</h5><a href="<?php echo $apiDocUrl;?>">API 文档</a><a href="#api">开发接入</a><a href="<?php echo $guideUrl;?>">使用指南</a></div>
-      <div><h5>账户</h5><a href="<?php echo $loginUrl;?>">用户登录</a><a href="<?php echo $registerUrl;?>">免费注册</a><a href="<?php echo $userCenterUrl;?>">个人中心</a><a href="admin/index.php">后台管理</a></div>
-      <div><h5>联系</h5>
-        <?php if ($contactEmail !== ''): ?><a href="mailto:<?php echo htmlspecialchars($contactEmail, ENT_QUOTES, 'UTF-8');?>"><?php echo htmlspecialchars($contactEmail, ENT_QUOTES, 'UTF-8');?></a><?php endif; ?>
-        <a href="install/index.php">安装向导</a><a href="404.php">404 页</a>
-      </div>
+      <?php if ($contactEmail !== ''): ?>
+      <div><h5>联系</h5><a href="mailto:<?php echo htmlspecialchars($contactEmail, ENT_QUOTES, 'UTF-8');?>"><?php echo htmlspecialchars($contactEmail, ENT_QUOTES, 'UTF-8');?></a></div>
+      <?php endif; ?>
     </div>
     <div style="border-top:1px solid var(--film-line);margin-top:28px;padding-top:18px;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between" class="small muted">
-      <span>© <?php echo $year;?> <?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');?><?php if ($appVersion !== ''): ?> · v<?php echo htmlspecialchars($appVersion, ENT_QUOTES, 'UTF-8');?><?php endif; ?></span>
+      <span>© <?php echo $year;?> <?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');?></span>
       <?php if ($icp !== ''): ?><span><?php echo htmlspecialchars($icp, ENT_QUOTES, 'UTF-8');?></span><?php endif; ?>
     </div>
   </div>
 </footer>
 
-<script src="assets/js/ui3.js?v=20261219a"></script>
+<script src="assets/js/ui3.js?v=20261222a"></script>
 <script>
 (function(){
   var nav = document.getElementById('siteNav');

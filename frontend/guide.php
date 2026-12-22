@@ -120,7 +120,7 @@ $jsonLd = json_encode($articleJsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SL
 <link rel="icon" type="image/x-icon" href="<?php echo htmlspecialchars(site_favicon_href(), ENT_QUOTES, 'UTF-8');?>">
 <script type="application/ld+json"><?php echo $jsonLd; ?></script>
 <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-<link href="assets/css/ui3.css?v=20261219a" rel="stylesheet">
+<link href="assets/css/ui3.css?v=20261222a" rel="stylesheet">
 </head>
 <body>
 <header class="site">
@@ -239,14 +239,20 @@ $jsonLd = json_encode($articleJsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SL
 
 <footer class="site">
   <div class="wrap">
-    <div class="foot">
+    <?php
+      $guideDesc = trim((string)($conf['description'] ?? ''));
+      $guideEmail = trim((string)($conf['email'] ?? ''));
+    ?>
+    <div class="foot<?php echo $guideEmail === '' ? ' cols3' : ''; ?>">
       <div>
         <a class="logo" href="./"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3 3L16 12l3 3"/></svg></span><span><?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');?><em>聚合图床</em></span></a>
+        <?php if ($guideDesc !== ''): ?><p class="muted small" style="max-width:300px"><?php echo htmlspecialchars($guideDesc, ENT_QUOTES, 'UTF-8');?></p><?php endif; ?>
       </div>
       <div><h5>产品</h5><a href="./">首页</a><a href="./#features">产品功能</a><a href="./#pricing">套餐配额</a><a href="./#faq">常见问题</a></div>
       <div><h5>开发者</h5><a href="api_doc.php">API 文档</a><a href="guide.php">使用指南</a></div>
-      <div><h5>账户</h5><a href="<?php echo $loginUrl;?>">用户登录</a><a href="<?php echo $registerUrl;?>">免费注册</a><a href="user/">个人中心</a></div>
-      <div><h5>联系</h5><a href="install/index.php">安装向导</a><a href="404.php">404 页</a></div>
+      <?php if ($guideEmail !== ''): ?>
+      <div><h5>联系</h5><a href="mailto:<?php echo htmlspecialchars($guideEmail, ENT_QUOTES, 'UTF-8');?>"><?php echo htmlspecialchars($guideEmail, ENT_QUOTES, 'UTF-8');?></a></div>
+      <?php endif; ?>
     </div>
     <div style="border-top:1px solid var(--film-line);margin-top:28px;padding-top:18px;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between" class="small muted">
       <span>© <?php echo date('Y');?> <?php echo htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');?></span>
@@ -254,7 +260,7 @@ $jsonLd = json_encode($articleJsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SL
   </div>
 </footer>
 
-<script src="assets/js/ui3.js?v=20261219a"></script>
+<script src="assets/js/ui3.js?v=20261222a"></script>
 <script>
 (function(){
   var nav = document.getElementById('siteNav');

@@ -15,7 +15,7 @@
     users: '用户管理',
     images: '图片管理',
     apikeys: 'API密钥管理',
-    regconfig: '注册设置',
+    regconfig: '注册与邮件',
     packages: '套餐管理',
     apigroups: '接口分组',
     redeem: '兑换码管理',

@@ -22,7 +22,7 @@ $homeUrl404  = './';
 <link rel="icon" type="image/x-icon" href="<?php echo htmlspecialchars(site_favicon_href(), ENT_QUOTES, 'UTF-8');?>">
 <title>404 - 页面不存在 - <?php echo htmlspecialchars($siteName404);?></title>
 <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-<link rel="stylesheet" href="assets/css/ui3.css?v=20261219a">
+<link rel="stylesheet" href="assets/css/ui3.css?v=20261222a">
 </head>
 <body>
 <header class="site">
@@ -50,6 +50,6 @@ $homeUrl404  = './';
   </div>
 </div>
 
-<script src="assets/js/ui3.js?v=20261219a"></script>
+<script src="assets/js/ui3.js?v=20261222a"></script>
 </body>
 </html>

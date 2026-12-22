@@ -58,6 +58,15 @@ if(isset($conf['s3_storage_configs']) && !empty($conf['s3_storage_configs'])) {
 }
 
 $siteName    = isset($conf['name']) ? $conf['name'] : '图床';
+// 稳定运营天数：按后台「网站设置 → 建站时间」计算；未设置时不显示该段
+$siteRunDays = null;
+$siteBuildTime = trim((string)($conf['time'] ?? ''));
+if($siteBuildTime !== '') {
+    $buildTs = strtotime($siteBuildTime);
+    if($buildTs && $buildTs <= time()) {
+        $siteRunDays = (int)floor((time() - $buildTs) / 86400);
+    }
+}
 // 弹窗通知内容：为空则前端不弹出；配合内容哈希实现"关闭后不再弹出，直到内容变更"
 $siteNotice  = !empty($conf['jieshao']) ? $conf['jieshao'] : '';
 $siteNoticeHash = $siteNotice !== '' ? md5($siteNotice) : '';
@@ -146,8 +155,8 @@ $ic = function ($n, $s = 0) use ($P) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/x-icon" href="<?php echo htmlspecialchars(site_favicon_href('../'), ENT_QUOTES, 'UTF-8');?>">
   <title>用户中心 - <?php echo htmlspecialchars($siteName);?></title>
-  <link href="../assets/css/ui3.css?v=20261219a" rel="stylesheet">
-  <script src="../assets/js/ui3.js?v=20261219a"></script>
+  <link href="../assets/css/ui3.css?v=20261222a" rel="stylesheet">
+  <script src="../assets/js/ui3.js?v=20261222a"></script>
   <style>
   /* 用户中心页面级布局（仅使用 ui3.css 设计 token） */
   .spin{animation:uc-spin .9s linear infinite}
@@ -629,7 +638,7 @@ $ic = function ($n, $s = 0) use ($P) {
 
       <!-- 页脚 -->
       <div class="foot-note">
-        <div>&copy; <?php echo date('Y');?> <?php echo htmlspecialchars($siteName);?> 版权所有 · 已稳定运营 <strong><?php echo isset($rt) ? $rt : '0天';?></strong></div>
+        <div>&copy; <?php echo date('Y');?> <?php echo htmlspecialchars($siteName);?> 版权所有<?php if ($siteRunDays !== null): ?> · 已稳定运营 <strong><?php echo (int)$siteRunDays;?>天</strong><?php endif; ?></div>
         <?php if(!empty($conf['icp'])): ?>
         <div style="margin-top:4px;"><a target="_blank" href="https://beian.miit.gov.cn/" rel="noopener"><?php echo htmlspecialchars($conf['icp']);?></a></div>
         <?php endif; ?>

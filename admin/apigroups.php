@@ -360,10 +360,10 @@ if(isset($_POST['action'])) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>接口分组管理 - <?php echo $lang->admin->title;?></title>
-<link rel="stylesheet" href="../assets/css/ui3.css?v=20261219a">
+<link rel="stylesheet" href="../assets/css/ui3.css?v=20261222a">
 <link rel="stylesheet" href="style/css/sweetalert2.min.css">
 <link rel="stylesheet" href="style/css/ui3-dialog.css?v=20261215b">
-<link rel="stylesheet" href="style/css/admin-page.css?v=20261215d">
+<link rel="stylesheet" href="style/css/admin-page.css?v=20261222a">
 </head>
 <body>
 <?php echo icon_sprite(); ?>

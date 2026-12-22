@@ -49,7 +49,7 @@ if($defaultPkg && isset($defaultPkg['storage_limit'])) {
 <link rel="icon" type="image/x-icon" href="<?php echo htmlspecialchars(site_favicon_href('../'), ENT_QUOTES, 'UTF-8');?>">
 <title>用户注册 - <?php echo htmlspecialchars($siteName);?></title>
 <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-<link href="../assets/css/ui3.css?v=20261219a" rel="stylesheet">
+<link href="../assets/css/ui3.css?v=20261222a" rel="stylesheet">
 </head>
 <body>
 <header class="site">
@@ -141,7 +141,7 @@ if($defaultPkg && isset($defaultPkg['storage_limit'])) {
   </div>
 </div>
 
-<script src="../assets/js/ui3.js?v=20261219a"></script>
+<script src="../assets/js/ui3.js?v=20261222a"></script>
 <script>
 var csrfToken = <?php echo json_encode($csrfToken);?>;
 var emailVerifyReq = <?php echo $emailVerifyReq ? 'true' : 'false';?>;

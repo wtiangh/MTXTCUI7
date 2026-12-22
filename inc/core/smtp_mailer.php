@@ -15,6 +15,8 @@ declare(strict_types=1);
  */
 if(!defined('IN_CRONLITE'))exit();
 
+require_once __DIR__ . '/mail_router.php';
+
 class SmtpMailer {
 
     private $host;
@@ -220,6 +222,7 @@ class SmtpMailer {
 
 /**
  * 便捷函数：发送验证码邮件
+ * 走多通道发信路由（验证码链路：Resend → CyberPersons → Sendflare → SMTP 兜底）
  * @param string $toEmail 收件人
  * @param string $code    验证码
  * @param string $siteName 站点名称
@@ -227,17 +230,7 @@ class SmtpMailer {
  */
 function send_verification_email($toEmail, $code, $siteName = '') {
     global $conf;
-
-    $config = [
-        'smtp_host'   => isset($conf['smtp_host']) ? $conf['smtp_host'] : '',
-        'smtp_port'   => isset($conf['smtp_port']) ? $conf['smtp_port'] : 25,
-        'smtp_user'   => isset($conf['smtp_user']) ? $conf['smtp_user'] : '',
-        'smtp_pass'   => isset($conf['smtp_pass']) ? ct_decrypt($conf['smtp_pass']) : '',
-        'smtp_secure' => isset($conf['smtp_secure']) ? $conf['smtp_secure'] : '',
-    ];
-
-    $fromEmail = isset($conf['smtp_from_email']) ? $conf['smtp_from_email'] : $config['smtp_user'];
-    $fromName  = isset($conf['smtp_from_name']) ? $conf['smtp_from_name'] : ($siteName ?: '图床');
+    if($siteName === '') $siteName = isset($conf['name']) ? (string)$conf['name'] : '图床';
 
     $subject = "【{$siteName}】注册验证码";
     $body = '<!DOCTYPE html><html><body style="font-family:\'Microsoft YaHei\',sans-serif;max-width:480px;margin:0 auto;padding:20px;">'
@@ -256,6 +249,15 @@ function send_verification_email($toEmail, $code, $siteName = '') {
           . '<p style="text-align:center;color:#ccc;font-size:11px;margin-top:16px;">此邮件由系统自动发送，请勿回复</p>'
           . '</body></html>';
 
-    $mailer = new SmtpMailer($config);
-    return $mailer->send($toEmail, $subject, $body, $fromEmail, $fromName);
+    $r = mail_dispatch($toEmail, $subject, $body, 'code');
+    return ['success' => !empty($r['success']), 'error' => (string)($r['error'] ?? '')];
+}
+
+/**
+ * 发送系统通知邮件（套餐到期 / 审核结果 / 安全提醒等）
+ * 走通知链路：CyberPersons → Sendflare → Resend → SMTP 兜底
+ */
+function send_notice_email($toEmail, $subject, $body) {
+    $r = mail_dispatch((string)$toEmail, (string)$subject, (string)$body, 'notice');
+    return ['success' => !empty($r['success']), 'error' => (string)($r['error'] ?? '')];
 }
